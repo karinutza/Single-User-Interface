@@ -1,5 +1,5 @@
 // Auth hooks
 export function useAuth() {
-    // TODO: return current user and auth state
-    return { user: null, isAuthenticated: false };
+    // TODO: replace with real auth state
+    return { user: null, isAuthenticated: true };
 }
