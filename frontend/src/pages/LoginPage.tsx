@@ -7,19 +7,42 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
+  const validateEmail = (emailValue: string): boolean => {
+    if (!emailValue.includes('@')) {
+      return false;
+    }
+    if (!emailValue.includes('.')) {
+      return false;
+    }
+    // Future validations can be added here
+    return true;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setIsLoading(true);
 
     try {
+      if (!validateEmail(email)) {
+        setError('Wrong password or email.');
+        setIsLoading(false);
+        return;
+      }
+
+      if (!password) {
+        setError('Wrong password or email.');
+        setIsLoading(false);
+        return;
+      }
+
       await new Promise(resolve => setTimeout(resolve, 1000));
 
-      if (email && password) {
-        console.log('Login successful', { email, password });
-      }
+      // API call to verify credentials
+
+      console.log('Login successful', { email, password });
     } catch (err) {
-      setError('Login failed. Please try again.');
+      setError('Wrong password or email.');
     } finally {
       setIsLoading(false);
     }
@@ -32,15 +55,6 @@ export default function LoginPage() {
       <div style={styles.wrapper}>
         <div style={styles.formSection}>
           <div style={styles.header}>
-            <div style={styles.logo}>
-              <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-                <path
-                  d="M14 2C7.37 2 2 7.37 2 14s5.37 12 12 12 12-5.37 12-12S20.63 2 14 2zm0 2c5.51 0 10 4.49 10 10s-4.49 10-10 10S4 19.51 4 14 8.49 4 14 4z"
-                  fill="currentColor"
-                />
-                <path d="M13 8v6h6v2h-8V8h2z" fill="currentColor" />
-              </svg>
-            </div>
             <h1 style={styles.title}>Welcome back</h1>
             <p style={styles.subtitle}>Sign in to your account to continue</p>
           </div>
@@ -77,9 +91,6 @@ export default function LoginPage() {
                 <label htmlFor="password" style={styles.label}>
                   Password
                 </label>
-                <a href="/forgot-password" style={styles.forgotLink}>
-                  Forgot?
-                </a>
               </div>
               <div style={styles.passwordWrapper}>
                 <input
@@ -123,15 +134,6 @@ export default function LoginPage() {
                 'Sign in'
               )}
             </button>
-
-            <div style={styles.divider} />
-
-            <p style={styles.signupText}>
-              Don't have an account?{' '}
-              <a href="/signup" style={styles.signupLink}>
-                Create one
-              </a>
-            </p>
           </form>
         </div>
       </div>
@@ -159,23 +161,21 @@ const styles = {
     pointerEvents: 'none' as const,
   },
 
-  // ✅ BIGGER CONTAINER
   wrapper: {
     display: 'flex',
     width: '100%',
-    maxWidth: '700px', // increased from 400px
+    maxWidth: '700px',
     padding: '2rem',
     position: 'relative' as const,
     zIndex: 1,
     margin: '0 auto',
   },
 
-  // ✅ MORE SPACIOUS CARD
   formSection: {
     width: '100%',
     backgroundColor: '#ffffff',
     borderRadius: '12px',
-    padding: '4rem 5rem', // increased padding
+    padding: '4rem 5rem',
     boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
     animation: 'slideInLeft 0.5s ease-out',
   },
@@ -199,7 +199,7 @@ const styles = {
   },
 
   title: {
-    fontSize: '32px', // slightly bigger
+    fontSize: '32px',
     fontWeight: 600,
     margin: '0 0 0.5rem 0',
     color: '#1f2937',
@@ -243,7 +243,7 @@ const styles = {
 
   input: {
     width: '100%',
-    padding: '12px 14px', // slightly bigger inputs
+    padding: '12px 14px',
     border: '1px solid #e5e7eb',
     borderRadius: '8px',
     fontSize: '14px',
