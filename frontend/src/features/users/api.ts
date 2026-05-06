@@ -1,8 +1,8 @@
 import type { User } from './types';
+import { MOCK_USERS } from './types';
 
 export async function getUsers(): Promise<User[]> {
-    // TODO: GET /api/users
-    return [];
+    return MOCK_USERS;
 }
 
 export async function createUser(_data: Omit<User, 'id'>): Promise<User> {

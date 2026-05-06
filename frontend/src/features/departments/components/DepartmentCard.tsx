@@ -1,4 +1,4 @@
-import type { DepartmentWithEntries } from "../mock";
+import type { DepartmentWithEntries } from "../types";
 import "./DepartmentCard.css";
 
 interface DepartmentCardProps {
