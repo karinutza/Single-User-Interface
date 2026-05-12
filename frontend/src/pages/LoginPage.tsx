@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 export default function LoginPage() {
+  const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -18,6 +20,9 @@ export default function LoginPage() {
     return true;
   };
 
+  const TEMP_EMAIL = 'admin@gmail.com';
+  const TEMP_PASSWORD = 'admin';
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
@@ -25,24 +30,19 @@ export default function LoginPage() {
 
     try {
       if (!validateEmail(email)) {
-        setError('Wrong password or email.');
-        setIsLoading(false);
+        setError('Please enter a valid email address.');
         return;
       }
 
-      if (!password) {
+      await new Promise(resolve => setTimeout(resolve, 1000)); // simulate network
+
+      if (email === TEMP_EMAIL && password === TEMP_PASSWORD) {
+        navigate('/DashboardPage');
+      } else {
         setError('Wrong password or email.');
-        setIsLoading(false);
-        return;
       }
-
-      await new Promise(resolve => setTimeout(resolve, 1000));
-
-      // API call to verify credentials
-
-      console.log('Login successful', { email, password });
     } catch (err) {
-      setError('Wrong password or email.');
+      setError('Something went wrong. Please try again.');
     } finally {
       setIsLoading(false);
     }
