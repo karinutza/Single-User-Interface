@@ -10,6 +10,11 @@ export async function createUser(_data: Omit<User, 'id'>): Promise<User> {
     throw new Error('Not implemented');
 }
 
+export async function updateUser(_id: string, _data: Partial<User>): Promise<User> {
+    // TODO: PATCH /api/users/:id
+    throw new Error('Not implemented');
+}
+
 export async function deleteUser(_id: string): Promise<void> {
     // TODO: DELETE /api/users/:id
 }
