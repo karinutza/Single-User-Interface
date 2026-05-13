@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { getUsers, getUserById, createUser, updateUser, deactivateUser } from './users.service';
+import { logEntry } from '../auditLogs/auditLog.service';
 
 export const getUsersHandler = asyncHandler(async (_req: Request, res: Response) => {
   const users = await getUsers();
@@ -22,6 +23,7 @@ export const createUserHandler = asyncHandler(async (req: Request, res: Response
     role?: 'admin' | 'user';
   };
   const user = await createUser({ email, password, firstName, lastName, role });
+  logEntry({ userId: req.user?.id ? parseInt(req.user.id, 10) : null, action: 'User Created', entityType: 'User', entityId: user.Id, details: JSON.stringify({ email }), ipAddress: req.ip });
   res.status(201).json(user);
 });
 
@@ -35,11 +37,13 @@ export const updateUserHandler = asyncHandler(async (req: Request, res: Response
     isActive?: boolean;
   };
   const user = await updateUser(id, { email, firstName, lastName, role, isActive });
+  logEntry({ userId: req.user?.id ? parseInt(req.user.id, 10) : null, action: 'User Updated', entityType: 'User', entityId: id, ipAddress: req.ip });
   res.json(user);
 });
 
 export const deleteUser = asyncHandler(async (req: Request, res: Response) => {
   const id = parseInt(req.params.id as string, 10);
   await deactivateUser(id);
+  logEntry({ userId: req.user?.id ? parseInt(req.user.id, 10) : null, action: 'User Deactivated', entityType: 'User', entityId: id, ipAddress: req.ip });
   res.status(204).send();
 });
