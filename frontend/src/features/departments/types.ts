@@ -12,6 +12,11 @@ export interface Department {
     children?: Department[];
 }
 
+export interface DepartmentWithEntries extends Department {
+    icon?: string;
+    entries: { id: number; name: string }[];
+}
+
 // Utility: takes a flat list from the API and returns only root departments
 // with their children nested under them.
 export function nestDepartments(flat: Department[]): Department[] {
