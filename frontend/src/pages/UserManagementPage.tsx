@@ -8,6 +8,9 @@ interface EditingUser extends User {
     phone?: string;
     department?: string;
     description?: string;
+    phone?: string;
+    department?: string;
+    description?: string;
 }
 
 export default function UserManagementPage() {
@@ -19,6 +22,9 @@ export default function UserManagementPage() {
         username: '',
         email: '',
         password: '',
+        phone: '',
+        department: '',
+        description: '',
         phone: '',
         department: '',
         description: '',
@@ -82,6 +88,9 @@ export default function UserManagementPage() {
             username: user.username,
             email: user.email || `${user.username.toLowerCase().replace(' ', '.')}@example.com`,
             password: '',
+            phone: user.phone || '',
+            department: user.department || '',
+            description: user.description || '',
             phone: user.phone || '',
             department: user.department || '',
             description: user.description || '',
