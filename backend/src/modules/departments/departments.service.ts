@@ -1,4 +1,5 @@
 import { departmentsRepository } from "./departments.repository";
+import { ApiError } from "../../utils/ApiError";
 
 export const departmentsService = {
   async getAllDepartments() {
@@ -9,7 +10,7 @@ export const departmentsService = {
     const department = await departmentsRepository.findById(id);
 
     if (!department) {
-      throw new Error("Departamentul nu a fost găsit.");
+      throw new ApiError(404, "Departamentul nu a fost găsit.");
     }
 
     return department;
@@ -18,13 +19,13 @@ export const departmentsService = {
   async createDepartment(data: { name: string; description?: string }) {
     // 1. Validare date
     if (!data.name || data.name.trim().length < 2) {
-      throw new Error("Numele departamentului este obligatorio și trebuie să aibă minim 2 caractere.");
+      throw new ApiError(400, "Numele departamentului este obligatorio și trebuie să aibă minim 2 caractere.");
     }
 
     // 2. Verificăm să nu existe deja un departament cu același nume
     const existingDepartment = await departmentsRepository.findByName(data.name);
     if (existingDepartment) {
-      throw new Error("Acest departament există deja în sistem.");
+      throw new ApiError(409, "Acest departament există deja în sistem.");
     }
 
     // 3. Creare efectivă
@@ -35,14 +36,14 @@ export const departmentsService = {
     // 1. Verificăm dacă departamentul există înainte să îl modificăm
     const department = await departmentsRepository.findById(id);
     if (!department) {
-      throw new Error("Departamentul pe care încerci să îl modifici nu există.");
+      throw new ApiError(404, "Departamentul pe care încerci să îl modifici nu există.");
     }
 
     // 2. Opțional: Dacă se schimbă numele, verificăm să nu se suprapună cu altul
     if (data.name && data.name !== department.Name) {
       const existingName = await departmentsRepository.findByName(data.name);
       if (existingName) {
-        throw new Error("Numele acesta este deja folosit de alt departament.");
+        throw new ApiError(409, "Numele acesta este deja folosit de alt departament.");
       }
     }
 
@@ -54,7 +55,7 @@ export const departmentsService = {
     // 1. Verificăm dacă există
     const department = await departmentsRepository.findById(id);
     if (!department) {
-      throw new Error("Departamentul pe care încerci să îl ștergi nu a fost găsit.");
+      throw new ApiError(404, "Departamentul pe care încerci să îl ștergi nu a fost găsit.");
     }
 
     // 2. Ștergere efectivă
