@@ -1,6 +1,8 @@
-import { RouterProvider } from "react-router-dom";
+import { RouterProvider } from "@tanstack/react-router";
 import { router } from "./router";
+import { useAuth } from "../features/auth/hooks";
 
 export default function App() {
-  return <RouterProvider router={router} />;
+  const auth = useAuth();
+  return <RouterProvider router={router} context={{ auth }} />;
 }

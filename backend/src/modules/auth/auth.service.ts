@@ -1,41 +1,18 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { usersRepository } from '../users/users.repository';
+import { env } from '../../config/env';
+import { ApiError } from '../../utils/ApiError';
+import { findByUsername } from './auth.repository';
 
-export const authService = {
-  async login(email: string, passwordString: string) {
-    // 1. Căutăm utilizatorul în baza de date
-    const user = await usersRepository.findByEmail(email);
-    if (!user) {
-      throw new Error('Email sau parolă incorectă.');
-    }
+export async function login(username: string, password: string): Promise<string> {
+  const user = await findByUsername(username);
+  if (!user) throw new ApiError(401, 'Invalid credentials');
 
-    // 2. Verificăm parola (comparăm ce a scris cu ce e criptat în DB)
-    // NOTĂ: Presupunem că în DB ai coloana 'Password'
-    const isPasswordValid = await bcrypt.compare(passwordString, user.Password);
-    if (!isPasswordValid) {
-      throw new Error('Email sau parolă incorectă.');
-    }
+  const match = await bcrypt.compare(password, user.password_hash);
+  if (!match) throw new ApiError(401, 'Invalid credentials');
 
-    // 3. Generăm token-ul (JWT)
-    const secret = process.env.JWT_SECRET;
-    if (!secret) {
-      throw new Error('JWT_SECRET nu este configurat în fișierul .env');
-    }
-
-    // Aici punem în token ce date vrem să "care" după el (ex: ID și Rol)
-    const token = jwt.sign(
-      { id: user.Id, role: user.Role }, 
-      secret, 
-      { expiresIn: '8h' } // Token-ul expiră în 8 ore
-    );
-
-    // Returnăm token-ul, dar FĂRĂ parola utilizatorului
-    const { Password, ...userWithoutPassword } = user;
-    
-    return {
-      token,
-      user: userWithoutPassword
-    };
-  }
-};
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return jwt.sign({ id: user.id, role: user.role }, env.JWT_SECRET, {
+    expiresIn: env.JWT_EXPIRES_IN as any,
+  });
+}
