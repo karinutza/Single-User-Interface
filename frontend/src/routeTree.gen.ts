@@ -9,16 +9,28 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as UserManagementRouteImport } from './routes/userManagement'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as HistoryRouteImport } from './routes/history'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedDepartmentIdRouteImport } from './routes/_authenticated/department.$id'
 import { Route as AuthenticatedDepartmentIdSubSubIdRouteImport } from './routes/_authenticated/department.$id.sub.$subId'
 
+const UserManagementRoute = UserManagementRouteImport.update({
+  id: '/userManagement',
+  path: '/userManagement',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HistoryRoute = HistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
@@ -50,13 +62,17 @@ const AuthenticatedDepartmentIdSubSubIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
+  '/history': typeof HistoryRoute
   '/login': typeof LoginRoute
+  '/userManagement': typeof UserManagementRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/department/$id': typeof AuthenticatedDepartmentIdRouteWithChildren
   '/department/$id/sub/$subId': typeof AuthenticatedDepartmentIdSubSubIdRoute
 }
 export interface FileRoutesByTo {
+  '/history': typeof HistoryRoute
   '/login': typeof LoginRoute
+  '/userManagement': typeof UserManagementRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/': typeof AuthenticatedIndexRoute
   '/department/$id': typeof AuthenticatedDepartmentIdRouteWithChildren
@@ -65,7 +81,9 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authenticated': typeof AuthenticatedRouteWithChildren
+  '/history': typeof HistoryRoute
   '/login': typeof LoginRoute
+  '/userManagement': typeof UserManagementRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/department/$id': typeof AuthenticatedDepartmentIdRouteWithChildren
@@ -75,13 +93,17 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/history'
     | '/login'
+    | '/userManagement'
     | '/admin'
     | '/department/$id'
     | '/department/$id/sub/$subId'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/history'
     | '/login'
+    | '/userManagement'
     | '/admin'
     | '/'
     | '/department/$id'
@@ -89,7 +111,9 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_authenticated'
+    | '/history'
     | '/login'
+    | '/userManagement'
     | '/_authenticated/admin'
     | '/_authenticated/'
     | '/_authenticated/department/$id'
@@ -98,16 +122,32 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
+  HistoryRoute: typeof HistoryRoute
   LoginRoute: typeof LoginRoute
+  UserManagementRoute: typeof UserManagementRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/userManagement': {
+      id: '/userManagement'
+      path: '/userManagement'
+      fullPath: '/userManagement'
+      preLoaderRoute: typeof UserManagementRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/history': {
+      id: '/history'
+      path: '/history'
+      fullPath: '/history'
+      preLoaderRoute: typeof HistoryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -181,7 +221,9 @@ const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
+  HistoryRoute: HistoryRoute,
   LoginRoute: LoginRoute,
+  UserManagementRoute: UserManagementRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

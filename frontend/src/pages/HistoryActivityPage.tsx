@@ -223,12 +223,12 @@ export default function HistoryActivityPage() {
                             >
                                 <option value="recent">Most Recent</option>
                                 <option value="oldest">Oldest</option>
-                                <option value="tool">Tool/Feature</option>
+                                <option value="tool">Department/Feature</option>
                             </select>
                         </div>
 
                         <div style={styles.filterGroup}>
-                            <label style={styles.filterLabel}>Filter by Tool</label>
+                            <label style={styles.filterLabel}>Filter by Department</label>
                             <select
                                 value={filterTool}
                                 onChange={(e) => setFilterTool(e.target.value)}
@@ -265,7 +265,7 @@ export default function HistoryActivityPage() {
                                                 Action
                                             </th>
                                             <th style={{ ...styles.tableCell, ...styles.tableHeader }}>
-                                                Tool
+                                                Department
                                             </th>
                                             <th style={{ ...styles.tableCell, ...styles.tableHeader }}>
                                                 Timestamp
