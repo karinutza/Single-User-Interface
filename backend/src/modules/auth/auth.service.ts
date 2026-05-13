@@ -41,7 +41,7 @@ export async function login(email: string, password: string) {
   await createRefreshToken(user.Id, hashToken(rawRefreshToken), expiresAt);
   await updateLastLogin(user.Id);
 
-  return { accessToken, refreshToken: rawRefreshToken };
+  return { accessToken, refreshToken: rawRefreshToken, userId: user.Id };
 }
 
 export async function refresh(rawToken: string) {

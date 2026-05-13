@@ -1,10 +1,12 @@
 import { Request, Response } from 'express';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { login, refresh, logout, forgotPassword, resetPassword } from './auth.service';
+import { logEntry } from '../auditLogs/auditLog.service';
 
 export const loginHandler = asyncHandler(async (req: Request, res: Response) => {
   const { email, password } = req.body as { email: string; password: string };
-  const tokens = await login(email, password);
+  const { userId, ...tokens } = await login(email, password);
+  logEntry({ userId, action: 'Login', entityType: 'Auth', ipAddress: req.ip });
   res.json(tokens);
 });
 
