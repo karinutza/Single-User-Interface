@@ -27,16 +27,16 @@ export default function LoginPage() {
     }
   };
 
-  return (
-    <div style={styles.container}>
-      <div style={styles.background} />
+    return (
+        <div className="lp-container">
+            <div className="lp-background" />
 
-      <div style={styles.wrapper}>
-        <div style={styles.card}>
-          <div style={styles.header}>
-            <h1 style={styles.title}>Welcome back</h1>
-            <p style={styles.subtitle}>Sign in to your account to continue</p>
-          </div>
+            <div className="lp-wrapper">
+                <div className="lp-card">
+                    <div className="lp-header">
+                        <h1 className="lp-title">Welcome back</h1>
+                        <p className="lp-subtitle">Sign in to your account to continue</p>
+                    </div>
 
           <form onSubmit={handleSubmit} style={styles.form}>
             {error && <div style={styles.errorMessage}>{error}</div>}
