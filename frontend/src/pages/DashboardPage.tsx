@@ -1,7 +1,6 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@tanstack/react-router";
 import DepartmentCard from "../features/departments/components/DepartmentCard";
 import { MOCK_DEPARTMENTS } from "../features/departments/types";
-import { ROUTES } from "../lib/constants";
 import "./DashboardPage.css";
 
 export default function DashboardPage() {
@@ -15,7 +14,12 @@ export default function DashboardPage() {
           <DepartmentCard
             key={dept.id}
             department={dept}
-            onClick={() => navigate(ROUTES.DEPARTMENT(dept.id))}
+            onClick={() =>
+              navigate({
+                to: "/department/$id",
+                params: { id: dept.id },
+              })
+            }
           />
         ))}
       </div>

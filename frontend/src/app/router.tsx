@@ -1,28 +1,15 @@
-import { createBrowserRouter } from "react-router-dom";
-import LoginPage from "../pages/LoginPage";
-import DashboardPage from "../pages/DashboardPage";
-import DepartmentPage from "../pages/DepartmentPage";
-import SubDepartmentPage from "../pages/SubDepartmentPage";
-import AdminPage from "../pages/AdminPage";
-import NotFoundPage from "../pages/NotFoundPage";
-import ProtectedRoute from "../components/ProtectedRoute";
+import { createRouter } from "@tanstack/react-router";
+import { routeTree } from "../routeTree.gen";
 
-export const router = createBrowserRouter([
-  {
-    path: "/login",
-    element: <LoginPage />,
+export const router = createRouter({
+  routeTree,
+  context: {
+    auth: { isAuthenticated: false },
   },
-  {
-    element: <ProtectedRoute />,
-    children: [
-      { path: "/", element: <DashboardPage /> },
-      { path: "/department/:id", element: <DepartmentPage /> },
-      { path: "/department/:id/sub/:subId", element: <SubDepartmentPage /> },
-      { path: "/admin", element: <AdminPage /> },
-    ],
-  },
-  {
-    path: "*",
-    element: <NotFoundPage />,
-  },
-]);
+});
+
+declare module "@tanstack/react-router" {
+  interface Register {
+    router: typeof router;
+  }
+}
