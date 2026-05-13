@@ -3,46 +3,18 @@ import { useNavigate } from 'react-router-dom';
 
 export default function LoginPage() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState('');
-
-  const validateEmail = (emailValue: string): boolean => {
-    if (!emailValue.includes('@')) {
-      return false;
-    }
-    if (!emailValue.includes('.')) {
-      return false;
-    }
-    // Future validations can be added here
-    return true;
-  };
-
-  const TEMP_EMAIL = 'admin@gmail.com';
-  const TEMP_PASSWORD = 'admin';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
     setIsLoading(true);
 
     try {
-      if (!validateEmail(email)) {
-        setError('Please enter a valid email address.');
-        return;
-      }
-
       await new Promise(resolve => setTimeout(resolve, 1000)); // simulate network
 
-      if (email === TEMP_EMAIL && password === TEMP_PASSWORD) {
-        navigate('/DashboardPage');
-      } else {
-        setError('Wrong password or email.');
-      }
+      navigate('/dashboard');
     } catch (err) {
-      setError('Something went wrong. Please try again.');
+      console.error(err);
     } finally {
       setIsLoading(false);
     }
@@ -53,18 +25,11 @@ export default function LoginPage() {
       <div style={styles.background} />
 
       <div style={styles.wrapper}>
-        <div style={styles.formSection}>
+        <div style={styles.card}>
           <div style={styles.header}>
             <h1 style={styles.title}>Welcome back</h1>
             <p style={styles.subtitle}>Sign in to your account to continue</p>
           </div>
-
-          {error && (
-            <div style={styles.errorMessage}>
-              <span style={styles.errorIcon}>⚠</span>
-              <span>{error}</span>
-            </div>
-          )}
 
           <form onSubmit={handleSubmit} style={styles.form}>
             <div style={styles.fieldGroup}>
@@ -74,46 +39,24 @@ export default function LoginPage() {
               <input
                 id="email"
                 type="email"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  setError('');
-                }}
                 placeholder="you@example.com"
                 style={styles.input}
                 disabled={isLoading}
-                required
               />
             </div>
 
             <div style={styles.fieldGroup}>
-              <div style={styles.labelRow}>
-                <label htmlFor="password" style={styles.label}>
-                  Password
-                </label>
-              </div>
+              <label htmlFor="password" style={styles.label}>
+                Password
+              </label>
               <div style={styles.passwordWrapper}>
                 <input
                   id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => {
-                    setPassword(e.target.value);
-                    setError('');
-                  }}
+                  type="password"
                   placeholder="••••••••"
                   style={styles.input}
                   disabled={isLoading}
-                  required
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  style={styles.toggleButton}
-                  disabled={isLoading}
-                >
-                  {showPassword ? '👁‍🗨' : '👁'}
-                </button>
               </div>
             </div>
 
@@ -164,38 +107,24 @@ const styles = {
   wrapper: {
     display: 'flex',
     width: '100%',
-    maxWidth: '700px',
+    maxWidth: '420px',
     padding: '2rem',
     position: 'relative' as const,
     zIndex: 1,
     margin: '0 auto',
   },
 
-  formSection: {
+  card: {
     width: '100%',
     backgroundColor: '#ffffff',
     borderRadius: '12px',
-    padding: '4rem 5rem',
-    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
-    animation: 'slideInLeft 0.5s ease-out',
+    padding: '3rem 2.5rem',
+    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04)',
   },
 
   header: {
-    marginBottom: '2rem',
+    marginBottom: '2.5rem',
     textAlign: 'center' as const,
-  },
-
-  logo: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: '48px',
-    height: '48px',
-    backgroundColor: '#f0f0f0',
-    borderRadius: '10px',
-    marginBottom: '1rem',
-    color: '#1f2937',
-    margin: '0 auto 1rem',
   },
 
   title: {
@@ -223,33 +152,22 @@ const styles = {
     gap: '0.5rem',
   },
 
-  labelRow: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-
   label: {
     fontSize: '14px',
     fontWeight: 500,
     color: '#1f2937',
   },
 
-  forgotLink: {
-    fontSize: '13px',
-    color: '#4f7cfe',
-    textDecoration: 'none',
-  },
-
   input: {
     width: '100%',
-    padding: '12px 14px',
+    padding: '0.75rem 1rem',
     border: '1px solid #e5e7eb',
     borderRadius: '8px',
     fontSize: '14px',
     backgroundColor: '#ffffff',
     outline: 'none',
     boxSizing: 'border-box' as const,
+    transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
   },
 
   passwordWrapper: {
@@ -258,16 +176,8 @@ const styles = {
     alignItems: 'center',
   },
 
-  toggleButton: {
-    position: 'absolute' as const,
-    right: '12px',
-    background: 'none',
-    border: 'none',
-    cursor: 'pointer',
-  },
-
   submitButton: {
-    padding: '12px 20px',
+    padding: '0.875rem 1.5rem',
     backgroundColor: '#4f7cfe',
     color: 'white',
     border: 'none',
@@ -279,6 +189,8 @@ const styles = {
     alignItems: 'center',
     justifyContent: 'center',
     gap: '0.5rem',
+    transition: 'background-color 0.2s ease',
+    marginTop: '0.5rem',
   },
 
   submitButtonDisabled: {
@@ -293,34 +205,5 @@ const styles = {
     borderTopColor: 'white',
     borderRadius: '50%',
     animation: 'spin 0.6s linear infinite',
-  },
-
-  errorMessage: {
-    display: 'flex',
-    gap: '0.75rem',
-    padding: '12px 14px',
-    backgroundColor: '#fee2e2',
-    borderRadius: '8px',
-    fontSize: '13px',
-  },
-
-  errorIcon: {
-    fontSize: '16px',
-  },
-
-  divider: {
-    height: '1px',
-    backgroundColor: '#e5e7eb',
-  },
-
-  signupText: {
-    fontSize: '13px',
-    textAlign: 'center' as const,
-  },
-
-  signupLink: {
-    color: '#4f7cfe',
-    fontWeight: 600,
-    textDecoration: 'none',
   },
 };
