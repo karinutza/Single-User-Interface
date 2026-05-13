@@ -114,10 +114,10 @@ export default function HistoryActivityPage() {
                                 View all actions and modifications made in the system
                             </p>
                         </div>
-                        <div style={styles.headerStats}>
-                            <div style={styles.statCard}>
-                                <div style={styles.statNumber}>{total}</div>
-                                <div style={styles.statLabel}>Total Activities</div>
+                        <div className="hap-header-stats">
+                            <div className="hap-stat-card">
+                                <p className="hap-stat-number">{total}</p>
+                                <p className="hap-stat-label">Total Activities</p>
                             </div>
                         </div>
                     </div>
@@ -137,12 +137,12 @@ export default function HistoryActivityPage() {
                             </select>
                         </div>
 
-                        <div style={styles.filterGroup}>
-                            <label style={styles.filterLabel}>Filter by Entity Type</label>
+                        <div className="hap-filter-group">
+                            <label className="hap-filter-label">Filter by Entity Type</label>
                             <select
                                 value={filterEntityType}
                                 onChange={(e) => setFilterEntityType(e.target.value)}
-                                style={styles.select}
+                                className="hap-select"
                             >
                                 {ENTITY_TYPE_FILTERS.map((f) => (
                                     <option key={f.id} value={f.id}>
@@ -155,8 +155,8 @@ export default function HistoryActivityPage() {
 
                     {/* Error state */}
                     {error && (
-                        <div style={styles.errorContainer}>
-                            <p style={styles.errorText}>{error}</p>
+                        <div className="hap-error-container">
+                            <p className="hap-error-text">{error}</p>
                         </div>
                     )}
 
@@ -170,35 +170,34 @@ export default function HistoryActivityPage() {
 
                     {/* Activity Table */}
                     {!isLoading && !error && sortedLogs.length > 0 && (
-                        <div style={styles.tableContainer}>
-                            <div style={styles.tableWrapper}>
-                                <table style={styles.table}>
+                        <div className="hap-table-container">
+                            <div className="hap-table-wrapper">
+                                <table className="hap-table">
                                     <thead>
-                                        <tr style={styles.tableHeaderRow}>
-                                            <th style={{ ...styles.tableCell, ...styles.tableHeader }}>User</th>
-                                            <th style={{ ...styles.tableCell, ...styles.tableHeader }}>Action</th>
-                                            <th style={{ ...styles.tableCell, ...styles.tableHeader }}>Entity</th>
-                                            <th style={{ ...styles.tableCell, ...styles.tableHeader }}>Timestamp</th>
-                                            <th style={{ ...styles.tableCell, ...styles.tableHeader }}>Details</th>
+                                        <tr className="hap-table-header-row">
+                                            <th className="hap-table-cell hap-table-header">User</th>
+                                            <th className="hap-table-cell hap-table-header">Action</th>
+                                            <th className="hap-table-cell hap-table-header">Entity</th>
+                                            <th className="hap-table-cell hap-table-header">Timestamp</th>
+                                            <th className="hap-table-cell hap-table-header">Details</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {sortedLogs.map((log) => {
                                             const entityColor = getEntityTypeColor(log.entityType);
                                             return (
-                                                <tr key={log.id} style={styles.tableRow}>
-                                                    <td style={styles.tableCell}>
-                                                        <span style={styles.username}>{getUserLabel(log)}</span>
-                                                    </td>
-                                                    <td style={styles.tableCell}>
-                                                        <span style={styles.actionBadge}>{log.action}</span>
+                                                <tr key={log.id} className="hap-table-row">
+                                                    <td className="hap-table-cell">
+                                                        <span className="hap-username">{getUserLabel(log)}</span>
                                                     </td>
                                                     <td className="hap-table-cell">
-                                                        {/* Tool badge colours are data-driven, so bg/text stay inline */}
+                                                        <span className="hap-action-badge">{log.action}</span>
+                                                    </td>
+                                                    <td className="hap-table-cell">
+                                                        {/* bg/text colors stay inline since they're data-driven */}
                                                         <span
                                                             className="hap-tool-badge"
                                                             style={{
-                                                                ...styles.entityBadge,
                                                                 backgroundColor: entityColor.bg,
                                                                 color: entityColor.text,
                                                             }}
@@ -207,19 +206,21 @@ export default function HistoryActivityPage() {
                                                             {log.entityId !== null ? ` #${log.entityId}` : ''}
                                                         </span>
                                                     </td>
-                                                    <td style={styles.tableCell}>
-                                                        <div style={styles.timestampColumn}>
-                                                            <div style={styles.timeRelative}>{formatDate(log.createdAt)}</div>
-                                                            <div style={styles.timeAbsolute}>{formatAbsoluteDate(log.createdAt)}</div>
+                                                    <td className="hap-table-cell">
+                                                        <div className="hap-timestamp-column">
+                                                            <div className="hap-time-relative">{formatDate(log.createdAt)}</div>
+                                                            <div className="hap-time-absolute">{formatAbsoluteDate(log.createdAt)}</div>
                                                         </div>
                                                     </td>
-                                                    <td style={styles.tableCell}>
-                                                        <div style={styles.detailsColumn}>
+                                                    <td className="hap-table-cell">
+                                                        <div className="hap-details-column">
                                                             {log.details && (
-                                                                <div style={styles.detailsText}>{log.details}</div>
+                                                                <div className="hap-description">{log.details}</div>
                                                             )}
                                                             {log.ipAddress && (
-                                                                <div style={styles.ipAddress}>IP: {log.ipAddress}</div>
+                                                                <div className="hap-note">
+                                                                    <span className="hap-note-label">IP:</span> {log.ipAddress}
+                                                                </div>
                                                             )}
                                                         </div>
                                                     </td>
@@ -234,10 +235,10 @@ export default function HistoryActivityPage() {
 
                     {/* Empty State */}
                     {!isLoading && !error && sortedLogs.length === 0 && (
-                        <div style={styles.emptyState}>
-                            <div style={styles.emptyIcon}>📋</div>
-                            <h3 style={styles.emptyTitle}>No activities found</h3>
-                            <p style={styles.emptyText}>
+                        <div className="hap-empty-state">
+                            <div className="hap-empty-icon">📋</div>
+                            <h3 className="hap-empty-title">No activities found</h3>
+                            <p className="hap-empty-text">
                                 {filterEntityType !== 'all'
                                     ? 'No activities found for the selected entity type.'
                                     : 'No activity history available yet.'}

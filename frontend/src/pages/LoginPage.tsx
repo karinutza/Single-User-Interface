@@ -28,29 +28,29 @@ export default function LoginPage() {
     }
   };
 
-    return (
-        <div className="lp-container">
-            <div className="lp-background" />
+  return (
+    <div className="lp-container">
+      <div className="lp-background" />
 
-            <div className="lp-wrapper">
-                <div className="lp-card">
-                    <div className="lp-header">
-                        <h1 className="lp-title">Welcome back</h1>
-                        <p className="lp-subtitle">Sign in to your account to continue</p>
-                    </div>
+      <div className="lp-wrapper">
+        <div className="lp-card">
+          <div className="lp-header">
+            <h1 className="lp-title">Welcome back</h1>
+            <p className="lp-subtitle">Sign in to your account to continue</p>
+          </div>
 
-          <form onSubmit={handleSubmit} style={styles.form}>
-            {error && <div style={styles.errorMessage}>{error}</div>}
+          <form onSubmit={handleSubmit} className="lp-form">
+            {error && <div className="lp-error-message">{error}</div>}
 
-            <div style={styles.fieldGroup}>
-              <label htmlFor="username" style={styles.label}>
+            <div className="lp-field-group">
+              <label htmlFor="username" className="lp-label">
                 Username
               </label>
               <input
                 id="username"
                 type="text"
                 placeholder="your.username"
-                style={styles.input}
+                className="lp-input"
                 disabled={isLoading}
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
@@ -58,16 +58,16 @@ export default function LoginPage() {
               />
             </div>
 
-            <div style={styles.fieldGroup}>
-              <label htmlFor="password" style={styles.label}>
+            <div className="lp-field-group">
+              <label htmlFor="password" className="lp-label">
                 Password
               </label>
-              <div style={styles.passwordWrapper}>
+              <div className="lp-password-wrapper">
                 <input
                   id="password"
                   type="password"
                   placeholder="••••••••"
-                  style={styles.input}
+                  className="lp-input"
                   disabled={isLoading}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -79,14 +79,11 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={isLoading}
-              style={{
-                ...styles.submitButton,
-                ...(isLoading && styles.submitButtonDisabled),
-              }}
+              className="lp-submit-button"
             >
               {isLoading ? (
                 <>
-                  <span style={styles.spinner} />
+                  <span className="lp-spinner" />
                   Signing in...
                 </>
               ) : (
@@ -99,4 +96,3 @@ export default function LoginPage() {
     </div>
   );
 }
-
