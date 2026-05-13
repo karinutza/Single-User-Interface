@@ -16,10 +16,10 @@ export const departmentsService = {
     return department;
   },
 
-  async createDepartment(data: { name: string; description?: string }) {
+  async createDepartment(data: { name: string; description?: string; parentDepartmentId?: number; isActive?: boolean }) {
     // 1. Validare date
     if (!data.name || data.name.trim().length < 2) {
-      throw new ApiError(400, "Numele departamentului este obligatorio și trebuie să aibă minim 2 caractere.");
+      throw new ApiError(400, "Numele departamentului este obligatoriu și trebuie să aibă minim 2 caractere.");
     }
 
     // 2. Verificăm să nu existe deja un departament cu același nume
@@ -32,7 +32,7 @@ export const departmentsService = {
     return await departmentsRepository.create(data);
   },
 
-  async updateDepartment(id: string, data: { name?: string; description?: string }) {
+  async updateDepartment(id: string, data: { name?: string; description?: string; parentDepartmentId?: number; isActive?: boolean }) {
     // 1. Verificăm dacă departamentul există înainte să îl modificăm
     const department = await departmentsRepository.findById(id);
     if (!department) {
