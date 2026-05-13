@@ -7,21 +7,30 @@ import { isAdmin } from "../lib/utils";
 import "./DashboardPage.css";
 
 // TODO: Replace with real current-user hook once auth is wired up
-const MOCK_CURRENT_USER = { id: "1", username: "John Doe", role: "admin" as const };
+const MOCK_CURRENT_USER = {
+  id: "1",
+  firstName: "John",
+  lastName: "Doe",
+  email: "admin@example.com",
+  role: "admin" as const,
+};
 
 export default function DashboardPage() {
   const navigate = useNavigate();
   const currentUser = MOCK_CURRENT_USER;
 
   const [isEditMode, setIsEditMode] = useState(false);
-  const [departments, setDepartments] = useState<DepartmentWithEntries[]>(MOCK_DEPARTMENTS);
-  const [editingDept, setEditingDept] = useState<DepartmentWithEntries | null>(null);
+  const [departments, setDepartments] =
+    useState<DepartmentWithEntries[]>(MOCK_DEPARTMENTS);
+  const [editingDept, setEditingDept] = useState<DepartmentWithEntries | null>(
+    null,
+  );
 
   const admin = isAdmin(currentUser);
 
   const handleSaveDept = (updated: DepartmentWithEntries) => {
     setDepartments((prev) =>
-      prev.map((d) => (d.id === updated.id ? updated : d))
+      prev.map((d) => (d.id === updated.id ? updated : d)),
     );
     setEditingDept(null);
     // TODO: persist to backend
@@ -29,22 +38,25 @@ export default function DashboardPage() {
 
   const handleAddDept = () => {
     const newDept: DepartmentWithEntries = {
-      id: `dept-${Date.now()}`,
+      id: Date.now(),
       name: "New Department",
       icon: "📁",
       entries: [],
+      isActive: true,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
     };
     setDepartments((prev) => [...prev, newDept]);
     setEditingDept(newDept);
   };
 
-  const handleDeleteDept = (id: string) => {
+  const handleDeleteDept = (id: number) => {
     setDepartments((prev) => prev.filter((d) => d.id !== id));
     // TODO: persist to backend
   };
 
-  const handleDepartmentClick = (deptId: string) => {
-    navigate({ to: "/department/$id", params: { id: deptId } });
+  const handleDepartmentClick = (deptId: number) => {
+    navigate({ to: "/department/$id", params: { id: String(deptId) } });
   };
 
   return (
@@ -119,7 +131,6 @@ interface EditDeptModalProps {
 function EditDeptModal({ department, onSave, onClose }: EditDeptModalProps) {
   const [name, setName] = useState(department.name);
   const [icon, setIcon] = useState(department.icon ?? "");
-  const [image, setImage] = useState(department.image ?? "");
   const [entries, setEntries] = useState(department.entries.map((e) => e.name));
 
   const handleEntryChange = (index: number, value: string) => {
@@ -136,10 +147,12 @@ function EditDeptModal({ department, onSave, onClose }: EditDeptModalProps) {
       ...department,
       name: name.trim() || "Untitled",
       icon: icon.trim() || undefined,
-      image: image.trim() || undefined,
       entries: entries
         .filter((e) => e.trim())
-        .map((e, i) => ({ id: department.entries[i]?.id ?? `entry-${Date.now()}-${i}`, name: e, link: department.entries[i]?.link ?? '#' })),
+        .map((e, i) => ({
+          id: department.entries[i]?.id ?? Date.now() + i,
+          name: e,
+        })),
     });
   };
 
@@ -148,7 +161,13 @@ function EditDeptModal({ department, onSave, onClose }: EditDeptModalProps) {
       <div className="edit-modal" onClick={(e) => e.stopPropagation()}>
         <div className="edit-modal__header">
           <h2 className="edit-modal__title">Edit Department</h2>
-          <button className="edit-modal__close" onClick={onClose} aria-label="Close">✕</button>
+          <button
+            className="edit-modal__close"
+            onClick={onClose}
+            aria-label="Close"
+          >
+            ✕
+          </button>
         </div>
 
         <div className="edit-modal__body">
@@ -172,26 +191,6 @@ function EditDeptModal({ department, onSave, onClose }: EditDeptModalProps) {
                 maxLength={2}
               />
             </div>
-          </div>
-
-          <div className="edit-modal__field">
-            <label className="edit-modal__label">Image URL</label>
-            <input
-              className="edit-modal__input"
-              value={image}
-              onChange={(e) => setImage(e.target.value)}
-              placeholder="https://example.com/image.jpg"
-            />
-            {image && (
-              <img
-                src={image}
-                alt="Department preview"
-                className="edit-modal__image-preview"
-                onError={(e) => {
-                  (e.target as HTMLImageElement).style.display = 'none';
-                }}
-              />
-            )}
           </div>
 
           <div className="edit-modal__field">
@@ -222,10 +221,16 @@ function EditDeptModal({ department, onSave, onClose }: EditDeptModalProps) {
         </div>
 
         <div className="edit-modal__footer">
-          <button className="edit-modal__btn edit-modal__btn--cancel" onClick={onClose}>
+          <button
+            className="edit-modal__btn edit-modal__btn--cancel"
+            onClick={onClose}
+          >
             Cancel
           </button>
-          <button className="edit-modal__btn edit-modal__btn--save" onClick={handleSave}>
+          <button
+            className="edit-modal__btn edit-modal__btn--save"
+            onClick={handleSave}
+          >
             Save changes
           </button>
         </div>
