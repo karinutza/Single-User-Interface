@@ -1,17 +1,22 @@
-import { Router } from "express";
-import { categoriesController } from "./categories.controller";
-import { requireAuth } from "../../middlewares/requireAuth";
-import { requireAdmin } from "../../middlewares/requireAdmin";
+import { Router } from 'express';
+import { requireAuth } from '../../middlewares/requireAuth';
+import { requireAdmin } from '../../middlewares/requireAdmin';
+import {
+  getAllCategoriesHandler,
+  getCategoryByIdHandler,
+  createCategoryHandler,
+  updateCategoryHandler,
+  deleteCategoryHandler,
+} from './categories.controller';
 
 const router = Router();
 
-// Toți utilizatorii pot vedea categoriile
-router.get("/", requireAuth, categoriesController.getAllCategories);
-router.get("/:id", requireAuth, categoriesController.getCategoryById);
+router.use(requireAuth);
 
-// Doar Admin-ul poate modifica categoriile
-router.post("/", requireAuth, requireAdmin, categoriesController.createCategory);
-router.put("/:id", requireAuth, requireAdmin, categoriesController.updateCategory);
-router.delete("/:id", requireAuth, requireAdmin, categoriesController.deleteCategory);
+router.get('/', getAllCategoriesHandler);
+router.get('/:id', getCategoryByIdHandler);
+router.post('/', requireAdmin, createCategoryHandler);
+router.put('/:id', requireAdmin, updateCategoryHandler);
+router.delete('/:id', requireAdmin, deleteCategoryHandler);
 
 export default router;

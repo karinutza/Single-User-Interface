@@ -1,57 +1,91 @@
 import sql from 'mssql';
 import { getPool } from '../../config/db';
 
+export interface CategoryRow {
+  Id: number;
+  Name: string;
+  Description: string | null;
+  IsActive: boolean;
+  CreatedAt: Date;
+}
+
+export interface CreateCategoryData {
+  name: string;
+  description?: string;
+}
+
+export interface UpdateCategoryData {
+  name?: string;
+  description?: string;
+  isActive?: boolean;
+}
+
+const COLUMNS = 'Id, Name, Description, IsActive, CreatedAt';
+
 export const categoriesRepository = {
-  async findAll() {
+  async findAll(): Promise<CategoryRow[]> {
     const pool = await getPool();
-    const result = await pool.request().query('SELECT * FROM Categories');
+    const result = await pool
+      .request()
+      .query<CategoryRow>(`SELECT ${COLUMNS} FROM Categories`);
     return result.recordset;
   },
 
-  async findById(id: string) {
+  async findById(id: string): Promise<CategoryRow | null> {
     const pool = await getPool();
-    const result = await pool.request()
+    const result = await pool
+      .request()
       .input('Id', sql.Int, parseInt(id))
-      .query('SELECT * FROM Categories WHERE Id = @Id');
-    return result.recordset[0] || null;
+      .query<CategoryRow>(`SELECT ${COLUMNS} FROM Categories WHERE Id = @Id`);
+    return result.recordset[0] ?? null;
   },
 
-  async create(data: { name: string; description?: string }) {
+  async create(data: CreateCategoryData): Promise<CategoryRow> {
     const pool = await getPool();
-    const result = await pool.request()
+    const result = await pool
+      .request()
       .input('Name', sql.NVarChar, data.name)
-      .input('Description', sql.NVarChar, data.description || null)
-      .query(`
+      .input('Description', sql.NVarChar, data.description ?? null)
+      .query<CategoryRow>(`
         INSERT INTO Categories (Name, Description)
-        OUTPUT INSERTED.*
+        OUTPUT INSERTED.Id, INSERTED.Name, INSERTED.Description, INSERTED.IsActive, INSERTED.CreatedAt
         VALUES (@Name, @Description)
       `);
     return result.recordset[0];
   },
 
-  async update(id: string, data: { name?: string; description?: string; isActive?: boolean }) {
+  async update(id: string, data: UpdateCategoryData): Promise<CategoryRow> {
     const pool = await getPool();
-    const result = await pool.request()
-      .input('Id', sql.Int, parseInt(id))
-      .input('Name', sql.NVarChar, data.name || null)
-      .input('Description', sql.NVarChar, data.description || null)
-      .input('IsActive', sql.Bit, data.isActive !== undefined ? data.isActive : null)
-      .query(`
-        UPDATE Categories
-        SET Name = ISNULL(@Name, Name), 
-            Description = ISNULL(@Description, Description),
-            IsActive = ISNULL(@IsActive, IsActive)
-        OUTPUT INSERTED.*
-        WHERE Id = @Id
-      `);
+    const req = pool.request().input('Id', sql.Int, parseInt(id));
+    const sets: string[] = [];
+
+    if (data.name !== undefined) {
+      req.input('Name', sql.NVarChar, data.name);
+      sets.push('Name = @Name');
+    }
+    if (data.description !== undefined) {
+      req.input('Description', sql.NVarChar, data.description);
+      sets.push('Description = @Description');
+    }
+    if (data.isActive !== undefined) {
+      req.input('IsActive', sql.Bit, data.isActive ? 1 : 0);
+      sets.push('IsActive = @IsActive');
+    }
+
+    const result = await req.query<CategoryRow>(`
+      UPDATE Categories
+      SET ${sets.join(', ')}
+      OUTPUT INSERTED.Id, INSERTED.Name, INSERTED.Description, INSERTED.IsActive, INSERTED.CreatedAt
+      WHERE Id = @Id
+    `);
     return result.recordset[0];
   },
 
-  async delete(id: string) {
+  async deactivate(id: string): Promise<void> {
     const pool = await getPool();
-    await pool.request()
+    await pool
+      .request()
       .input('Id', sql.Int, parseInt(id))
-      .query('DELETE FROM Categories WHERE Id = @Id');
-    return true;
-  }
+      .query('UPDATE Categories SET IsActive = 0 WHERE Id = @Id');
+  },
 };

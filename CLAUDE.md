@@ -67,10 +67,9 @@ No state management library — auth state lives in `useAuth()`.
 | `AppUser` | Id, Email, PasswordHash, FirstName, LastName, UserRole (`'admin' \| 'user'`), IsActive, EmailVerified, LastLoginAt |
 | `RefreshToken` | Id, UserId, TokenHash (SHA-256), ExpiresAt, RevokedAt |
 | `PasswordResetToken` | Id, UserId, TokenHash (SHA-256), ExpiresAt, UsedAt |
-| `Department` | id, name |
-| `SubDepartment` | id, name, departmentId |
-| `Category` | id, name, departmentId |
-| `Entry` | id, name, link, departmentId, categoryId; optional logo, description, subDepartmentId |
+| `Department` | Id, Name, Description, ParentDepartmentId, IsActive, CreatedAt, UpdatedAt |
+| `Category` | Id, Name, Description, IsActive, CreatedAt |
+| `Entry` | Id, Name, TargetUrl, EntryType, DepartmentId; optional Description, LogoUrl, CategoryId, IsActive, CreatedAt, UpdatedAt |
 
 ## Auth Flow
 

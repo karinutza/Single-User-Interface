@@ -1,17 +1,22 @@
-import { Router } from "express";
-import { departmentsController } from "./departments.controller";
-import { requireAuth } from "../../middlewares/requireAuth";
-import { requireAdmin } from "../../middlewares/requireAdmin";
+import { Router } from 'express';
+import { requireAuth } from '../../middlewares/requireAuth';
+import { requireAdmin } from '../../middlewares/requireAdmin';
+import {
+  getAllDepartmentsHandler,
+  getDepartmentByIdHandler,
+  createDepartmentHandler,
+  updateDepartmentHandler,
+  deleteDepartmentHandler,
+} from './departments.controller';
 
 const router = Router();
 
-// Rute accesibile pentru toți utilizatorii logați
-router.get("/", requireAuth, departmentsController.getAllDepartments);
-router.get("/:id", requireAuth, departmentsController.getDepartmentById);
+router.use(requireAuth);
 
-// Rute protejate (doar pentru Admin, IT, HR etc. - în funcție de logica din requireAdmin)
-router.post("/", requireAuth, requireAdmin, departmentsController.createDepartment);
-router.put("/:id", requireAuth, requireAdmin, departmentsController.updateDepartment);
-router.delete("/:id", requireAuth, requireAdmin, departmentsController.deleteDepartment);
+router.get('/', getAllDepartmentsHandler);
+router.get('/:id', getDepartmentByIdHandler);
+router.post('/', requireAdmin, createDepartmentHandler);
+router.put('/:id', requireAdmin, updateDepartmentHandler);
+router.delete('/:id', requireAdmin, deleteDepartmentHandler);
 
 export default router;
