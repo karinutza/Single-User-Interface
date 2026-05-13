@@ -99,16 +99,16 @@ export default function HistoryActivityPage() {
     });
 
     return (
-        <div style={styles.container}>
-            <div style={styles.background} />
+        <div className="hap-container">
+            <div className="hap-background" />
 
-            <div style={styles.wrapper}>
-                <div style={styles.content}>
+            <div className="hap-wrapper">
+                <div className="hap-content">
                     {/* Header */}
-                    <div style={styles.header}>
+                    <div className="hap-header">
                         <div>
-                            <h1 style={styles.title}>Activity History</h1>
-                            <p style={styles.subtitle}>
+                            <h1 className="hap-title">Activity History</h1>
+                            <p className="hap-subtitle">
                                 View all actions and modifications made in the system
                             </p>
                         </div>
@@ -121,13 +121,13 @@ export default function HistoryActivityPage() {
                     </div>
 
                     {/* Filters and Sorting */}
-                    <div style={styles.controlsContainer}>
-                        <div style={styles.filterGroup}>
-                            <label style={styles.filterLabel}>Sort by</label>
+                    <div className="hap-controls-container">
+                        <div className="hap-filter-group">
+                            <label className="hap-filter-label">Sort by</label>
                             <select
                                 value={sortBy}
                                 onChange={(e) => setSortBy(e.target.value as SortOption)}
-                                style={styles.select}
+                                className="hap-select"
                             >
                                 <option value="recent">Most Recent</option>
                                 <option value="oldest">Oldest</option>
@@ -160,8 +160,8 @@ export default function HistoryActivityPage() {
 
                     {/* Loading State */}
                     {isLoading && (
-                        <div style={styles.loadingContainer}>
-                            <div style={styles.spinner} />
+                        <div className="hap-loading-container">
+                            <div className="hap-spinner" />
                             <p>Loading activity history...</p>
                         </div>
                     )}
@@ -191,8 +191,10 @@ export default function HistoryActivityPage() {
                                                     <td style={styles.tableCell}>
                                                         <span style={styles.actionBadge}>{log.action}</span>
                                                     </td>
-                                                    <td style={styles.tableCell}>
+                                                    <td className="hap-table-cell">
+                                                        {/* Tool badge colours are data-driven, so bg/text stay inline */}
                                                         <span
+                                                            className="hap-tool-badge"
                                                             style={{
                                                                 ...styles.entityBadge,
                                                                 backgroundColor: entityColor.bg,
