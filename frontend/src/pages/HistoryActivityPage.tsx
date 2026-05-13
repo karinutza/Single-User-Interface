@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import './HistoryActivityPage.css';
 
 interface ActivityLog {
     id: string;
@@ -130,24 +131,16 @@ export default function HistoryActivityPage() {
     const getFilteredAndSortedActivities = () => {
         let filtered = activities;
 
-        // Filter by tool
         if (filterTool !== 'all') {
             filtered = filtered.filter((activity) => activity.tool === filterTool);
         }
 
-        // Sort
-        const sorted = [...filtered].sort((a, b) => {
-            if (sortBy === 'recent') {
-                return b.timestamp.getTime() - a.timestamp.getTime();
-            } else if (sortBy === 'oldest') {
-                return a.timestamp.getTime() - b.timestamp.getTime();
-            } else if (sortBy === 'tool') {
-                return a.tool.localeCompare(b.tool);
-            }
+        return [...filtered].sort((a, b) => {
+            if (sortBy === 'recent') return b.timestamp.getTime() - a.timestamp.getTime();
+            if (sortBy === 'oldest') return a.timestamp.getTime() - b.timestamp.getTime();
+            if (sortBy === 'tool') return a.tool.localeCompare(b.tool);
             return 0;
         });
-
-        return sorted;
     };
 
     const formatDate = (date: Date) => {
@@ -157,69 +150,66 @@ export default function HistoryActivityPage() {
         const diffHours = Math.floor(diffMs / 3600000);
         const diffDays = Math.floor(diffMs / 86400000);
 
-        if (diffMins < 1) {
-            return 'Just now';
-        } else if (diffMins < 60) {
-            return `${diffMins}m ago`;
-        } else if (diffHours < 24) {
-            return `${diffHours}h ago`;
-        } else if (diffDays < 7) {
-            return `${diffDays}d ago`;
-        } else {
-            return date.toLocaleDateString('en-US', {
-                month: 'short',
-                day: 'numeric',
-                year: date.getFullYear() !== now.getFullYear() ? 'numeric' : undefined,
-                hour: '2-digit',
-                minute: '2-digit',
-            });
-        }
+        if (diffMins < 1) return 'Just now';
+        if (diffMins < 60) return `${diffMins}m ago`;
+        if (diffHours < 24) return `${diffHours}h ago`;
+        if (diffDays < 7) return `${diffDays}d ago`;
+        return date.toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            year: date.getFullYear() !== now.getFullYear() ? 'numeric' : undefined,
+            hour: '2-digit',
+            minute: '2-digit',
+        });
     };
 
-    const getToolColor = (tool: string) => {
-        const toolColors: { [key: string]: { bg: string; text: string } } = {
+    const getToolColor = (tool: string): { bg: string; text: string } => {
+        const toolColors: Record<string, { bg: string; text: string }> = {
             dashboard: { bg: '#dbeafe', text: '#0c4a6e' },
-            reports: { bg: '#dcfce7', text: '#14532d' },
+            reports:   { bg: '#dcfce7', text: '#14532d' },
             analytics: { bg: '#fef3c7', text: '#78350f' },
-            settings: { bg: '#f3e8ff', text: '#581c87' },
-            users: { bg: '#fecaca', text: '#7f1d1d' },
-            export: { bg: '#e0e7ff', text: '#312e81' },
+            settings:  { bg: '#f3e8ff', text: '#581c87' },
+            users:     { bg: '#fecaca', text: '#7f1d1d' },
+            export:    { bg: '#e0e7ff', text: '#312e81' },
         };
-        return toolColors[tool] || { bg: '#f3f4f6', text: '#374151' };
+        return toolColors[tool] ?? { bg: '#f3f4f6', text: '#374151' };
     };
 
     const displayActivities = getFilteredAndSortedActivities();
 
-    return (
-        <div style={styles.container}>
-            <div style={styles.background} />
+    // Suppress unused variable warning until backend wires this up
+    void error;
 
-            <div style={styles.wrapper}>
-                <div style={styles.content}>
+    return (
+        <div className="hap-container">
+            <div className="hap-background" />
+
+            <div className="hap-wrapper">
+                <div className="hap-content">
                     {/* Header */}
-                    <div style={styles.header}>
+                    <div className="hap-header">
                         <div>
-                            <h1 style={styles.title}>Activity History</h1>
-                            <p style={styles.subtitle}>
+                            <h1 className="hap-title">Activity History</h1>
+                            <p className="hap-subtitle">
                                 View all actions and modifications made in the system
                             </p>
                         </div>
-                        <div style={styles.headerStats}>
-                            <div style={styles.statCard}>
-                                <div style={styles.statNumber}>{activities.length}</div>
-                                <div style={styles.statLabel}>Total Activities</div>
+                        <div className="hap-header-stats">
+                            <div className="hap-stat-card">
+                                <div className="hap-stat-number">{activities.length}</div>
+                                <div className="hap-stat-label">Total Activities</div>
                             </div>
                         </div>
                     </div>
 
                     {/* Filters and Sorting */}
-                    <div style={styles.controlsContainer}>
-                        <div style={styles.filterGroup}>
-                            <label style={styles.filterLabel}>Sort by</label>
+                    <div className="hap-controls-container">
+                        <div className="hap-filter-group">
+                            <label className="hap-filter-label">Sort by</label>
                             <select
                                 value={sortBy}
                                 onChange={(e) => setSortBy(e.target.value as SortOption)}
-                                style={styles.select}
+                                className="hap-select"
                             >
                                 <option value="recent">Most Recent</option>
                                 <option value="oldest">Oldest</option>
@@ -227,12 +217,12 @@ export default function HistoryActivityPage() {
                             </select>
                         </div>
 
-                        <div style={styles.filterGroup}>
-                            <label style={styles.filterLabel}>Filter by Department</label>
+                        <div className="hap-filter-group">
+                            <label className="hap-filter-label">Filter by Department</label>
                             <select
                                 value={filterTool}
                                 onChange={(e) => setFilterTool(e.target.value)}
-                                style={styles.select}
+                                className="hap-select"
                             >
                                 {AVAILABLE_TOOLS_FILTER.map((tool) => (
                                     <option key={tool.id} value={tool.id}>
@@ -245,51 +235,42 @@ export default function HistoryActivityPage() {
 
                     {/* Loading State */}
                     {isLoading && (
-                        <div style={styles.loadingContainer}>
-                            <div style={styles.spinner} />
+                        <div className="hap-loading-container">
+                            <div className="hap-spinner" />
                             <p>Loading activity history...</p>
                         </div>
                     )}
 
                     {/* Activity Table */}
                     {!isLoading && displayActivities.length > 0 && (
-                        <div style={styles.tableContainer}>
-                            <div style={styles.tableWrapper}>
-                                <table style={styles.table}>
+                        <div className="hap-table-container">
+                            <div className="hap-table-wrapper">
+                                <table className="hap-table">
                                     <thead>
-                                        <tr style={styles.tableHeaderRow}>
-                                            <th style={{ ...styles.tableCell, ...styles.tableHeader }}>
-                                                User
-                                            </th>
-                                            <th style={{ ...styles.tableCell, ...styles.tableHeader }}>
-                                                Action
-                                            </th>
-                                            <th style={{ ...styles.tableCell, ...styles.tableHeader }}>
-                                                Department
-                                            </th>
-                                            <th style={{ ...styles.tableCell, ...styles.tableHeader }}>
-                                                Timestamp
-                                            </th>
-                                            <th style={{ ...styles.tableCell, ...styles.tableHeader }}>
-                                                Details
-                                            </th>
+                                        <tr className="hap-table-header-row">
+                                            <th className="hap-table-cell hap-table-header">User</th>
+                                            <th className="hap-table-cell hap-table-header">Action</th>
+                                            <th className="hap-table-cell hap-table-header">Department</th>
+                                            <th className="hap-table-cell hap-table-header">Timestamp</th>
+                                            <th className="hap-table-cell hap-table-header">Details</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {displayActivities.map((activity) => {
                                             const toolColor = getToolColor(activity.tool);
                                             return (
-                                                <tr key={activity.id} style={styles.tableRow}>
-                                                    <td style={styles.tableCell}>
-                                                        <span style={styles.username}>{activity.username}</span>
+                                                <tr key={activity.id} className="hap-table-row">
+                                                    <td className="hap-table-cell">
+                                                        <span className="hap-username">{activity.username}</span>
                                                     </td>
-                                                    <td style={styles.tableCell}>
-                                                        <span style={styles.actionBadge}>{activity.action}</span>
+                                                    <td className="hap-table-cell">
+                                                        <span className="hap-action-badge">{activity.action}</span>
                                                     </td>
-                                                    <td style={styles.tableCell}>
+                                                    <td className="hap-table-cell">
+                                                        {/* Tool badge colours are data-driven, so bg/text stay inline */}
                                                         <span
+                                                            className="hap-tool-badge"
                                                             style={{
-                                                                ...styles.toolBadge,
                                                                 backgroundColor: toolColor.bg,
                                                                 color: toolColor.text,
                                                             }}
@@ -297,10 +278,12 @@ export default function HistoryActivityPage() {
                                                             {AVAILABLE_TOOLS_FILTER.find((t) => t.id === activity.tool)?.label}
                                                         </span>
                                                     </td>
-                                                    <td style={styles.tableCell}>
-                                                        <div style={styles.timestampColumn}>
-                                                            <div style={styles.timeRelative}>{formatDate(activity.timestamp)}</div>
-                                                            <div style={styles.timeAbsolute}>
+                                                    <td className="hap-table-cell">
+                                                        <div className="hap-timestamp-column">
+                                                            <div className="hap-time-relative">
+                                                                {formatDate(activity.timestamp)}
+                                                            </div>
+                                                            <div className="hap-time-absolute">
                                                                 {activity.timestamp.toLocaleString('en-US', {
                                                                     month: 'short',
                                                                     day: 'numeric',
@@ -311,12 +294,15 @@ export default function HistoryActivityPage() {
                                                             </div>
                                                         </div>
                                                     </td>
-                                                    <td style={styles.tableCell}>
-                                                        <div style={styles.detailsColumn}>
-                                                            <div style={styles.description}>{activity.description}</div>
+                                                    <td className="hap-table-cell">
+                                                        <div className="hap-details-column">
+                                                            <div className="hap-description">
+                                                                {activity.description}
+                                                            </div>
                                                             {activity.note && (
-                                                                <div style={styles.note}>
-                                                                    <span style={styles.noteLabel}>Note:</span> {activity.note}
+                                                                <div className="hap-note">
+                                                                    <span className="hap-note-label">Note:</span>{' '}
+                                                                    {activity.note}
                                                                 </div>
                                                             )}
                                                         </div>
@@ -332,10 +318,10 @@ export default function HistoryActivityPage() {
 
                     {/* Empty State */}
                     {!isLoading && displayActivities.length === 0 && (
-                        <div style={styles.emptyState}>
-                            <div style={styles.emptyIcon}>📋</div>
-                            <h3 style={styles.emptyTitle}>No activities found</h3>
-                            <p style={styles.emptyText}>
+                        <div className="hap-empty-state">
+                            <div className="hap-empty-icon">📋</div>
+                            <h3 className="hap-empty-title">No activities found</h3>
+                            <p className="hap-empty-text">
                                 {filterTool !== 'all'
                                     ? 'No activities found for the selected tool.'
                                     : 'No activity history available yet.'}
@@ -347,260 +333,3 @@ export default function HistoryActivityPage() {
         </div>
     );
 }
-
-const styles = {
-    container: {
-        minHeight: '100vh',
-        backgroundColor: '#f8f7f4',
-        position: 'relative' as const,
-        fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-    },
-
-    background: {
-        position: 'absolute' as const,
-        inset: 0,
-        background:
-            'radial-gradient(circle at 20% 50%, rgba(79, 172, 254, 0.1) 0%, transparent 50%)',
-        pointerEvents: 'none' as const,
-    },
-
-    wrapper: {
-        position: 'relative' as const,
-        zIndex: 1,
-        padding: '2rem',
-    },
-
-    content: {
-        maxWidth: '1400px',
-        margin: '0 auto',
-    },
-
-    header: {
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'flex-start',
-        marginBottom: '2rem',
-        gap: '2rem',
-        flexWrap: 'wrap' as const,
-    },
-
-    title: {
-        fontSize: '32px',
-        fontWeight: 600,
-        margin: '0 0 0.5rem 0',
-        color: '#1f2937',
-    },
-
-    subtitle: {
-        fontSize: '15px',
-        color: '#6b7280',
-        margin: 0,
-    },
-
-    headerStats: {
-        display: 'flex',
-        gap: '1rem',
-    },
-
-    statCard: {
-        backgroundColor: '#ffffff',
-        padding: '1rem 1.5rem',
-        borderRadius: '12px',
-        boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
-        minWidth: '150px',
-        textAlign: 'center' as const,
-    },
-
-    statNumber: {
-        fontSize: '24px',
-        fontWeight: 700,
-        color: '#4f7cfe',
-        margin: '0 0 0.25rem 0',
-    },
-
-    statLabel: {
-        fontSize: '13px',
-        color: '#6b7280',
-        margin: 0,
-    },
-
-    controlsContainer: {
-        display: 'flex',
-        gap: '1.5rem',
-        marginBottom: '2rem',
-        flexWrap: 'wrap' as const,
-    },
-
-    filterGroup: {
-        display: 'flex',
-        flexDirection: 'column' as const,
-        gap: '0.5rem',
-    },
-
-    filterLabel: {
-        fontSize: '14px',
-        fontWeight: 500,
-        color: '#1f2937',
-    },
-
-    select: {
-        padding: '0.75rem 1rem',
-        border: '1px solid #e5e7eb',
-        borderRadius: '8px',
-        fontSize: '14px',
-        backgroundColor: '#ffffff',
-        color: '#1f2937',
-        cursor: 'pointer',
-        outline: 'none',
-        boxSizing: 'border-box' as const,
-        transition: 'border-color 0.2s ease',
-        minWidth: '180px',
-    },
-
-    tableContainer: {
-        backgroundColor: '#ffffff',
-        borderRadius: '12px',
-        boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
-        overflow: 'hidden',
-    },
-
-    tableWrapper: {
-        overflowX: 'auto' as const,
-    },
-
-    table: {
-        width: '100%',
-        borderCollapse: 'collapse' as const,
-    },
-
-    tableHeaderRow: {
-        borderBottom: '2px solid #e5e7eb',
-    },
-
-    tableHeader: {
-        backgroundColor: '#f9fafb',
-        fontWeight: 600,
-        textAlign: 'left' as const,
-    },
-
-    tableRow: {
-        borderBottom: '1px solid #e5e7eb',
-        transition: 'background-color 0.2s ease',
-    },
-
-    tableCell: {
-        padding: '1rem 1.5rem',
-        fontSize: '14px',
-        color: '#1f2937',
-    },
-
-    username: {
-        fontWeight: 500,
-        color: '#1f2937',
-    },
-
-    actionBadge: {
-        display: 'inline-block',
-        padding: '0.25rem 0.75rem',
-        backgroundColor: '#dbeafe',
-        color: '#0c4a6e',
-        borderRadius: '12px',
-        fontSize: '12px',
-        fontWeight: 500,
-    },
-
-    toolBadge: {
-        display: 'inline-block',
-        padding: '0.25rem 0.75rem',
-        borderRadius: '12px',
-        fontSize: '12px',
-        fontWeight: 500,
-    },
-
-    timestampColumn: {
-        display: 'flex',
-        flexDirection: 'column' as const,
-        gap: '0.25rem',
-    },
-
-    timeRelative: {
-        fontSize: '14px',
-        fontWeight: 500,
-        color: '#1f2937',
-    },
-
-    timeAbsolute: {
-        fontSize: '12px',
-        color: '#6b7280',
-    },
-
-    detailsColumn: {
-        display: 'flex',
-        flexDirection: 'column' as const,
-        gap: '0.5rem',
-    },
-
-    description: {
-        fontSize: '14px',
-        color: '#1f2937',
-    },
-
-    note: {
-        fontSize: '13px',
-        color: '#6b7280',
-        backgroundColor: '#f9fafb',
-        padding: '0.5rem',
-        borderRadius: '6px',
-        borderLeft: '3px solid #4f7cfe',
-    },
-
-    noteLabel: {
-        fontWeight: 500,
-        color: '#4f7cfe',
-    },
-
-    loadingContainer: {
-        display: 'flex',
-        flexDirection: 'column' as const,
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '4rem 2rem',
-        color: '#6b7280',
-    },
-
-    spinner: {
-        width: '40px',
-        height: '40px',
-        border: '3px solid #e5e7eb',
-        borderTopColor: '#4f7cfe',
-        borderRadius: '50%',
-        marginBottom: '1rem',
-        animation: 'spin 0.6s linear infinite',
-    },
-
-    emptyState: {
-        backgroundColor: '#ffffff',
-        borderRadius: '12px',
-        padding: '4rem 2rem',
-        textAlign: 'center' as const,
-        color: '#6b7280',
-    },
-
-    emptyIcon: {
-        fontSize: '48px',
-        marginBottom: '1rem',
-    },
-
-    emptyTitle: {
-        fontSize: '18px',
-        fontWeight: 600,
-        color: '#1f2937',
-        margin: '0 0 0.5rem 0',
-    },
-
-    emptyText: {
-        fontSize: '14px',
-        color: '#6b7280',
-        margin: 0,
-    },
-};

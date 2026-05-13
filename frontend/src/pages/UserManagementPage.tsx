@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import './UserManagementPage.css';
 import type { User } from '../features/users/types';
 
 interface EditingUser extends User {
@@ -36,7 +37,7 @@ export default function UserManagementPage() {
                         role: 'admin',
                         phone: '555-0101',
                         department: 'Engineering',
-                        description: 'Lead engineer and system administrator'
+                        description: 'Lead engineer and system administrator',
                     },
                     {
                         id: '2',
@@ -44,7 +45,7 @@ export default function UserManagementPage() {
                         role: 'user',
                         phone: '555-0102',
                         department: 'Marketing',
-                        description: 'Senior marketing strategist'
+                        description: 'Senior marketing strategist',
                     },
                     {
                         id: '3',
@@ -52,7 +53,7 @@ export default function UserManagementPage() {
                         role: 'user',
                         phone: '555-0103',
                         department: 'Sales',
-                        description: ''
+                        description: '',
                     },
                     {
                         id: '4',
@@ -60,7 +61,7 @@ export default function UserManagementPage() {
                         role: 'admin',
                         phone: '555-0104',
                         department: 'Operations',
-                        description: 'Operations director'
+                        description: 'Operations director',
                     },
                 ];
                 setUsers(mockUsers);
@@ -108,109 +109,89 @@ export default function UserManagementPage() {
     };
 
     return (
-        <div style={styles.container}>
-            <div style={styles.background} />
+        <div className="ump-container">
+            <div className="ump-background" />
 
-            <div style={styles.wrapper}>
-                <div style={styles.content}>
+            <div className="ump-wrapper">
+                <div className="ump-content">
                     {/* Header */}
-                    <div style={styles.header}>
+                    <div className="ump-header">
                         <div>
-                            <h1 style={styles.title}>User Management</h1>
-                            <p style={styles.subtitle}>
-                                Manage user accounts and permissions
-                            </p>
+                            <h1 className="ump-title">User Management</h1>
+                            <p className="ump-subtitle">Manage user accounts and permissions</p>
                         </div>
-                        <div style={styles.headerStats}>
-                            <div style={styles.statCard}>
-                                <div style={styles.statNumber}>{users.length}</div>
-                                <div style={styles.statLabel}>Total Users</div>
+                        <div className="ump-header-stats">
+                            <div className="ump-stat-card">
+                                <div className="ump-stat-number">{users.length}</div>
+                                <div className="ump-stat-label">Total Users</div>
                             </div>
-                            <div style={styles.statCard}>
-                                <div style={styles.statNumber}>
+                            <div className="ump-stat-card">
+                                <div className="ump-stat-number">
                                     {users.filter((u) => u.role === 'admin').length}
                                 </div>
-                                <div style={styles.statLabel}>Admins</div>
+                                <div className="ump-stat-label">Admins</div>
                             </div>
                         </div>
                     </div>
 
                     {/* Loading State */}
                     {isLoading && (
-                        <div style={styles.loadingContainer}>
-                            <div style={styles.spinner} />
+                        <div className="ump-loading-container">
+                            <div className="ump-spinner" />
                             <p>Loading users...</p>
                         </div>
                     )}
 
                     {/* Users Table */}
                     {!isLoading && users.length > 0 && (
-                        <div style={styles.tableContainer}>
-                            <div style={styles.tableWrapper}>
-                                <table style={styles.table}>
+                        <div className="ump-table-container">
+                            <div className="ump-table-wrapper">
+                                <table className="ump-table">
                                     <thead>
-                                        <tr style={styles.tableHeaderRow}>
-                                            <th style={{ ...styles.tableCell, ...styles.tableHeader }}>
-                                                Name
-                                            </th>
-                                            <th style={{ ...styles.tableCell, ...styles.tableHeader }}>
-                                                Email
-                                            </th>
-                                            <th style={{ ...styles.tableCell, ...styles.tableHeader }}>
-                                                Phone
-                                            </th>
-                                            <th style={{ ...styles.tableCell, ...styles.tableHeader }}>
-                                                Department
-                                            </th>
-                                            <th style={{ ...styles.tableCell, ...styles.tableHeader }}>
-                                                Role & Bio
-                                            </th>
-                                            <th style={{ ...styles.tableCell, ...styles.tableHeader }}>
-                                                Actions
-                                            </th>
+                                        <tr className="ump-table-header-row">
+                                            <th className="ump-table-cell ump-table-header">Name</th>
+                                            <th className="ump-table-cell ump-table-header">Email</th>
+                                            <th className="ump-table-cell ump-table-header">Phone</th>
+                                            <th className="ump-table-cell ump-table-header">Department</th>
+                                            <th className="ump-table-cell ump-table-header">Role & Bio</th>
+                                            <th className="ump-table-cell ump-table-header">Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {users.map((user) => (
-                                            <tr key={user.id} style={styles.tableRow}>
-                                                <td style={styles.tableCell}>{user.username}</td>
-                                                <td style={styles.tableCell}>
-                                                    {user.username.toLowerCase().replace(' ', '.')}
-                                                    @example.com
+                                            <tr key={user.id} className="ump-table-row">
+                                                <td className="ump-table-cell">{user.username}</td>
+                                                <td className="ump-table-cell">
+                                                    {user.username.toLowerCase().replace(' ', '.')}@example.com
                                                 </td>
-                                                <td style={styles.tableCell}>
-                                                    {user.phone || '-'}
-                                                </td>
-                                                <td style={styles.tableCell}>
-                                                    {user.department || '-'}
-                                                </td>
-                                                <td style={styles.tableCell}>
-                                                    <div style={styles.roleWithBio}>
+                                                <td className="ump-table-cell">{user.phone || '-'}</td>
+                                                <td className="ump-table-cell">{user.department || '-'}</td>
+                                                <td className="ump-table-cell">
+                                                    <div className="ump-role-with-bio">
                                                         <span
-                                                            style={{
-                                                                ...styles.badge,
-                                                                ...(user.role === 'admin'
-                                                                    ? styles.badgeAdmin
-                                                                    : styles.badgeUser),
-                                                            }}
+                                                            className={`ump-badge ${
+                                                                user.role === 'admin'
+                                                                    ? 'ump-badge--admin'
+                                                                    : 'ump-badge--user'
+                                                            }`}
                                                         >
                                                             {user.role}
                                                         </span>
                                                         {user.description ? (
-                                                            <span style={styles.descriptionText}>
+                                                            <span className="ump-description-text">
                                                                 {user.description}
                                                             </span>
                                                         ) : (
-                                                            <span style={styles.descriptionEmpty}>
+                                                            <span className="ump-description-empty">
                                                                 No bio set
                                                             </span>
                                                         )}
                                                     </div>
                                                 </td>
-                                                <td style={styles.tableCell}>
+                                                <td className="ump-table-cell">
                                                     <button
                                                         onClick={() => handleEditClick(user)}
-                                                        style={styles.editButton}
+                                                        className="ump-edit-button"
                                                     >
                                                         Edit
                                                     </button>
@@ -225,12 +206,10 @@ export default function UserManagementPage() {
 
                     {/* Empty State */}
                     {!isLoading && users.length === 0 && (
-                        <div style={styles.emptyState}>
-                            <div style={styles.emptyIcon}>👥</div>
-                            <h3 style={styles.emptyTitle}>No users found</h3>
-                            <p style={styles.emptyText}>
-                                There are no users in the system yet.
-                            </p>
+                        <div className="ump-empty-state">
+                            <div className="ump-empty-icon">👥</div>
+                            <h3 className="ump-empty-title">No users found</h3>
+                            <p className="ump-empty-text">There are no users in the system yet.</p>
                         </div>
                     )}
                 </div>
@@ -238,113 +217,93 @@ export default function UserManagementPage() {
 
             {/* Edit Modal */}
             {showModal && (
-                <div style={styles.modalOverlay} onClick={handleCloseModal}>
-                    <div
-                        style={styles.modal}
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <div style={styles.modalHeader}>
-                            <h2 style={styles.modalTitle}>Edit User</h2>
-                            <button
-                                onClick={handleCloseModal}
-                                style={styles.closeButton}
-                            >
+                <div className="ump-modal-overlay" onClick={handleCloseModal}>
+                    <div className="ump-modal" onClick={(e) => e.stopPropagation()}>
+                        <div className="ump-modal-header">
+                            <h2 className="ump-modal-title">Edit User</h2>
+                            <button onClick={handleCloseModal} className="ump-close-button">
                                 ✕
                             </button>
                         </div>
 
                         {error && (
-                            <div style={styles.errorMessage}>
-                                <span style={styles.errorIcon}>⚠</span>
+                            <div className="ump-error-message">
+                                <span className="ump-error-icon">⚠</span>
                                 <span>{error}</span>
                             </div>
                         )}
 
-                        <div style={styles.modalContent}>
-                            {/* Form Fields */}
-                            <div style={styles.fieldGroup}>
-                                <label style={styles.label}>Name</label>
+                        <div className="ump-modal-content">
+                            <div className="ump-field-group">
+                                <label className="ump-label">Name</label>
                                 <input
                                     type="text"
                                     value={formData.username}
-                                    onChange={(e) =>
-                                        setFormData({ ...formData, username: e.target.value })
-                                    }
-                                    style={styles.input}
+                                    onChange={(e) => setFormData({ ...formData, username: e.target.value })}
+                                    className="ump-input"
                                     placeholder="Enter user name"
                                 />
                             </div>
 
-                            <div style={styles.fieldGroup}>
-                                <label style={styles.label}>Email</label>
+                            <div className="ump-field-group">
+                                <label className="ump-label">Email</label>
                                 <input
                                     type="email"
                                     value={formData.email}
-                                    onChange={(e) =>
-                                        setFormData({ ...formData, email: e.target.value })
-                                    }
-                                    style={styles.input}
+                                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                                    className="ump-input"
                                     placeholder="Enter email address"
                                 />
                             </div>
 
-                            <div style={styles.fieldGroup}>
-                                <label style={styles.label}>Password (leave empty to keep unchanged)</label>
+                            <div className="ump-field-group">
+                                <label className="ump-label">Password (leave empty to keep unchanged)</label>
                                 <input
                                     type="password"
                                     value={formData.password}
-                                    onChange={(e) =>
-                                        setFormData({ ...formData, password: e.target.value })
-                                    }
-                                    style={styles.input}
+                                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                                    className="ump-input"
                                     placeholder="••••••••"
                                 />
                             </div>
 
-                            <div style={styles.fieldGroup}>
-                                <label style={styles.label}>Phone</label>
+                            <div className="ump-field-group">
+                                <label className="ump-label">Phone</label>
                                 <input
                                     type="tel"
                                     value={formData.phone}
-                                    onChange={(e) =>
-                                        setFormData({ ...formData, phone: e.target.value })
-                                    }
-                                    style={styles.input}
+                                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                                    className="ump-input"
                                     placeholder="Enter phone number"
                                 />
                             </div>
 
-                            <div style={styles.fieldGroup}>
-                                <label style={styles.label}>Department/Team</label>
+                            <div className="ump-field-group">
+                                <label className="ump-label">Department/Team</label>
                                 <input
                                     type="text"
                                     value={formData.department}
-                                    onChange={(e) =>
-                                        setFormData({ ...formData, department: e.target.value })
-                                    }
-                                    style={styles.input}
+                                    onChange={(e) => setFormData({ ...formData, department: e.target.value })}
+                                    className="ump-input"
                                     placeholder="Enter department or team"
                                 />
                             </div>
 
-                            <div style={styles.fieldGroup}>
-                                <label style={styles.label}>Description/Bio (optional)</label>
+                            <div className="ump-field-group">
+                                <label className="ump-label">Description/Bio (optional)</label>
                                 <textarea
                                     value={formData.description}
-                                    onChange={(e) =>
-                                        setFormData({ ...formData, description: e.target.value })
-                                    }
-                                    style={{ ...styles.input, minHeight: '80px', fontFamily: 'inherit', resize: 'vertical' as const }}
+                                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                                    className="ump-input ump-textarea"
                                     placeholder="Enter a short bio or description"
                                 />
                             </div>
 
-                            {/* Role Info */}
-                            <div style={styles.fieldGroup}>
-                                <label style={styles.label}>Role</label>
-                                <div style={styles.roleInfo}>
-                                    <span style={styles.roleValue}>{editingUser?.role || 'user'}</span>
-                                    <span style={styles.roleHelper}>
+                            <div className="ump-field-group">
+                                <label className="ump-label">Role</label>
+                                <div className="ump-role-info">
+                                    <span className="ump-role-value">{editingUser?.role || 'user'}</span>
+                                    <span className="ump-role-helper">
                                         {editingUser?.role === 'admin'
                                             ? 'This user has admin privileges'
                                             : 'This user has standard privileges'}
@@ -353,18 +312,11 @@ export default function UserManagementPage() {
                             </div>
                         </div>
 
-                        {/* Modal Actions */}
-                        <div style={styles.modalFooter}>
-                            <button
-                                onClick={handleCloseModal}
-                                style={styles.cancelButton}
-                            >
+                        <div className="ump-modal-footer">
+                            <button onClick={handleCloseModal} className="ump-cancel-button">
                                 Cancel
                             </button>
-                            <button
-                                onClick={handleSaveUser}
-                                style={styles.saveButton}
-                            >
+                            <button onClick={handleSaveUser} className="ump-save-button">
                                 Save Changes
                             </button>
                         </div>
@@ -374,365 +326,3 @@ export default function UserManagementPage() {
         </div>
     );
 }
-
-const styles = {
-    container: {
-        minHeight: '100vh',
-        backgroundColor: '#f8f7f4',
-        position: 'relative' as const,
-        fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-    },
-
-    background: {
-        position: 'absolute' as const,
-        inset: 0,
-        background:
-            'radial-gradient(circle at 20% 50%, rgba(79, 172, 254, 0.1) 0%, transparent 50%)',
-        pointerEvents: 'none' as const,
-    },
-
-    wrapper: {
-        position: 'relative' as const,
-        zIndex: 1,
-        padding: '2rem',
-    },
-
-    content: {
-        maxWidth: '1200px',
-        margin: '0 auto',
-    },
-
-    header: {
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'flex-start',
-        marginBottom: '2rem',
-        gap: '2rem',
-        flexWrap: 'wrap' as const,
-    },
-
-    title: {
-        fontSize: '32px',
-        fontWeight: 600,
-        margin: '0 0 0.5rem 0',
-        color: '#1f2937',
-    },
-
-    subtitle: {
-        fontSize: '15px',
-        color: '#6b7280',
-        margin: 0,
-    },
-
-    headerStats: {
-        display: 'flex',
-        gap: '1rem',
-    },
-
-    statCard: {
-        backgroundColor: '#ffffff',
-        padding: '1rem 1.5rem',
-        borderRadius: '12px',
-        boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
-        minWidth: '150px',
-        textAlign: 'center' as const,
-    },
-
-    statNumber: {
-        fontSize: '24px',
-        fontWeight: 700,
-        color: '#4f7cfe',
-        margin: '0 0 0.25rem 0',
-    },
-
-    statLabel: {
-        fontSize: '13px',
-        color: '#6b7280',
-        margin: 0,
-    },
-
-    tableContainer: {
-        backgroundColor: '#ffffff',
-        borderRadius: '12px',
-        boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
-        overflow: 'hidden',
-    },
-
-    tableWrapper: {
-        overflowX: 'auto' as const,
-    },
-
-    table: {
-        width: '100%',
-        borderCollapse: 'collapse' as const,
-    },
-
-    tableHeaderRow: {
-        borderBottom: '2px solid #e5e7eb',
-    },
-
-    tableHeader: {
-        backgroundColor: '#f9fafb',
-        fontWeight: 600,
-        textAlign: 'left' as const,
-    },
-
-    tableRow: {
-        borderBottom: '1px solid #e5e7eb',
-        transition: 'background-color 0.2s ease',
-    },
-
-    tableCell: {
-        padding: '1rem 1.5rem',
-        fontSize: '14px',
-        color: '#1f2937',
-    },
-
-    badge: {
-        display: 'inline-block',
-        padding: '0.25rem 0.75rem',
-        borderRadius: '12px',
-        fontSize: '12px',
-        fontWeight: 500,
-        flexShrink: 0,
-    },
-
-    badgeAdmin: {
-        backgroundColor: '#dbeafe',
-        color: '#0c4a6e',
-    },
-
-    badgeUser: {
-        backgroundColor: '#e0e7ff',
-        color: '#312e81',
-    },
-
-    // Role badge + bio stacked in one cell
-    roleWithBio: {
-        display: 'flex',
-        flexDirection: 'column' as const,
-        gap: '0.4rem',
-        minWidth: '160px',
-        maxWidth: '260px',
-    },
-
-    descriptionText: {
-        fontSize: '12px',
-        color: '#6b7280',
-        lineHeight: '1.4',
-        // Clamp to 2 lines with ellipsis
-        display: '-webkit-box' as const,
-        WebkitLineClamp: 2,
-        WebkitBoxOrient: 'vertical' as const,
-        overflow: 'hidden',
-    },
-
-    descriptionEmpty: {
-        fontSize: '12px',
-        color: '#d1d5db',
-        fontStyle: 'italic' as const,
-    },
-
-    editButton: {
-        padding: '0.5rem 1rem',
-        backgroundColor: '#4f7cfe',
-        color: 'white',
-        border: 'none',
-        borderRadius: '6px',
-        fontSize: '13px',
-        fontWeight: 500,
-        cursor: 'pointer',
-        transition: 'background-color 0.2s ease',
-    },
-
-    loadingContainer: {
-        display: 'flex',
-        flexDirection: 'column' as const,
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '4rem 2rem',
-        color: '#6b7280',
-    },
-
-    spinner: {
-        width: '40px',
-        height: '40px',
-        border: '3px solid #e5e7eb',
-        borderTopColor: '#4f7cfe',
-        borderRadius: '50%',
-        marginBottom: '1rem',
-        animation: 'spin 0.6s linear infinite',
-    },
-
-    emptyState: {
-        backgroundColor: '#ffffff',
-        borderRadius: '12px',
-        padding: '4rem 2rem',
-        textAlign: 'center' as const,
-        color: '#6b7280',
-    },
-
-    emptyIcon: {
-        fontSize: '48px',
-        marginBottom: '1rem',
-    },
-
-    emptyTitle: {
-        fontSize: '18px',
-        fontWeight: 600,
-        color: '#1f2937',
-        margin: '0 0 0.5rem 0',
-    },
-
-    emptyText: {
-        fontSize: '14px',
-        color: '#6b7280',
-        margin: 0,
-    },
-
-    // Modal styles
-    modalOverlay: {
-        position: 'fixed' as const,
-        inset: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.5)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 1000,
-        padding: '2rem',
-    },
-
-    modal: {
-        backgroundColor: '#ffffff',
-        borderRadius: '12px',
-        boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)',
-        maxWidth: '500px',
-        width: '100%',
-        maxHeight: '90vh',
-        overflow: 'auto',
-    },
-
-    modalHeader: {
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        padding: '1.5rem',
-        borderBottom: '1px solid #e5e7eb',
-    },
-
-    modalTitle: {
-        fontSize: '20px',
-        fontWeight: 600,
-        color: '#1f2937',
-        margin: 0,
-    },
-
-    closeButton: {
-        background: 'none',
-        border: 'none',
-        fontSize: '24px',
-        cursor: 'pointer',
-        color: '#6b7280',
-        transition: 'color 0.2s ease',
-    },
-
-    modalContent: {
-        padding: '1.5rem',
-        display: 'flex',
-        flexDirection: 'column' as const,
-        gap: '1.5rem',
-    },
-
-    modalFooter: {
-        display: 'flex',
-        gap: '1rem',
-        padding: '1.5rem',
-        borderTop: '1px solid #e5e7eb',
-        justifyContent: 'flex-end',
-    },
-
-    fieldGroup: {
-        display: 'flex',
-        flexDirection: 'column' as const,
-        gap: '0.5rem',
-    },
-
-    label: {
-        fontSize: '14px',
-        fontWeight: 500,
-        color: '#1f2937',
-    },
-
-    input: {
-        padding: '0.75rem',
-        border: '1px solid #e5e7eb',
-        borderRadius: '8px',
-        fontSize: '14px',
-        backgroundColor: '#ffffff',
-        outline: 'none',
-        boxSizing: 'border-box' as const,
-        transition: 'border-color 0.2s ease',
-    },
-
-    roleInfo: {
-        display: 'flex',
-        flexDirection: 'column' as const,
-        gap: '0.25rem',
-        padding: '0.75rem',
-        backgroundColor: '#f9fafb',
-        borderRadius: '8px',
-        border: '1px solid #e5e7eb',
-    },
-
-    roleValue: {
-        fontSize: '14px',
-        fontWeight: 500,
-        color: '#1f2937',
-        textTransform: 'capitalize' as const,
-    },
-
-    roleHelper: {
-        fontSize: '12px',
-        color: '#6b7280',
-    },
-
-    cancelButton: {
-        padding: '0.75rem 1.5rem',
-        backgroundColor: '#f3f4f6',
-        color: '#1f2937',
-        border: 'none',
-        borderRadius: '8px',
-        fontSize: '14px',
-        fontWeight: 500,
-        cursor: 'pointer',
-        transition: 'background-color 0.2s ease',
-    },
-
-    saveButton: {
-        padding: '0.75rem 1.5rem',
-        backgroundColor: '#4f7cfe',
-        color: 'white',
-        border: 'none',
-        borderRadius: '8px',
-        fontSize: '14px',
-        fontWeight: 500,
-        cursor: 'pointer',
-        transition: 'background-color 0.2s ease',
-    },
-
-    errorMessage: {
-        display: 'flex',
-        gap: '0.75rem',
-        padding: '0.75rem 1rem',
-        backgroundColor: '#fee2e2',
-        borderRadius: '8px',
-        fontSize: '13px',
-        color: '#991b1b',
-        margin: '0 1.5rem',
-        marginTop: '0.5rem',
-    },
-
-    errorIcon: {
-        fontSize: '16px',
-    },
-};
