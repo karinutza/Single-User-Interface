@@ -1,5 +1,7 @@
 export interface Category {
-    id: string;
+    id: number;
     name: string;
-    departmentId: string;
+    description?: string;
+    isActive: boolean;
+    createdAt: string;
 }

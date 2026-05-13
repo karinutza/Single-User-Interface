@@ -5,7 +5,7 @@ import authRoutes from './modules/auth/auth.routes';
 import usersRoutes from './modules/users/users.routes';
 import departmentsRoutes from './modules/departments/departments.routes';
 import categoriesRoutes from './modules/categories/categories.routes';
-import entriesRoutes from './modules/entries/entries.routes';
+import appsRoutes from './modules/apps/apps.routes';
 import { errorHandler } from './middlewares/errorHandler';
 
 const app = express();
@@ -18,7 +18,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', usersRoutes);
 app.use('/api/departments', departmentsRoutes);
 app.use('/api/categories', categoriesRoutes);
-app.use('/api/entries', entriesRoutes);
+app.use('/api/apps', appsRoutes);
 
 app.use(errorHandler);
 
