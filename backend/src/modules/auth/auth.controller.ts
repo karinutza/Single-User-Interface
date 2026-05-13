@@ -1,9 +1,33 @@
 import { Request, Response } from 'express';
 import { asyncHandler } from '../../utils/asyncHandler';
-import { login } from './auth.service';
+import { login, refresh, logout, forgotPassword, resetPassword } from './auth.service';
 
 export const loginHandler = asyncHandler(async (req: Request, res: Response) => {
-  const { username, password } = req.body as { username: string; password: string };
-  const token = await login(username, password);
-  res.json({ token });
+  const { email, password } = req.body as { email: string; password: string };
+  const tokens = await login(email, password);
+  res.json(tokens);
+});
+
+export const refreshHandler = asyncHandler(async (req: Request, res: Response) => {
+  const { refreshToken } = req.body as { refreshToken: string };
+  const result = await refresh(refreshToken);
+  res.json(result);
+});
+
+export const logoutHandler = asyncHandler(async (req: Request, res: Response) => {
+  const { refreshToken } = req.body as { refreshToken: string };
+  await logout(refreshToken);
+  res.status(204).send();
+});
+
+export const forgotPasswordHandler = asyncHandler(async (req: Request, res: Response) => {
+  const { email } = req.body as { email: string };
+  const result = await forgotPassword(email);
+  res.json(result);
+});
+
+export const resetPasswordHandler = asyncHandler(async (req: Request, res: Response) => {
+  const { token, newPassword } = req.body as { token: string; newPassword: string };
+  await resetPassword(token, newPassword);
+  res.status(204).send();
 });
