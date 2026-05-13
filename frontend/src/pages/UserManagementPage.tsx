@@ -1,19 +1,12 @@
 import { useState, useEffect } from 'react';
 import type { User } from '../features/users/types';
 
-const AVAILABLE_TOOLS = [
-    { id: 'dashboard', label: 'Dashboard' },
-    { id: 'reports', label: 'Reports' },
-    { id: 'analytics', label: 'Analytics' },
-    { id: 'settings', label: 'Settings' },
-    { id: 'users', label: 'User Management' },
-    { id: 'export', label: 'Export Data' },
-];
-
 interface EditingUser extends User {
     email?: string;
     password?: string;
-    tools?: string[];
+    phone?: string;
+    department?: string;
+    description?: string;
 }
 
 export default function UserManagementPage() {
@@ -25,7 +18,9 @@ export default function UserManagementPage() {
         username: '',
         email: '',
         password: '',
-        tools: [] as string[],
+        phone: '',
+        department: '',
+        description: '',
     });
     const [error, setError] = useState('');
 
@@ -39,25 +34,33 @@ export default function UserManagementPage() {
                         id: '1',
                         username: 'John Doe',
                         role: 'admin',
-                        tools: ['dashboard', 'reports', 'analytics', 'users']
+                        phone: '555-0101',
+                        department: 'Engineering',
+                        description: 'Lead engineer and system administrator'
                     },
                     {
                         id: '2',
                         username: 'Jane Smith',
                         role: 'user',
-                        tools: ['dashboard', 'reports']
+                        phone: '555-0102',
+                        department: 'Marketing',
+                        description: 'Senior marketing strategist'
                     },
                     {
                         id: '3',
                         username: 'Bob Johnson',
                         role: 'user',
-                        tools: ['dashboard']
+                        phone: '555-0103',
+                        department: 'Sales',
+                        description: ''
                     },
                     {
                         id: '4',
                         username: 'Alice Brown',
                         role: 'admin',
-                        tools: ['dashboard', 'reports', 'analytics', 'settings', 'users', 'export']
+                        phone: '555-0104',
+                        department: 'Operations',
+                        description: 'Operations director'
                     },
                 ];
                 setUsers(mockUsers);
@@ -78,7 +81,9 @@ export default function UserManagementPage() {
             username: user.username,
             email: user.email || `${user.username.toLowerCase().replace(' ', '.')}@example.com`,
             password: '',
-            tools: user.tools || [],
+            phone: user.phone || '',
+            department: user.department || '',
+            description: user.description || '',
         });
         setShowModal(true);
     };
@@ -94,15 +99,6 @@ export default function UserManagementPage() {
         setShowModal(false);
         setEditingUser(null);
         setError('');
-    };
-
-    const handleToolToggle = (toolId: string) => {
-        setFormData((prev) => ({
-            ...prev,
-            tools: prev.tools.includes(toolId)
-                ? prev.tools.filter((t) => t !== toolId)
-                : [...prev.tools, toolId],
-        }));
     };
 
     const handleCloseModal = () => {
@@ -161,10 +157,13 @@ export default function UserManagementPage() {
                                                 Email
                                             </th>
                                             <th style={{ ...styles.tableCell, ...styles.tableHeader }}>
-                                                Role
+                                                Phone
                                             </th>
                                             <th style={{ ...styles.tableCell, ...styles.tableHeader }}>
-                                                Tools
+                                                Department
+                                            </th>
+                                            <th style={{ ...styles.tableCell, ...styles.tableHeader }}>
+                                                Role & Bio
                                             </th>
                                             <th style={{ ...styles.tableCell, ...styles.tableHeader }}>
                                                 Actions
@@ -180,36 +179,31 @@ export default function UserManagementPage() {
                                                     @example.com
                                                 </td>
                                                 <td style={styles.tableCell}>
-                                                    <span
-                                                        style={{
-                                                            ...styles.badge,
-                                                            ...(user.role === 'admin'
-                                                                ? styles.badgeAdmin
-                                                                : styles.badgeUser),
-                                                        }}
-                                                    >
-                                                        {user.role}
-                                                    </span>
+                                                    {user.phone || '-'}
                                                 </td>
                                                 <td style={styles.tableCell}>
-                                                    <div style={styles.toolsBadgesContainer}>
-                                                        {user.tools && user.tools.length > 0 ? (
-                                                            user.tools.slice(0, 3).map((tool) => {
-                                                                const toolLabel = AVAILABLE_TOOLS.find(t => t.id === tool)?.label || tool;
-                                                                return (
-                                                                    <span key={tool} style={styles.toolBadge}>
-                                                                        {toolLabel}
-                                                                    </span>
-                                                                );
-                                                            })
-                                                        ) : null}
-                                                        {user.tools && user.tools.length > 3 && (
-                                                            <span style={styles.toolBadgeMore}>
-                                                                +{user.tools.length - 3}
+                                                    {user.department || '-'}
+                                                </td>
+                                                <td style={styles.tableCell}>
+                                                    <div style={styles.roleWithBio}>
+                                                        <span
+                                                            style={{
+                                                                ...styles.badge,
+                                                                ...(user.role === 'admin'
+                                                                    ? styles.badgeAdmin
+                                                                    : styles.badgeUser),
+                                                            }}
+                                                        >
+                                                            {user.role}
+                                                        </span>
+                                                        {user.description ? (
+                                                            <span style={styles.descriptionText}>
+                                                                {user.description}
                                                             </span>
-                                                        )}
-                                                        {!user.tools || user.tools.length === 0 && (
-                                                            <span style={styles.toolsNone}>No tools assigned</span>
+                                                        ) : (
+                                                            <span style={styles.descriptionEmpty}>
+                                                                No bio set
+                                                            </span>
                                                         )}
                                                     </div>
                                                 </td>
@@ -307,25 +301,42 @@ export default function UserManagementPage() {
                                 />
                             </div>
 
-                            {/* Tools/Features Access */}
                             <div style={styles.fieldGroup}>
-                                <label style={styles.label}>Tools & Features Access</label>
-                                <div style={styles.toolsGrid}>
-                                    {AVAILABLE_TOOLS.map((tool) => (
-                                        <label
-                                            key={tool.id}
-                                            style={styles.toolCheckbox}
-                                        >
-                                            <input
-                                                type="checkbox"
-                                                checked={formData.tools.includes(tool.id)}
-                                                onChange={() => handleToolToggle(tool.id)}
-                                                style={styles.checkboxInput}
-                                            />
-                                            <span style={styles.checkboxLabel}>{tool.label}</span>
-                                        </label>
-                                    ))}
-                                </div>
+                                <label style={styles.label}>Phone</label>
+                                <input
+                                    type="tel"
+                                    value={formData.phone}
+                                    onChange={(e) =>
+                                        setFormData({ ...formData, phone: e.target.value })
+                                    }
+                                    style={styles.input}
+                                    placeholder="Enter phone number"
+                                />
+                            </div>
+
+                            <div style={styles.fieldGroup}>
+                                <label style={styles.label}>Department/Team</label>
+                                <input
+                                    type="text"
+                                    value={formData.department}
+                                    onChange={(e) =>
+                                        setFormData({ ...formData, department: e.target.value })
+                                    }
+                                    style={styles.input}
+                                    placeholder="Enter department or team"
+                                />
+                            </div>
+
+                            <div style={styles.fieldGroup}>
+                                <label style={styles.label}>Description/Bio (optional)</label>
+                                <textarea
+                                    value={formData.description}
+                                    onChange={(e) =>
+                                        setFormData({ ...formData, description: e.target.value })
+                                    }
+                                    style={{ ...styles.input, minHeight: '80px', fontFamily: 'inherit', resize: 'vertical' as const }}
+                                    placeholder="Enter a short bio or description"
+                                />
                             </div>
 
                             {/* Role Info */}
@@ -469,9 +480,6 @@ const styles = {
     tableRow: {
         borderBottom: '1px solid #e5e7eb',
         transition: 'background-color 0.2s ease',
-        ':hover': {
-            backgroundColor: '#f9fafb',
-        },
     },
 
     tableCell: {
@@ -486,6 +494,7 @@ const styles = {
         borderRadius: '12px',
         fontSize: '12px',
         fontWeight: 500,
+        flexShrink: 0,
     },
 
     badgeAdmin: {
@@ -498,42 +507,29 @@ const styles = {
         color: '#312e81',
     },
 
-    toolsCount: {
-        color: '#6b7280',
-        fontSize: '13px',
-    },
-
-    toolsBadgesContainer: {
+    // Role badge + bio stacked in one cell
+    roleWithBio: {
         display: 'flex',
-        gap: '0.5rem',
-        flexWrap: 'wrap' as const,
-        alignItems: 'center',
+        flexDirection: 'column' as const,
+        gap: '0.4rem',
+        minWidth: '160px',
+        maxWidth: '260px',
     },
 
-    toolBadge: {
-        display: 'inline-block',
-        padding: '0.25rem 0.75rem',
-        backgroundColor: '#dbeafe',
-        color: '#0c4a6e',
-        borderRadius: '12px',
+    descriptionText: {
         fontSize: '12px',
-        fontWeight: 500,
-        whiteSpace: 'nowrap' as const,
-    },
-
-    toolBadgeMore: {
-        display: 'inline-block',
-        padding: '0.25rem 0.75rem',
-        backgroundColor: '#f3f4f6',
         color: '#6b7280',
-        borderRadius: '12px',
-        fontSize: '12px',
-        fontWeight: 500,
+        lineHeight: '1.4',
+        // Clamp to 2 lines with ellipsis
+        display: '-webkit-box' as const,
+        WebkitLineClamp: 2,
+        WebkitBoxOrient: 'vertical' as const,
+        overflow: 'hidden',
     },
 
-    toolsNone: {
-        color: '#9ca3af',
-        fontSize: '13px',
+    descriptionEmpty: {
+        fontSize: '12px',
+        color: '#d1d5db',
         fontStyle: 'italic' as const,
     },
 
@@ -547,9 +543,6 @@ const styles = {
         fontWeight: 500,
         cursor: 'pointer',
         transition: 'background-color 0.2s ease',
-        ':hover': {
-            backgroundColor: '#3d5fd1',
-        },
     },
 
     loadingContainer: {
@@ -679,40 +672,6 @@ const styles = {
         outline: 'none',
         boxSizing: 'border-box' as const,
         transition: 'border-color 0.2s ease',
-        ':focus': {
-            borderColor: '#4f7cfe',
-        },
-    },
-
-    toolsGrid: {
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-        gap: '0.75rem',
-    },
-
-    toolCheckbox: {
-        display: 'flex',
-        alignItems: 'center',
-        gap: '0.5rem',
-        padding: '0.75rem',
-        border: '1px solid #e5e7eb',
-        borderRadius: '8px',
-        cursor: 'pointer',
-        transition: 'all 0.2s ease',
-        backgroundColor: '#ffffff',
-    },
-
-    checkboxInput: {
-        width: '18px',
-        height: '18px',
-        cursor: 'pointer',
-        accentColor: '#4f7cfe',
-    },
-
-    checkboxLabel: {
-        fontSize: '14px',
-        color: '#1f2937',
-        cursor: 'pointer',
     },
 
     roleInfo: {
