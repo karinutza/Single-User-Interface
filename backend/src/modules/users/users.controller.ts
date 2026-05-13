@@ -2,18 +2,18 @@ import { Request, Response } from 'express';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { getUsers, getUserById, createUser, updateUser, deactivateUser } from './users.service';
 
-export const getUsers_ = asyncHandler(async (_req: Request, res: Response) => {
+export const getUsersHandler = asyncHandler(async (_req: Request, res: Response) => {
   const users = await getUsers();
   res.json(users);
 });
 
-export const getUserById_ = asyncHandler(async (req: Request, res: Response) => {
+export const getUserByIdHandler = asyncHandler(async (req: Request, res: Response) => {
   const id = parseInt(req.params.id as string, 10);
   const user = await getUserById(id);
   res.json(user);
 });
 
-export const createUser_ = asyncHandler(async (req: Request, res: Response) => {
+export const createUserHandler = asyncHandler(async (req: Request, res: Response) => {
   const { email, password, firstName, lastName, role } = req.body as {
     email: string;
     password: string;
@@ -25,7 +25,7 @@ export const createUser_ = asyncHandler(async (req: Request, res: Response) => {
   res.status(201).json(user);
 });
 
-export const updateUser_ = asyncHandler(async (req: Request, res: Response) => {
+export const updateUserHandler = asyncHandler(async (req: Request, res: Response) => {
   const id = parseInt(req.params.id as string, 10);
   const { email, firstName, lastName, role, isActive } = req.body as {
     email?: string;

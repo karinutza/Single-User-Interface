@@ -1,17 +1,22 @@
-import { Router } from "express";
-import { entriesController } from "./entries.controller";
-import { requireAuth } from "../../middlewares/requireAuth";
-import { requireAdmin } from "../../middlewares/requireAdmin";
+import { Router } from 'express';
+import { requireAuth } from '../../middlewares/requireAuth';
+import { requireAdmin } from '../../middlewares/requireAdmin';
+import {
+  getAllEntriesHandler,
+  getEntryByIdHandler,
+  createEntryHandler,
+  updateEntryHandler,
+  deleteEntryHandler,
+} from './entries.controller';
 
 const router = Router();
 
-// Citire: oricine e logat
-router.get("/", requireAuth, entriesController.getAllEntries);
-router.get("/:id", requireAuth, entriesController.getEntryById);
+router.use(requireAuth);
 
-// Modificare: doar admin-ul
-router.post("/", requireAuth, requireAdmin, entriesController.createEntry);
-router.put("/:id", requireAuth, requireAdmin, entriesController.updateEntry);
-router.delete("/:id", requireAuth, requireAdmin, entriesController.deleteEntry);
+router.get('/', getAllEntriesHandler);
+router.get('/:id', getEntryByIdHandler);
+router.post('/', requireAdmin, createEntryHandler);
+router.put('/:id', requireAdmin, updateEntryHandler);
+router.delete('/:id', requireAdmin, deleteEntryHandler);
 
 export default router;
