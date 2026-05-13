@@ -1,7 +1,9 @@
 export interface User {
     id: string;
     username: string;
+    email?: string;
     role: 'admin' | 'user';
+    tools?: string[];
 }
 
 export const MOCK_USERS: User[] = [
