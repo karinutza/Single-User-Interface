@@ -1,0 +1,25 @@
+import express from 'express';
+import helmet from 'helmet';
+import cors from 'cors';
+import authRoutes from './modules/auth/auth.routes';
+import usersRoutes from './modules/users/users.routes';
+import departmentsRoutes from './modules/departments/departments.routes';
+import categoriesRoutes from './modules/categories/categories.routes';
+import entriesRoutes from './modules/entries/entries.routes';
+import { errorHandler } from './middlewares/errorHandler';
+
+const app = express();
+
+app.use(helmet());
+app.use(cors());
+app.use(express.json());
+
+app.use('/api/auth', authRoutes);
+app.use('/api/users', usersRoutes);
+app.use('/api/departments', departmentsRoutes);
+app.use('/api/categories', categoriesRoutes);
+app.use('/api/entries', entriesRoutes);
+
+app.use(errorHandler);
+
+export default app;
