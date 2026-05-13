@@ -5,6 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Development Commands
 
 ### Backend (run from `backend/`)
+
 ```bash
 npm run dev      # Start dev server with hot reload
 npm run build    # Compile TypeScript to dist/
@@ -13,6 +14,7 @@ npm test         # Run Jest unit tests (no DB required)
 ```
 
 ### Frontend (run from `frontend/`)
+
 ```bash
 npm run dev      # Start Vite dev server
 npm run build    # Type-check + build for production
@@ -21,6 +23,7 @@ npm run preview  # Preview production build
 ```
 
 ### Database
+
 ```bash
 docker compose up -d   # Start MSSQL on port 1433 (uses root .env for SA password)
 docker compose down    # Stop container (data persists in mssql_data volume)
@@ -62,27 +65,27 @@ No state management library — auth state lives in `useAuth()`.
 
 ## Domain Model
 
-| Entity | Key fields |
-|--------|-----------|
-| `AppUser` | Id, Email, PasswordHash, FirstName, LastName, UserRole (`'admin' \| 'user'`), IsActive, EmailVerified, LastLoginAt |
-| `RefreshToken` | Id, UserId, TokenHash (SHA-256), ExpiresAt, RevokedAt |
-| `PasswordResetToken` | Id, UserId, TokenHash (SHA-256), ExpiresAt, UsedAt |
-| `Department` | id, name |
-| `SubDepartment` | id, name, departmentId |
-| `Category` | id, name, departmentId |
-| `Entry` | id, name, link, departmentId, categoryId; optional logo, description, subDepartmentId |
+| Entity               | Key fields                                                                                                         |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `AppUser`            | Id, Email, PasswordHash, FirstName, LastName, UserRole (`'admin' \| 'user'`), IsActive, EmailVerified, LastLoginAt |
+| `RefreshToken`       | Id, UserId, TokenHash (SHA-256), ExpiresAt, RevokedAt                                                              |
+| `PasswordResetToken` | Id, UserId, TokenHash (SHA-256), ExpiresAt, UsedAt                                                                 |
+| `Department`         | id, name                                                                                                           |
+| `SubDepartment`      | id, name, departmentId                                                                                             |
+| `Category`           | id, name, departmentId                                                                                             |
+| `Entry`              | id, name, link, departmentId, categoryId; optional logo, description, subDepartmentId                              |
 
 ## Auth Flow
 
 Login is email-based. Users are managed by admins only (no self-registration).
 
-| Endpoint | Auth | Description |
-|---|---|---|
-| `POST /api/auth/login` | Public | `{ email, password }` → `{ accessToken, refreshToken }` |
-| `POST /api/auth/refresh` | Public | `{ refreshToken }` → `{ accessToken }` |
-| `POST /api/auth/logout` | Public | `{ refreshToken }` — revokes token, idempotent |
-| `POST /api/auth/forgot-password` | Admin | `{ email }` → `{ resetToken }` (1h expiry) |
-| `POST /api/auth/reset-password` | Admin | `{ token, newPassword }` → 204 |
+| Endpoint                         | Auth   | Description                                             |
+| -------------------------------- | ------ | ------------------------------------------------------- |
+| `POST /api/auth/login`           | Public | `{ email, password }` → `{ accessToken, refreshToken }` |
+| `POST /api/auth/refresh`         | Public | `{ refreshToken }` → `{ accessToken }`                  |
+| `POST /api/auth/logout`          | Public | `{ refreshToken }` — revokes token, idempotent          |
+| `POST /api/auth/forgot-password` | Admin  | `{ email }` → `{ resetToken }` (1h expiry)              |
+| `POST /api/auth/reset-password`  | Admin  | `{ token, newPassword }` → 204                          |
 
 - Access tokens are short-lived JWTs (`JWT_EXPIRES_IN`, default 8h)
 - Refresh tokens are random bytes stored as SHA-256 hashes in `RefreshTokens`
@@ -91,13 +94,13 @@ Login is email-based. Users are managed by admins only (no self-registration).
 
 ## Users CRUD
 
-| Endpoint | Auth | Description |
-|---|---|---|
-| `GET /api/users` | requireAuth | List all users |
-| `GET /api/users/:id` | requireAuth | Get user by id |
-| `POST /api/users` | requireAdmin | Create user → 201 |
-| `PUT /api/users/:id` | requireAdmin | Partial update (email, firstName, lastName, role, isActive) |
-| `DELETE /api/users/:id` | requireAdmin | Deactivate user (sets `IsActive=0`) → 204 |
+| Endpoint                | Auth         | Description                                                 |
+| ----------------------- | ------------ | ----------------------------------------------------------- |
+| `GET /api/users`        | requireAuth  | List all users                                              |
+| `GET /api/users/:id`    | requireAuth  | Get user by id                                              |
+| `POST /api/users`       | requireAdmin | Create user → 201                                           |
+| `PUT /api/users/:id`    | requireAdmin | Partial update (email, firstName, lastName, role, isActive) |
+| `DELETE /api/users/:id` | requireAdmin | Deactivate user (sets `IsActive=0`) → 204                   |
 
 DELETE is a soft-delete. Deactivated users cannot log in but their data is preserved.
 
@@ -120,6 +123,7 @@ Run with `npm test` from `backend/`. Currently 31 tests, all passing.
 ## Environment Variables
 
 **`backend/.env`** (never committed):
+
 ```
 PORT=3000
 DB_SERVER=localhost              # hostname of MSSQL server; localhost for Docker dev
@@ -133,6 +137,7 @@ REFRESH_TOKEN_EXPIRES_IN=7d      # refresh token lifetime (supports: Nd, Nh, Nm,
 ```
 
 **Root `.env`** (Docker Compose only):
+
 ```
 MSSQL_SA_PASSWORD=...
 ```

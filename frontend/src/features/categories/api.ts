@@ -1,20 +1,34 @@
+import { apiClient } from '../../lib/apiClient';
 import type { Category } from './types';
 
-export async function getCategories(_departmentId?: string): Promise<Category[]> {
-    // TODO: GET /api/categories
-    return [];
+type CategoryPayload = {
+    name: string;
+    description?: string;
+    isActive?: boolean;
+};
+
+export async function getCategories(): Promise<Category[]> {
+    return apiClient<Category[]>('/categories');
 }
 
-export async function createCategory(_data: Omit<Category, 'id'>): Promise<Category> {
-    // TODO: POST /api/categories
-    throw new Error('Not implemented');
+export async function getCategory(id: number): Promise<Category> {
+    return apiClient<Category>(`/categories/${id}`);
 }
 
-export async function updateCategory(_id: string, _data: Partial<Category>): Promise<Category> {
-    // TODO: PUT /api/categories/:id
-    throw new Error('Not implemented');
+export async function createCategory(data: CategoryPayload): Promise<Category> {
+    return apiClient<Category>('/categories', {
+        method: 'POST',
+        body: JSON.stringify(data),
+    });
 }
 
-export async function deleteCategory(_id: string): Promise<void> {
-    // TODO: DELETE /api/categories/:id
+export async function updateCategory(id: number, data: Partial<CategoryPayload>): Promise<Category> {
+    return apiClient<Category>(`/categories/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(data),
+    });
+}
+
+export async function deleteCategory(id: number): Promise<void> {
+    await apiClient<void>(`/categories/${id}`, { method: 'DELETE' });
 }

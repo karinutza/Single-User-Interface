@@ -1,25 +1,35 @@
-import type { Department, SubDepartment } from './types';
+import { apiClient } from '../../lib/apiClient';
+import type { Department } from './types';
+
+type DepartmentPayload = {
+    name: string;
+    description?: string;
+    parentId?: number | null;
+    isActive?: boolean;
+};
 
 export async function getDepartments(): Promise<Department[]> {
-    // TODO: GET /api/departments
-    return [];
+    return apiClient<Department[]>('/departments');
 }
 
-export async function createDepartment(_data: Omit<Department, 'id'>): Promise<Department> {
-    // TODO: POST /api/departments
-    throw new Error('Not implemented');
+export async function getDepartment(id: number): Promise<Department> {
+    return apiClient<Department>(`/departments/${id}`);
 }
 
-export async function updateDepartment(_id: string, _data: Partial<Department>): Promise<Department> {
-    // TODO: PUT /api/departments/:id
-    throw new Error('Not implemented');
+export async function createDepartment(data: DepartmentPayload): Promise<Department> {
+    return apiClient<Department>('/departments', {
+        method: 'POST',
+        body: JSON.stringify(data),
+    });
 }
 
-export async function deleteDepartment(_id: string): Promise<void> {
-    // TODO: DELETE /api/departments/:id
+export async function updateDepartment(id: number, data: Partial<DepartmentPayload>): Promise<Department> {
+    return apiClient<Department>(`/departments/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(data),
+    });
 }
 
-export async function getSubDepartments(_departmentId: string): Promise<SubDepartment[]> {
-    // TODO: GET /api/departments/:id/sub
-    return [];
+export async function deleteDepartment(id: number): Promise<void> {
+    await apiClient<void>(`/departments/${id}`, { method: 'DELETE' });
 }
