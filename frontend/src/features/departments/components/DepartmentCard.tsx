@@ -28,6 +28,14 @@ export default function DepartmentCard({
       tabIndex={isEditMode ? undefined : 0}
       onKeyDown={(e) => !isEditMode && e.key === "Enter" && onClick()}
     >
+      {department.image && (
+        <img 
+          src={department.image} 
+          alt={department.name} 
+          className="dept-card__image"
+        />
+      )}
+
       <div className="dept-card__header">
         <span className="dept-card__name">{department.name}</span>
         {department.icon && (
@@ -39,7 +47,9 @@ export default function DepartmentCard({
 
       <ul className="dept-card__entries">
         {department.entries.map((entry) => (
-          <li key={entry.id}>{entry.name}</li>
+          <li key={entry.id} title={entry.name}>
+            {entry.name}
+          </li>
         ))}
       </ul>
 

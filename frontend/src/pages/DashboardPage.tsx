@@ -43,6 +43,10 @@ export default function DashboardPage() {
     // TODO: persist to backend
   };
 
+  const handleDepartmentClick = (deptId: string) => {
+    navigate({ to: "/department/$id", params: { id: deptId } });
+  };
+
   return (
     <main className="dashboard">
       <div className="dashboard__header">
@@ -79,11 +83,7 @@ export default function DashboardPage() {
             isEditMode={isEditMode}
             onEdit={() => setEditingDept(dept)}
             onDelete={() => handleDeleteDept(dept.id)}
-            onClick={() => {
-              if (!isEditMode) {
-                navigate({ to: "/department/$id", params: { id: dept.id } });
-              }
-            }}
+            onClick={() => handleDepartmentClick(dept.id)}
           />
         ))}
 
@@ -119,6 +119,7 @@ interface EditDeptModalProps {
 function EditDeptModal({ department, onSave, onClose }: EditDeptModalProps) {
   const [name, setName] = useState(department.name);
   const [icon, setIcon] = useState(department.icon ?? "");
+  const [image, setImage] = useState(department.image ?? "");
   const [entries, setEntries] = useState(department.entries.map((e) => e.name));
 
   const handleEntryChange = (index: number, value: string) => {
@@ -135,9 +136,10 @@ function EditDeptModal({ department, onSave, onClose }: EditDeptModalProps) {
       ...department,
       name: name.trim() || "Untitled",
       icon: icon.trim() || undefined,
+      image: image.trim() || undefined,
       entries: entries
         .filter((e) => e.trim())
-        .map((e, i) => ({ id: department.entries[i]?.id ?? `entry-${Date.now()}-${i}`, name: e })),
+        .map((e, i) => ({ id: department.entries[i]?.id ?? `entry-${Date.now()}-${i}`, name: e, link: department.entries[i]?.link ?? '#' })),
     });
   };
 
@@ -170,6 +172,26 @@ function EditDeptModal({ department, onSave, onClose }: EditDeptModalProps) {
                 maxLength={2}
               />
             </div>
+          </div>
+
+          <div className="edit-modal__field">
+            <label className="edit-modal__label">Image URL</label>
+            <input
+              className="edit-modal__input"
+              value={image}
+              onChange={(e) => setImage(e.target.value)}
+              placeholder="https://example.com/image.jpg"
+            />
+            {image && (
+              <img
+                src={image}
+                alt="Department preview"
+                className="edit-modal__image-preview"
+                onError={(e) => {
+                  (e.target as HTMLImageElement).style.display = 'none';
+                }}
+              />
+            )}
           </div>
 
           <div className="edit-modal__field">

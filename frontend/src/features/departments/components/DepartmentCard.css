@@ -42,8 +42,8 @@
 .dept-card {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-lg);
-  padding: var(--spacing-xl);
+  gap: 0;
+  padding: 0;
   background: var(--color-bg-primary);
   border-radius: var(--radius-lg);
   border: 1px solid var(--color-border);
@@ -52,13 +52,14 @@
   transition: all var(--transition-smooth);
   outline: none;
   position: relative;
-  min-height: 180px;
+  overflow: hidden;
 }
 
 .dept-card:hover:not(.dept-card--editing):not(.dept-card--add) {
-  box-shadow: var(--shadow-md);
-  border-color: var(--color-primary-light);
-  transform: translateY(-2px);
+  box-shadow: var(--shadow-xl);
+  border-color: var(--color-primary);
+  transform: translateY(-4px);
+  z-index: 10;
 }
 
 .dept-card:focus-visible:not(.dept-card--add) {
@@ -66,6 +67,20 @@
   border-color: var(--color-primary);
   outline: 2px solid var(--color-primary-light);
   outline-offset: 2px;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Card Image
+   ───────────────────────────────────────────────────────────────────────── */
+
+.dept-card__image {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 0;
+  margin: 0;
+  flex-shrink: 0;
+  display: block;
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -77,6 +92,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--spacing-md);
+  padding: var(--spacing-lg) var(--spacing-xl);
 }
 
 .dept-card__name {
@@ -86,12 +102,22 @@
   color: var(--color-text-primary);
   word-break: break-word;
   flex: 1;
+  transition: font-size var(--transition-smooth);
+}
+
+.dept-card:hover:not(.dept-card--editing):not(.dept-card--add) .dept-card__name {
+  font-size: 18px;
 }
 
 .dept-card__icon {
   font-size: 28px;
   line-height: 1;
   flex-shrink: 0;
+  transition: font-size var(--transition-smooth);
+}
+
+.dept-card:hover:not(.dept-card--editing):not(.dept-card--add) .dept-card__icon {
+  font-size: 28px;
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -104,12 +130,22 @@
   gap: var(--spacing-sm);
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: var(--spacing-lg) var(--spacing-xl);
   flex: 1;
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: max-height var(--transition-smooth), opacity var(--transition-smooth), padding var(--transition-smooth);
+}
+
+.dept-card:hover:not(.dept-card--editing):not(.dept-card--add) .dept-card__entries {
+  max-height: 400px;
+  opacity: 1;
+  padding: var(--spacing-lg) var(--spacing-xl);
 }
 
 .dept-card__entries li {
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.5;
   color: var(--color-text-secondary);
   padding: var(--spacing-sm) var(--spacing-md);
@@ -117,11 +153,22 @@
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-border-light);
   transition: all var(--transition-standard);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dept-card:hover:not(.dept-card--editing):not(.dept-card--add) .dept-card__entries li {
+  background: var(--color-primary-light);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  cursor: pointer;
 }
 
 .dept-card__entries li:hover {
-  background: var(--color-bg-tertiary);
-  border-color: var(--color-border);
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-bg-primary);
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -131,7 +178,7 @@
 .dept-card__edit-controls {
   display: flex;
   gap: var(--spacing-sm);
-  padding-top: var(--spacing-md);
+  padding: var(--spacing-md) var(--spacing-xl) var(--spacing-xl) var(--spacing-xl);
   border-top: 1px solid var(--color-border-light);
   margin-top: auto;
 }
