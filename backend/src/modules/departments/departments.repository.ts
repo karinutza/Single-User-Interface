@@ -1,15 +1,15 @@
 import sql from 'mssql';
-import { getConnection } from '../../config/db';
+import { getPool } from '../../config/db';
 
 export const departmentsRepository = {
   async findAll() {
-    const pool = await getConnection();
+    const pool = await getPool();
     const result = await pool.request().query('SELECT * FROM Departments');
     return result.recordset;
   },
 
   async findById(id: string) {
-    const pool = await getConnection();
+    const pool = await getPool();
     const result = await pool.request()
       .input('Id', sql.Int, parseInt(id))
       .query('SELECT * FROM Departments WHERE Id = @Id');
@@ -17,7 +17,7 @@ export const departmentsRepository = {
   },
 
   async findByName(name: string) {
-    const pool = await getConnection();
+    const pool = await getPool();
     const result = await pool.request()
       .input('Name', sql.NVarChar, name)
       .query('SELECT * FROM Departments WHERE Name = @Name');
@@ -25,7 +25,7 @@ export const departmentsRepository = {
   },
 
   async create(data: { name: string; description?: string }) {
-    const pool = await getConnection();
+    const pool = await getPool();
     const result = await pool.request()
       .input('Name', sql.NVarChar, data.name)
       .input('Description', sql.NVarChar, data.description || null)
@@ -38,10 +38,10 @@ export const departmentsRepository = {
   },
 
   async update(id: string, data: { name?: string; description?: string }) {
-    const pool = await getConnection();
+    const pool = await getPool();
     const result = await pool.request()
       .input('Id', sql.Int, parseInt(id))
-      .input('Name', sql.NVarChar, data.name)
+      .input('Name', sql.NVarChar, data.name || null)
       .input('Description', sql.NVarChar, data.description || null)
       .query(`
         UPDATE Departments
@@ -54,7 +54,7 @@ export const departmentsRepository = {
   },
 
   async delete(id: string) {
-    const pool = await getConnection();
+    const pool = await getPool();
     await pool.request()
       .input('Id', sql.Int, parseInt(id))
       .query('DELETE FROM Departments WHERE Id = @Id');
