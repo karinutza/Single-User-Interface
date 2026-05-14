@@ -23,6 +23,10 @@
 .department-page-header {
     max-width: 1400px;
     margin: 0 auto 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 2rem;
 }
 
 .department-page-title {
@@ -79,6 +83,35 @@
 }
 
 .reporting-production-card-clickable:focus-visible {
+    outline: 2px solid #4f7cfe;
+    outline-offset: 2px;
+}
+
+/* Edit Mode Button */
+.department-edit-btn {
+    background-color: #ffffff;
+    border: 1px solid #d1d5db;
+    color: #4f7cfe;
+    padding: 0.625rem 1rem;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.department-edit-btn:hover {
+    border-color: #4f7cfe;
+    background-color: #f0f9ff;
+    box-shadow: 0 2px 8px rgba(79, 172, 254, 0.1);
+}
+
+.department-edit-btn:active {
+    transform: scale(0.98);
+}
+
+.department-edit-btn:focus-visible {
     outline: 2px solid #4f7cfe;
     outline-offset: 2px;
 }

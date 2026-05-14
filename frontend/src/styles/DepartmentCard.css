@@ -49,6 +49,22 @@
     color: #9ca3af;
 }
 
+.view-all-btn {
+    background: none;
+    border: none;
+    color: #4f7cfe;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0.5rem 1rem;
+    transition: color 0.2s ease;
+    white-space: nowrap;
+}
+
+.view-all-btn:hover {
+    color: #3d5fd1;
+}
+
 .department-card-content {
     padding: 1.5rem;
     min-height: 120px;
@@ -160,6 +176,74 @@
     font-size: 20px;
     font-weight: 700;
     color: #4f7cfe;
+}
+
+/* T2 Clients Preview Grid */
+.t2-clients-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.t2-client-preview-card {
+    display: flex;
+    flex-direction: row;
+    background-color: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    overflow: hidden;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.t2-client-preview-card:hover {
+    background-color: #f0f9ff;
+    border-color: #bfdbfe;
+    box-shadow: 0 2px 8px rgba(79, 172, 254, 0.15);
+    transform: translateY(-2px);
+}
+
+.t2-client-preview-image {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    background-color: #e5e7eb;
+    flex-shrink: 0;
+}
+
+.t2-client-preview-info {
+    padding: 0.75rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    flex: 1;
+}
+
+.t2-client-preview-name {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1f2937;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.t2-client-preview-code {
+    margin: 0;
+    font-size: 11px;
+    color: #6b7280;
+}
+
+.t2-client-preview-badge {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    background-color: #dbeafe;
+    color: #0c4a6e;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    align-self: flex-start;
 }
 
 /* Responsive */

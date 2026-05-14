@@ -23,7 +23,7 @@ export const mockT2Clients: T2Client[] = [
         name: 'Client ABC',
         code: 'ABC-001',
         description: 'Main automotive supplier',
-        imageUrl: 'https://via.placeholder.com/100?text=ABC',
+        imageUrl: 'https://picsum.photos/seed/client-abc/100/100',
         apps: [
             {
                 id: 'app-1-1',
@@ -44,7 +44,7 @@ export const mockT2Clients: T2Client[] = [
         name: 'Client XYZ',
         code: 'XYZ-002',
         description: 'Electronics manufacturing partner',
-        imageUrl: 'https://via.placeholder.com/100?text=XYZ',
+        imageUrl: 'https://picsum.photos/seed/client-xyz/100/100',
         apps: [
             {
                 id: 'app-2-1',
@@ -71,7 +71,7 @@ export const mockT2Clients: T2Client[] = [
         name: 'Client DEF',
         code: 'DEF-003',
         description: 'Subcontractor for specialized components',
-        imageUrl: 'https://via.placeholder.com/100?text=DEF',
+        imageUrl: 'https://picsum.photos/seed/client-def/100/100',
         apps: [
             {
                 id: 'app-3-1',
@@ -92,7 +92,7 @@ export const mockT2Clients: T2Client[] = [
         name: 'Client GHI',
         code: 'GHI-004',
         description: 'Premium materials supplier',
-        imageUrl: 'https://via.placeholder.com/100?text=GHI',
+        imageUrl: 'https://picsum.photos/seed/client-ghi/100/100',
         apps: [
             {
                 id: 'app-4-1',
@@ -113,7 +113,7 @@ export const mockT2Clients: T2Client[] = [
         name: 'Client JKL',
         code: 'JKL-005',
         description: 'Packaging and logistics provider',
-        imageUrl: 'https://via.placeholder.com/100?text=JKL',
+        imageUrl: 'https://picsum.photos/seed/client-jkl/100/100',
         apps: [
             {
                 id: 'app-5-1',
