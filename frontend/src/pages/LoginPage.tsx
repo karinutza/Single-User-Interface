@@ -12,21 +12,18 @@ export default function LoginPage() {
   const [error, setError] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError("");
-    setIsLoading(true);
+        e.preventDefault();
+        setIsLoading(true);
 
-    try {
-      await login(username, password);
-      navigate({ to: "/" });
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Login failed";
-      setError(message);
-      console.error("Login error:", err);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+        try {
+            await new Promise((resolve) => setTimeout(resolve, 1000)); // simulate network
+            navigate('.scode-pets.delete-pets/dashboard');
+        } catch (err) {
+            console.error(err);
+        } finally {
+            setIsLoading(false);
+        }
+    };
 
   return (
     <div className="lp-container">

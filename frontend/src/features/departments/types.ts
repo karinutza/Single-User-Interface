@@ -1,118 +1,253 @@
-// A Department and a SubDepartment are the same entity in the DB.
-// If parentId is set, it is a sub-department.
+/**
+ * Department Management System Types
+ *
+ * This file defines all TypeScript interfaces and types used throughout
+ * the department management application, matching the database schema.
+ */
+
+/* ── Base Entry Type ─────────────────────────────────────────── */
+
+export type EntryType =
+  | "app"
+  | "link"
+  | "request"
+  | "reporting"
+  | "production";
+
+export interface Entry {
+  id: number | string;
+  name: string;
+  type: EntryType;
+  logo?: string; // Emoji or icon
+  description?: string;
+  link?: string; // URL to external app/link
+  departmentId?: number;
+  categoryId?: number;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/* ── Category Type ───────────────────────────────────────────── */
+
+export interface Category {
+  id: number;
+  name: string;
+  icon?: string; // Emoji icon
+  description?: string;
+  departmentId: number;
+  entries: Entry[];
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/* ── Subdepartment Type ──────────────────────────────────────── */
+
+export interface Subdepartment {
+  id: number;
+  name: string;
+  icon?: string; // Emoji icon
+  description?: string;
+  parentDepartmentId: number;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/* ── Department Type ─────────────────────────────────────────── */
+
 export interface Department {
-    id: number;
-    name: string;
-    description?: string;
-    parentId?: number | null;
-    isActive: boolean;
-    createdAt: string;
-    updatedAt: string;
-    // Populated client-side by nestDepartments()
-    children?: Department[];
+  id: number;
+  name: string;
+  icon?: string; // Emoji icon
+  description?: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 
+/**
+ * DepartmentWithRelations
+ *
+ * Department with all related data populated:
+ * - Categories with entries
+ * - Subdepartments
+ * - Reporting/Production entries
+ *
+ * Used for displaying complete department pages
+ */
+export interface DepartmentWithRelations extends Department {
+  categories: Category[];
+  subdepartments: Subdepartment[];
+  reportingProduction: Entry[];
+}
+
+/**
+ * DepartmentWithEntries
+ *
+ * Simplified department type with just entries at root level
+ * Used for dashboard/list views
+ */
 export interface DepartmentWithEntries extends Department {
-    icon?: string;
-    entries: { id: number; name: string }[];
-
+  entries: Entry[];
 }
 
+/* ── User Type ───────────────────────────────────────────────── */
+
+export type UserRole = "admin" | "user" | "guest";
+
+export interface User {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  role: UserRole;
+  isActive?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+/* ── API Request/Response Types ──────────────────────────────── */
+
+export interface ApiResponse<T> {
+  success: boolean;
+  data?: T;
+  error?: string;
+  message?: string;
+}
+
+export interface PaginationMeta {
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface PaginatedResponse<T> {
+  success: boolean;
+  data: T[];
+  pagination: PaginationMeta;
+}
+
+/* ── Form Types ──────────────────────────────────────────────── */
+
+export interface CreateCategoryInput {
+  name: string;
+  icon?: string;
+  description?: string;
+  departmentId: number;
+}
+
+export interface UpdateCategoryInput {
+  name?: string;
+  icon?: string;
+  description?: string;
+}
+
+export interface CreateEntryInput {
+  name: string;
+  type: EntryType;
+  logo?: string;
+  description?: string;
+  link?: string;
+  categoryId: number;
+}
+
+export interface UpdateEntryInput {
+  name?: string;
+  type?: EntryType;
+  logo?: string;
+  description?: string;
+  link?: string;
+}
+
+export interface CreateDepartmentInput {
+  name: string;
+  icon?: string;
+  description?: string;
+}
+
+export interface UpdateDepartmentInput {
+  name?: string;
+  icon?: string;
+  description?: string;
+  isActive?: boolean;
+}
+
+export interface CreateSubdepartmentInput {
+  name: string;
+  icon?: string;
+  description?: string;
+  parentDepartmentId: number;
+}
+
+export interface UpdateSubdepartmentInput {
+  name?: string;
+  icon?: string;
+  description?: string;
+}
+
+/* ── Mock Data Types ─────────────────────────────────────────── */
+
+/**
+ * Mock departments for development
+ * Replace with real data from backend
+ */
 export const MOCK_DEPARTMENTS: DepartmentWithEntries[] = [
-    {
-        id: 1,
-        name: 'Admin',
-        icon: '⚙️',
+  {
+    id: 1,
+    name: "Finance",
+    icon: "💰",
+    description: "Financial management and reporting",
+    isActive: true,
+    createdAt: "2024-01-01T00:00:00Z",
+    updatedAt: "2024-01-01T00:00:00Z",
+    entries: [
+      {
+        id: 101,
+        name: "SAP Finance",
+        type: "app",
+        logo: "💼",
+        description: "Enterprise financial management",
+        link: "https://sap.com",
         isActive: true,
-        createdAt: '2026-01-01T00:00:00Z',
-        updatedAt: '2026-01-01T00:00:00Z',
-        entries: [
-            { id: 101, name: 'User Management' },
-            { id: 102, name: 'Access Configuration' },
-            { id: 103, name: 'System Settings' },
-        ],
-    },
-    {
-        id: 2,
-        name: 'IT',
-        icon: '💻',
+        createdAt: "2024-01-01T00:00:00Z",
+        updatedAt: "2024-01-01T00:00:00Z",
+      },
+      {
+        id: 102,
+        name: "Accounting Reports",
+        type: "link",
+        logo: "📄",
+        description: "Generate and view reports",
+        link: "https://reports.example.com",
         isActive: true,
-        createdAt: '2026-01-01T00:00:00Z',
-        updatedAt: '2026-01-01T00:00:00Z',
-        entries: [
-            { id: 201, name: 'Help Desk' },
-            { id: 202, name: 'Asset Tracker' },
-            { id: 203, name: 'Network Monitor' },
-        ],
-    },
-    {
-        id: 3,
-        name: 'HR',
-        icon: '👥',
+        createdAt: "2024-01-01T00:00:00Z",
+        updatedAt: "2024-01-01T00:00:00Z",
+      },
+    ],
+  },
+  {
+    id: 2,
+    name: "Human Resources",
+    icon: "👥",
+    description: "HR management and employee services",
+    isActive: true,
+    createdAt: "2024-01-01T00:00:00Z",
+    updatedAt: "2024-01-01T00:00:00Z",
+    entries: [
+      {
+        id: 201,
+        name: "HR Management System",
+        type: "app",
+        logo: "📊",
+        description: "Employee management and payroll",
+        link: "https://hrsystem.example.com",
         isActive: true,
-        createdAt: '2026-01-01T00:00:00Z',
-        updatedAt: '2026-01-01T00:00:00Z',
-        entries: [
-            { id: 301, name: 'Employee Portal' },
-            { id: 302, name: 'Training Material' },
-            { id: 303, name: 'Onboarding' },
-        ],
-    },
-    {
-        id: 4,
-        name: 'HSE',
-        icon: '🦺',
-        isActive: true,
-        createdAt: '2026-01-01T00:00:00Z',
-        updatedAt: '2026-01-01T00:00:00Z',
-        entries: [
-            { id: 401, name: 'Safety Reports' },
-            { id: 402, name: 'Ergonomics Applications' },
-            { id: 403, name: 'Training Material' },
-        ],
-    },
-    {
-        id: 5,
-        name: 'Materials',
-        icon: '📦',
-        isActive: true,
-        createdAt: '2026-01-01T00:00:00Z',
-        updatedAt: '2026-01-01T00:00:00Z',
-        entries: [
-            { id: 501, name: 'Daily Shipping Schedule' },
-            { id: 502, name: 'Monthly Sales Tracking' },
-            { id: 503, name: 'Part Analysis' },
-        ],
-    },
-    {
-        id: 6,
-        name: 'Production',
-        icon: '🏭',
-        isActive: true,
-        createdAt: '2026-01-01T00:00:00Z',
-        updatedAt: '2026-01-01T00:00:00Z',
-        entries: [
-            { id: 601, name: 'Production Schedules' },
-            { id: 602, name: 'Efficiency Applications' },
-            { id: 603, name: 'Scrap Analysis' },
-            { id: 604, name: 'Online Forms' },
-        ],
-    },
+        createdAt: "2024-01-01T00:00:00Z",
+        updatedAt: "2024-01-01T00:00:00Z",
+      },
+    ],
+  },
 ];
-
-// Utility: takes a flat list from the API and returns only root departments
-// with their children nested under them.
-export function nestDepartments(flat: Department[]): Department[] {
-    const map = new Map<number, Department>();
-    flat.forEach(d => map.set(d.id, { ...d, children: [] }));
-    const roots: Department[] = [];
-    map.forEach(d => {
-        if (d.parentId != null) {
-            map.get(d.parentId)?.children?.push(d);
-        } else {
-            roots.push(d);
-        }
-    });
-    return roots;
-}
-
