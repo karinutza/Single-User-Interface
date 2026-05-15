@@ -246,6 +246,84 @@
     align-self: flex-start;
 }
 
+/* Edit Mode Styles */
+.department-card--edit {
+    border: 2px solid #4f7cfe;
+}
+
+.department-card--edit .department-card-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+}
+
+.edit-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.edit-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.edit-input {
+    padding: 0.75rem;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    transition: all 0.2s ease;
+}
+
+.edit-input:focus {
+    outline: none;
+    border-color: #4f7cfe;
+    box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+}
+
+.edit-footer {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+}
+
+.edit-btn-cancel,
+.edit-btn-save {
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s ease;
+}
+
+.edit-btn-cancel {
+    background-color: #e5e7eb;
+    color: #1f2937;
+}
+
+.edit-btn-cancel:hover {
+    background-color: #d1d5db;
+}
+
+.edit-btn-save {
+    background-color: #4f7cfe;
+    color: #ffffff;
+}
+
+.edit-btn-save:hover {
+    background-color: #4366d9;
+    box-shadow: 0 4px 12px rgba(79, 172, 254, 0.3);
+}
+
+.edit-btn-save:active {
+    transform: scale(0.98);
+}
+
 /* Responsive */
 @media (max-width: 768px) {
     .department-card-header {

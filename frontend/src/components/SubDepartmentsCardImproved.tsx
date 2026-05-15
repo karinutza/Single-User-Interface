@@ -1,4 +1,4 @@
-import React from 'react';
+import { useState } from 'react';
 import '../styles/SubDepartmentsCardImproved.css';
 import type { SubDepartment } from '../data/mockSubdepartments';
 
@@ -6,20 +6,81 @@ interface SubDepartmentsCardProps {
     subdepartments?: SubDepartment[];
     onViewDetails?: (id: string) => void;
     title?: string;
+    isEditMode?: boolean;
 }
 
 export default function SubDepartmentsCard({
     subdepartments = [],
     onViewDetails,
     title = 'Subdepartments',
+    isEditMode = false,
 }: SubDepartmentsCardProps) {
+    const [isEditingTitle, setIsEditingTitle] = useState(false);
+    const [cardTitle, setCardTitle] = useState(title);
+    const handleSaveTitle = () => {
+        setIsEditingTitle(false);
+        console.log('Saving subdepartments title:', cardTitle);
+        // TODO: Save to backend
+    };
+
+    const handleCancelTitle = () => {
+        setCardTitle(title);
+        setIsEditingTitle(false);
+    };
+
+    if (isEditingTitle) {
+        return (
+            <div className="subdepartments-card subdepartments-card--edit">
+                <div className="subdepartments-card-header">
+                    <div className="edit-form-group">
+                        <label className="edit-label">Card Title</label>
+                        <input
+                            type="text"
+                            className="edit-input"
+                            value={cardTitle}
+                            onChange={(e) => setCardTitle(e.target.value)}
+                            autoFocus
+                        />
+                    </div>
+                    <div className="edit-footer">
+                        <button
+                            className="edit-btn-cancel"
+                            onClick={handleCancelTitle}
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            className="edit-btn-save"
+                            onClick={handleSaveTitle}
+                        >
+                            Save
+                        </button>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
     return (
         <div className="subdepartments-card">
             <div className="subdepartments-card-header">
-                <h3 className="subdepartments-card-title">{title}</h3>
-                <span className="subdepartments-card-badge">
-                    {subdepartments.length}
-                </span>
+                <h3 className="subdepartments-card-title">{cardTitle}</h3>
+                {isEditMode ? (
+                    <button
+                        className="subdepartments-card-edit-btn"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            setIsEditingTitle(true);
+                        }}
+                        title="Edit subdepartments title"
+                    >
+                        ✎ Edit
+                    </button>
+                ) : (
+                    <span className="subdepartments-card-badge">
+                        {subdepartments.length}
+                    </span>
+                )}
             </div>
 
             <div className="subdepartments-card-content">

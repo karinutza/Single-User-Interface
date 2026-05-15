@@ -4,7 +4,6 @@ import DepartmentSectionCard from '../components/DepartmentSectionCard';
 import GeneralToolsCard from '../components/GeneralToolsCard';
 import SubDepartmentsCard from '../components/SubDepartmentsCardImproved';
 import ReportingProductionCard from '../components/ReportingProductionCard';
-import EditPanel from '../components/EditPanel';
 import { mockGeneralApps } from '../data/mockGeneralApps';
 import { mockSubdepartments } from '../data/mockSubdepartments';
 import { entriesByDepartment } from '../data/mockDepartmentEntries';
@@ -50,7 +49,7 @@ function getOrderedSections(userDeptId: string | undefined) {
 export default function DepartmentPage() {
     const navigate = useNavigate();
     const { user } = useAuth();
-    const [isEditPanelOpen, setIsEditPanelOpen] = useState(false);
+    const [isEditMode, setIsEditMode] = useState(false);
     const [reportingMetrics] = useState([]);
 
     // Use real user if available, otherwise use test admin user
@@ -75,12 +74,6 @@ export default function DepartmentPage() {
         alert(`Permission requested for: ${entryName}`);
     };
 
-    const handleEditPanelSave = (data: any) => {
-        // TODO: Later, this will save to backend
-        console.log('Edit panel saved:', data);
-        setIsEditPanelOpen(false);
-    };
-
     return (
         <div className="department-page">
             <div className="department-page-background" />
@@ -96,10 +89,10 @@ export default function DepartmentPage() {
                     {userIsAdmin && (
                         <button
                             className="department-edit-btn"
-                            onClick={() => setIsEditPanelOpen(true)}
-                            title="Edit department content"
+                            onClick={() => setIsEditMode((v) => !v)}
+                            title={isEditMode ? 'Exit edit mode' : 'Enter edit mode'}
                         >
-                            ✎ Edit
+                            {isEditMode ? '✓ Done' : '✎ Edit'}
                         </button>
                     )}
                 </div>
@@ -109,7 +102,10 @@ export default function DepartmentPage() {
                     <div className="department-left-column">
                         <div className="department-sections-container">
                             {/* General Tools/Apps Card */}
-                            <GeneralToolsCard apps={mockGeneralApps} />
+                            <GeneralToolsCard
+                                apps={mockGeneralApps}
+                                isEditMode={isEditMode}
+                            />
 
                             {/* Department Sections */}
                             {orderedSections.map((dept) => {
@@ -120,11 +116,13 @@ export default function DepartmentPage() {
                                         title={dept.title}
                                         icon={dept.icon}
                                         entries={entries}
+                                        user={effectiveUser}
                                         userDepartmentId={effectiveUser?.departmentId}
                                         onEntryClick={handleEntryClick}
                                         onAskPermission={handleAskPermission}
                                         isEmpty={entries.length === 0}
                                         emptyMessage={`No tools available in ${dept.title}`}
+                                        isEditMode={isEditMode}
                                     />
                                 );
                             })}
@@ -138,6 +136,7 @@ export default function DepartmentPage() {
                             subdepartments={mockSubdepartments}
                             onViewDetails={handleViewSubdepartment}
                             title="Subdepartments"
+                            isEditMode={isEditMode}
                         />
 
                         {/* Reporting / Production Card */}
@@ -154,22 +153,13 @@ export default function DepartmentPage() {
                         >
                             <ReportingProductionCard
                                 metrics={reportingMetrics}
-                                lastUpdated="Today at 12:00 PM"
                                 onViewAll={handleViewT2Reporting}
+                                isEditMode={isEditMode}
                             />
                         </div>
                     </div>
                 </div>
             </div>
-
-            <EditPanel
-                isOpen={isEditPanelOpen}
-                departmentSections={departmentSections}
-                entries={entriesByDepartment}
-                subdepartments={mockSubdepartments}
-                onClose={() => setIsEditPanelOpen(false)}
-                onSave={handleEditPanelSave}
-            />
         </div>
     );
 }

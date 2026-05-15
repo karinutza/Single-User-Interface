@@ -106,6 +106,23 @@
     flex: 1;
 }
 
+.subdept-detail-edit-btn {
+    flex-shrink: 0;
+    padding: 0.6rem 1.2rem;
+    background-color: #4f7cfe;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.subdept-detail-edit-btn:hover {
+    background-color: #3d5fd1;
+}
+
 .subdept-detail-title {
     margin: 0 0 0.5rem 0;
     font-size: 32px;
@@ -176,11 +193,34 @@
     background-color: #f9fafb;
 }
 
+.subdept-detail-info-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
 .subdept-detail-info-header h3 {
     margin: 0;
     font-size: 16px;
     font-weight: 600;
     color: #1f2937;
+}
+
+.subdept-detail-edit-link-btn {
+    padding: 0.4rem 0.8rem;
+    background-color: #f3f4f6;
+    color: #1f2937;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.subdept-detail-edit-link-btn:hover {
+    background-color: #e5e7eb;
+    border-color: #9ca3af;
 }
 
 .subdept-detail-info-content {
@@ -231,6 +271,188 @@
     color: #991b1b;
 }
 
+/* Edit Form */
+.subdept-detail-edit-form {
+    max-width: 800px;
+    margin: 0 auto;
+    background-color: #ffffff;
+    border: 2px solid #4f7cfe;
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+.edit-form-group {
+    margin-bottom: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.edit-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.edit-input {
+    padding: 0.75rem;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    transition: border-color 0.2s ease;
+}
+
+.edit-input:focus {
+    outline: none;
+    border-color: #4f7cfe;
+    box-shadow: 0 0 0 3px rgba(79, 124, 254, 0.1);
+}
+
+.edit-textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+.edit-image-preview {
+    margin-top: 0.75rem;
+    max-width: 200px;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.edit-preview-img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.edit-tools-section {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid #e5e7eb;
+}
+
+.edit-section-title {
+    margin: 0 0 1.5rem 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.edit-tool-item {
+    background-color: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    display: flex;
+    gap: 1rem;
+}
+
+.edit-tool-fields {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+
+.edit-tool-name {
+    grid-column: 1 / -1;
+}
+
+.edit-tool-remove-btn {
+    flex-shrink: 0;
+    padding: 0.6rem 0.8rem;
+    background-color: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    align-self: flex-start;
+}
+
+.edit-tool-remove-btn:hover {
+    background-color: #fecaca;
+}
+
+.edit-add-tool-section {
+    background-color: #f9fafb;
+    border: 2px dashed #d1d5db;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-top: 1rem;
+}
+
+.edit-add-tool-title {
+    margin: 0 0 1rem 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #4b5563;
+}
+
+.edit-add-tool-btn {
+    margin-top: 1rem;
+    padding: 0.6rem 1.2rem;
+    background-color: #4f7cfe;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.edit-add-tool-btn:hover {
+    background-color: #3d5fd1;
+}
+
+.edit-footer {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid #e5e7eb;
+}
+
+.edit-btn-cancel,
+.edit-btn-save {
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.edit-btn-cancel {
+    background-color: #f3f4f6;
+    color: #1f2937;
+    border: 1px solid #d1d5db;
+}
+
+.edit-btn-cancel:hover {
+    background-color: #e5e7eb;
+}
+
+.edit-btn-save {
+    background-color: #4f7cfe;
+    color: white;
+}
+
+.edit-btn-save:hover {
+    background-color: #3d5fd1;
+}
+
 /* Responsive */
 @media (max-width: 1024px) {
     .subdept-detail-layout {
@@ -271,6 +493,16 @@
     }
 }
 
+@media (max-width: 768px) {
+    .edit-tool-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .edit-tool-name {
+        grid-column: 1;
+    }
+}
+
 @media (max-width: 480px) {
     .subdept-detail-wrapper {
         padding: 1rem;
@@ -292,6 +524,11 @@
     .subdept-detail-header {
         gap: 0.75rem;
         margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+    .subdept-detail-edit-btn {
+        width: 100%;
     }
 
     .subdept-detail-info-card {
@@ -300,6 +537,8 @@
 
     .subdept-detail-info-header {
         padding: 1rem;
+        flex-direction: column;
+        gap: 0.75rem;
     }
 
     .subdept-detail-info-content {
@@ -309,5 +548,13 @@
 
     .subdept-detail-info-header h3 {
         font-size: 15px;
+    }
+
+    .subdept-detail-edit-form {
+        padding: 1.5rem;
+    }
+
+    .subdept-detail-edit-link-btn {
+        width: 100%;
     }
 }
