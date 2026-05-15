@@ -7,6 +7,7 @@ export interface DepartmentRow {
   Description: string | null;
   ParentDepartmentId: number | null;
   IsActive: boolean;
+  ImageUrl: string | null;
   CreatedAt: Date;
   UpdatedAt: Date;
 }
@@ -16,6 +17,7 @@ export interface CreateDepartmentData {
   description?: string;
   parentDepartmentId?: number;
   isActive?: boolean;
+  imageUrl?: string;
 }
 
 export interface UpdateDepartmentData {
@@ -23,10 +25,11 @@ export interface UpdateDepartmentData {
   description?: string;
   parentDepartmentId?: number;
   isActive?: boolean;
+  imageUrl?: string;
 }
 
 const COLUMNS =
-  'Id, Name, Description, ParentDepartmentId, IsActive, CreatedAt, UpdatedAt';
+  'Id, Name, Description, ParentDepartmentId, IsActive, ImageUrl, CreatedAt, UpdatedAt';
 
 export const departmentsRepository = {
   async findAll(): Promise<DepartmentRow[]> {
@@ -63,10 +66,11 @@ export const departmentsRepository = {
       .input('Description', sql.NVarChar, data.description ?? null)
       .input('ParentDepartmentId', sql.Int, data.parentDepartmentId ?? null)
       .input('IsActive', sql.Bit, data.isActive !== undefined ? data.isActive : 1)
+      .input('ImageUrl', sql.NVarChar, data.imageUrl ?? null)
       .query<DepartmentRow>(`
-        INSERT INTO Departments (Name, Description, ParentDepartmentId, IsActive)
+        INSERT INTO Departments (Name, Description, ParentDepartmentId, IsActive, ImageUrl)
         OUTPUT ${COLUMNS.split(', ').map(c => `INSERTED.${c}`).join(', ')}
-        VALUES (@Name, @Description, @ParentDepartmentId, @IsActive)
+        VALUES (@Name, @Description, @ParentDepartmentId, @IsActive, @ImageUrl)
       `);
     return result.recordset[0];
   },
@@ -91,6 +95,10 @@ export const departmentsRepository = {
     if (data.isActive !== undefined) {
       req.input('IsActive', sql.Bit, data.isActive ? 1 : 0);
       sets.push('IsActive = @IsActive');
+    }
+    if (data.imageUrl !== undefined) {
+      req.input('ImageUrl', sql.NVarChar, data.imageUrl);
+      sets.push('ImageUrl = @ImageUrl');
     }
 
     const result = await req.query<DepartmentRow>(`

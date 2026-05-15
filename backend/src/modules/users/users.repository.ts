@@ -9,6 +9,9 @@ export interface UserRow {
   UserRole: 'admin' | 'user';
   IsActive: boolean;
   LastLoginAt: Date | null;
+  JobTitle: string | null;
+  PhoneNumber: string | null;
+  DepartmentId: number | null;
   CreatedAt: Date;
 }
 
@@ -18,6 +21,9 @@ export interface CreateUserData {
   firstName: string;
   lastName: string;
   role: 'admin' | 'user';
+  jobTitle?: string;
+  phoneNumber?: string;
+  departmentId?: number;
 }
 
 export interface UpdateUserData {
@@ -26,6 +32,9 @@ export interface UpdateUserData {
   lastName?: string;
   role?: 'admin' | 'user';
   isActive?: boolean;
+  jobTitle?: string;
+  phoneNumber?: string;
+  departmentId?: number;
 }
 
 export async function findAll(): Promise<UserRow[]> {
@@ -33,7 +42,7 @@ export async function findAll(): Promise<UserRow[]> {
   const result = await pool
     .request()
     .query<UserRow>(
-      'SELECT Id, Email, FirstName, LastName, UserRole, IsActive, LastLoginAt, CreatedAt FROM AppUsers ORDER BY Id'
+      'SELECT Id, Email, FirstName, LastName, UserRole, IsActive, LastLoginAt, JobTitle, PhoneNumber, DepartmentId, CreatedAt FROM AppUsers ORDER BY Id'
     );
   return result.recordset;
 }
@@ -44,7 +53,7 @@ export async function findById(id: number): Promise<UserRow | null> {
     .request()
     .input('id', sql.Int, id)
     .query<UserRow>(
-      'SELECT Id, Email, FirstName, LastName, UserRole, IsActive, LastLoginAt, CreatedAt FROM AppUsers WHERE Id = @id'
+      'SELECT Id, Email, FirstName, LastName, UserRole, IsActive, LastLoginAt, JobTitle, PhoneNumber, DepartmentId, CreatedAt FROM AppUsers WHERE Id = @id'
     );
   return result.recordset[0] ?? null;
 }
@@ -55,7 +64,7 @@ export async function findByEmail(email: string): Promise<UserRow | null> {
     .request()
     .input('email', sql.NVarChar, email)
     .query<UserRow>(
-      'SELECT Id, Email, FirstName, LastName, UserRole, IsActive, LastLoginAt, CreatedAt FROM AppUsers WHERE Email = @email'
+      'SELECT Id, Email, FirstName, LastName, UserRole, IsActive, LastLoginAt, JobTitle, PhoneNumber, DepartmentId, CreatedAt FROM AppUsers WHERE Email = @email'
     );
   return result.recordset[0] ?? null;
 }
@@ -69,12 +78,16 @@ export async function create(data: CreateUserData): Promise<UserRow> {
     .input('firstName', sql.NVarChar, data.firstName)
     .input('lastName', sql.NVarChar, data.lastName)
     .input('role', sql.NVarChar, data.role)
+    .input('jobTitle', sql.NVarChar, data.jobTitle ?? null)
+    .input('phoneNumber', sql.NVarChar, data.phoneNumber ?? null)
+    .input('departmentId', sql.Int, data.departmentId ?? null)
     .query<UserRow>(`
-      INSERT INTO AppUsers (Email, PasswordHash, FirstName, LastName, UserRole)
+      INSERT INTO AppUsers (Email, PasswordHash, FirstName, LastName, UserRole, JobTitle, PhoneNumber, DepartmentId)
       OUTPUT
         INSERTED.Id, INSERTED.Email, INSERTED.FirstName, INSERTED.LastName,
-        INSERTED.UserRole, INSERTED.IsActive, INSERTED.LastLoginAt, INSERTED.CreatedAt
-      VALUES (@email, @passwordHash, @firstName, @lastName, @role)
+        INSERTED.UserRole, INSERTED.IsActive, INSERTED.LastLoginAt,
+        INSERTED.JobTitle, INSERTED.PhoneNumber, INSERTED.DepartmentId, INSERTED.CreatedAt
+      VALUES (@email, @passwordHash, @firstName, @lastName, @role, @jobTitle, @phoneNumber, @departmentId)
     `);
   return result.recordset[0];
 }
@@ -103,6 +116,18 @@ export async function update(id: number, data: UpdateUserData): Promise<void> {
   if (data.isActive !== undefined) {
     req.input('isActive', sql.Bit, data.isActive ? 1 : 0);
     sets.push('IsActive = @isActive');
+  }
+  if (data.jobTitle !== undefined) {
+    req.input('jobTitle', sql.NVarChar, data.jobTitle);
+    sets.push('JobTitle = @jobTitle');
+  }
+  if (data.phoneNumber !== undefined) {
+    req.input('phoneNumber', sql.NVarChar, data.phoneNumber);
+    sets.push('PhoneNumber = @phoneNumber');
+  }
+  if (data.departmentId !== undefined) {
+    req.input('departmentId', sql.Int, data.departmentId);
+    sets.push('DepartmentId = @departmentId');
   }
 
   await req.query(`UPDATE AppUsers SET ${sets.join(', ')} WHERE Id = @id`);
