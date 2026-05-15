@@ -24,6 +24,9 @@ const mockUser = {
   UserRole: 'user' as const,
   IsActive: true,
   LastLoginAt: null,
+  JobTitle: null,
+  PhoneNumber: null,
+  DepartmentId: null,
   CreatedAt: new Date(),
 };
 

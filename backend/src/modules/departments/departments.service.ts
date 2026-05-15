@@ -12,7 +12,7 @@ export const departmentsService = {
     return department;
   },
 
-  async createDepartment(data: { name: string; description?: string; parentDepartmentId?: number; isActive?: boolean }) {
+  async createDepartment(data: { name: string; description?: string; parentDepartmentId?: number; isActive?: boolean; imageUrl?: string }) {
     if (!data.name || data.name.trim().length < 2) {
       throw new ApiError(400, 'Department name is required and must be at least 2 characters.');
     }
@@ -21,7 +21,7 @@ export const departmentsService = {
     return departmentsRepository.create(data);
   },
 
-  async updateDepartment(id: string, data: { name?: string; description?: string; parentDepartmentId?: number; isActive?: boolean }) {
+  async updateDepartment(id: string, data: { name?: string; description?: string; parentDepartmentId?: number; isActive?: boolean; imageUrl?: string }) {
     const department = await departmentsRepository.findById(id);
     if (!department) throw new ApiError(404, 'Department not found.');
     if (data.name && data.name !== department.Name) {
