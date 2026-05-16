@@ -1,16 +1,23 @@
+import { getCookie } from './utils';
+
 const API_BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
 
 export async function apiClient<T>(
     path: string,
     options: RequestInit = {}
 ): Promise<T> {
+    const token = getCookie('accessToken');
+    const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+        ...(options.headers as Record<string, string>),
+    };
+    if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+    }
+
     const response = await fetch(`${API_BASE_URL}/api${path}`, {
         ...options,
-        credentials: 'include', // Include cookies with every request
-        headers: {
-            'Content-Type': 'application/json',
-            ...options.headers,
-        },
+        headers,
     });
 
     if (!response.ok) {

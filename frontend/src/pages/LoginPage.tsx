@@ -6,24 +6,26 @@ import "./LoginPage.css";
 export default function LoginPage() {
   const navigate = useNavigate();
   const { login } = useAuth();
-  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setIsLoading(true);
+    e.preventDefault();
+    setIsLoading(true);
 
-        try {
-            await new Promise((resolve) => setTimeout(resolve, 1000)); // simulate network
-            navigate('.scode-pets.delete-pets/dashboard');
-        } catch (err) {
-            console.error(err);
-        } finally {
-            setIsLoading(false);
-        }
-    };
+    try {
+      await login(email, password);
+      navigate({ to: "/" });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Login failed";
+      setError(message);
+      console.error("Login error:", err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <div className="lp-container">
@@ -39,18 +41,18 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit} className="lp-form">
             {error && <div className="lp-error-message">{error}</div>}
 
-            <div className="lp-field-group">
-              <label htmlFor="username" className="lp-label">
-                Username
+            <div style={styles.fieldGroup}>
+              <label htmlFor="email" style={styles.label}>
+                Email
               </label>
               <input
-                id="username"
-                type="text"
-                placeholder="your.username"
-                className="lp-input"
+                id="email"
+                type="email"
+                placeholder="your@email.com"
+                style={styles.input}
                 disabled={isLoading}
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 required
               />
             </div>
