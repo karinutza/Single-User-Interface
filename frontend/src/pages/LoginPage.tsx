@@ -5,7 +5,7 @@ import { useAuth } from "../features/auth/hooks";
 export default function LoginPage() {
   const navigate = useNavigate();
   const { login } = useAuth();
-  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
@@ -16,7 +16,7 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-      await login(username, password);
+      await login(email, password);
       navigate({ to: "/" });
     } catch (err) {
       const message = err instanceof Error ? err.message : "Login failed";
@@ -42,17 +42,17 @@ export default function LoginPage() {
             {error && <div style={styles.errorMessage}>{error}</div>}
 
             <div style={styles.fieldGroup}>
-              <label htmlFor="username" style={styles.label}>
-                Username
+              <label htmlFor="email" style={styles.label}>
+                Email
               </label>
               <input
-                id="username"
-                type="text"
-                placeholder="your.username"
+                id="email"
+                type="email"
+                placeholder="your@email.com"
                 style={styles.input}
                 disabled={isLoading}
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 required
               />
             </div>
