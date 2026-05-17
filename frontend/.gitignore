@@ -13,6 +13,7 @@ dist-ssr
 *.local
 .tanstack/
 src/routeTree.gen.ts
+.env
 
 # Editor directories and files
 .vscode/*
@@ -24,3 +25,4 @@ src/routeTree.gen.ts
 *.njsproj
 *.sln
 *.sw?
+

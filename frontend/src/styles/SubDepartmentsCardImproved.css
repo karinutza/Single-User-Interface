@@ -1,0 +1,358 @@
+/* Improved Subdepartments Card with Hover Animations */
+
+.subdepartments-card {
+    background-color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    transition: box-shadow 0.2s ease;
+}
+
+.subdepartments-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.subdepartments-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    border-bottom: 1px solid #e5e7eb;
+    background-color: #f9fafb;
+    gap: 1rem;
+}
+
+.subdepartments-card-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.subdepartments-card-edit-btn {
+    background-color: #ffffff;
+    border: 1px solid #d1d5db;
+    color: #4f7cfe;
+    padding: 0.625rem 1rem;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.subdepartments-card-edit-btn:hover {
+    border-color: #4f7cfe;
+    background-color: #f0f9ff;
+    box-shadow: 0 2px 8px rgba(79, 172, 254, 0.1);
+}
+
+.subdepartments-card-edit-btn:active {
+    transform: scale(0.98);
+}
+
+.subdepartments-card--edit {
+    border: 2px solid #4f7cfe;
+}
+
+.subdepartments-card--edit .subdepartments-card-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+}
+
+.edit-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.edit-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.edit-input {
+    padding: 0.75rem;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    transition: all 0.2s ease;
+}
+
+.edit-input:focus {
+    outline: none;
+    border-color: #4f7cfe;
+    box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+}
+
+.edit-footer {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+}
+
+.edit-btn-cancel,
+.edit-btn-save {
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s ease;
+}
+
+.edit-btn-cancel {
+    background-color: #e5e7eb;
+    color: #1f2937;
+}
+
+.edit-btn-cancel:hover {
+    background-color: #d1d5db;
+}
+
+.edit-btn-save {
+    background-color: #4f7cfe;
+    color: #ffffff;
+}
+
+.edit-btn-save:hover {
+    background-color: #4366d9;
+    box-shadow: 0 4px 12px rgba(79, 172, 254, 0.3);
+}
+
+.edit-btn-save:active {
+    transform: scale(0.98);
+}
+
+.subdepartments-card-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 0.5rem;
+    background-color: #dbeafe;
+    color: #0c4a6e;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.subdepartments-card-content {
+    padding: 1.5rem;
+}
+
+.subdepartments-card-empty {
+    text-align: center;
+    color: #6b7280;
+    padding: 2rem 0;
+}
+
+.subdepartments-card-empty p {
+    margin: 0;
+    font-size: 14px;
+    font-style: italic;
+}
+
+/* Subdepartments Grid */
+.subdepartments-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.subdepartment-card-item {
+    display: flex;
+    flex-direction: column;
+    background-color: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    outline: none;
+}
+
+.subdepartment-card-item:hover {
+    border-color: #bfdbfe;
+    box-shadow: 0 8px 16px rgba(79, 172, 254, 0.2);
+    transform: scale(1.04) translateY(-4px);
+}
+
+.subdepartment-card-item:focus-visible {
+    outline: 2px solid #4f7cfe;
+    outline-offset: -2px;
+}
+
+/* Image Container with Overlay */
+.subdepartment-image-container {
+    position: relative;
+    width: 100%;
+    height: 120px;
+    background-color: #e5e7eb;
+    overflow: hidden;
+}
+
+.subdepartment-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.subdepartment-card-item:hover .subdepartment-image {
+    transform: scale(1.08);
+}
+
+.subdepartment-image-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0) 0%,
+        rgba(0, 0, 0, 0.1) 100%
+    );
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.subdepartment-card-item:hover .subdepartment-image-overlay {
+    opacity: 1;
+}
+
+/* Content Area */
+.subdepartment-content {
+    flex: 1;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.subdepartment-name {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1f2937;
+    line-height: 1.4;
+}
+
+.subdepartment-description {
+    margin: 0;
+    font-size: 12px;
+    color: #6b7280;
+    line-height: 1.4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+/* Arrow Icon */
+.subdepartment-arrow {
+    display: none;
+    font-size: 16px;
+    color: #4f7cfe;
+    font-weight: 600;
+    transition: transform 0.3s ease;
+    flex-shrink: 0;
+    padding-top: 0.5rem;
+}
+
+.subdepartment-card-item:hover .subdepartment-arrow {
+    display: inline;
+    animation: slideArrow 0.3s ease;
+}
+
+@keyframes slideArrow {
+    from {
+        transform: translateX(-4px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .subdepartments-grid {
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .subdepartments-card-header {
+        padding: 1rem;
+    }
+
+    .subdepartments-card-content {
+        padding: 1rem;
+    }
+
+    .subdepartments-card-title {
+        font-size: 15px;
+    }
+
+    .subdepartments-grid {
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 0.75rem;
+    }
+
+    .subdepartment-card-item {
+        border-radius: 6px;
+    }
+
+    .subdepartment-image-container {
+        height: 100px;
+    }
+
+    .subdepartment-content {
+        padding: 0.75rem;
+        gap: 0.25rem;
+    }
+
+    .subdepartment-name {
+        font-size: 13px;
+    }
+
+    .subdepartment-description {
+        font-size: 11px;
+        -webkit-line-clamp: 1;
+    }
+
+    /* Reduce hover scale on mobile-like devices */
+    .subdepartment-card-item:hover {
+        transform: scale(1.02) translateY(-2px);
+    }
+}
+
+@media (max-width: 480px) {
+    .subdepartments-grid {
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 0.5rem;
+    }
+
+    .subdepartment-image-container {
+        height: 90px;
+    }
+
+    .subdepartment-content {
+        padding: 0.5rem;
+    }
+
+    .subdepartment-name {
+        font-size: 12px;
+    }
+
+    .subdepartment-description {
+        font-size: 10px;
+    }
+}
