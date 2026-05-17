@@ -1,12 +1,12 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from '@tanstack/react-router';
-import DepartmentSectionCard from '../components/DepartmentSectionCard';
-import { mockSubdepartments } from '../data/mockSubdepartments';
-import type { SubDepartment, SubDepartmentTool } from '../data/mockSubdepartments';
-import { MOCK_ADMIN_TEST_USER } from '../data/mockTestUser';
-import { useAuth } from '../features/auth/hooks';
-import { isAdmin } from '../lib/utils';
-import '../pages/SubDepartmentDetailPage.css';
+import DepartmentSectionCard from '../../components/DepartmentSectionCard';
+import { mockSubdepartments } from '../../data/mockSubdepartments';
+import type { SubDepartment, SubDepartmentTool } from '../../data/mockSubdepartments';
+import { MOCK_ADMIN_TEST_USER } from '../../data/mockTestUser';
+import { useAuth } from '../../features/auth/hooks';
+import { isAdmin } from '../../lib/utils';
+import './SubDepartmentDetailPage.css';
 
 interface EditState {
     isEditingDetails: boolean;

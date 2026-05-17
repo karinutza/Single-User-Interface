@@ -1,6 +1,6 @@
-import { useNavigate } from '@tanstack/react-router';
-import { mockT2Clients } from '../data/mockT2Clients';
-import '../pages/T2ReportingPage.css';
+﻿import { useNavigate } from '@tanstack/react-router';
+import { mockT2Clients } from '../../data/mockT2Clients';
+import './T2ReportingPage.css';
 
 export default function T2ReportingPage() {
     const navigate = useNavigate();

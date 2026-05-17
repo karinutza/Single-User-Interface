@@ -1,79 +1,120 @@
-import type { DepartmentWithEntries } from "../types";
+import type { Department } from "../types";
+import type { Category } from "../../categories/types";
 import "./DepartmentCard.css";
 
+interface ExpansionRow {
+  label: string;
+  hint?: string;
+  onClick: (e: React.MouseEvent) => void;
+}
+
 interface DepartmentCardProps {
-  department: DepartmentWithEntries;
+  department: Department;
+  /** Full flat list — used to compute immediate children client-side */
+  allDepartments: Department[];
+  /** Active categories — shown for leaf departments (no children) */
+  categories: Category[];
+  /** Optional extra rows appended after main rows (e.g. admin-specific links) */
+  extraRows?: { label: string; hint?: string; onClick: () => void }[];
   onClick: () => void;
-  isEditMode?: boolean;
-  onEdit?: () => void;
-  onDelete?: () => void;
+  onChildClick: (child: Department) => void;
+  onCategoryClick: (
+    deptId: number,
+    categoryId: number,
+    categoryName: string,
+  ) => void;
 }
 
 export default function DepartmentCard({
   department,
+  allDepartments,
+  categories,
+  extraRows,
   onClick,
-  isEditMode = false,
-  onEdit,
-  onDelete,
+  onChildClick,
+  onCategoryClick,
 }: DepartmentCardProps) {
-  const handleCardClick = () => {
-    if (!isEditMode) onClick();
-  };
+  const children = allDepartments.filter((d) => d.parentId === department.id);
+  const isParent = children.length > 0;
+
+  const rows: ExpansionRow[] = isParent
+    ? [
+        ...children.map((child) => ({
+          label: child.name,
+          onClick: (e: React.MouseEvent) => {
+            e.stopPropagation();
+            onChildClick(child);
+          },
+        })),
+        ...(extraRows ?? []).map((r) => ({
+          label: r.label,
+          hint: r.hint,
+          onClick: (e: React.MouseEvent) => {
+            e.stopPropagation();
+            r.onClick();
+          },
+        })),
+      ]
+    : [
+        ...categories.map((cat) => ({
+          label: cat.name,
+          onClick: (e: React.MouseEvent) => {
+            e.stopPropagation();
+            onCategoryClick(department.id, cat.id, cat.name);
+          },
+        })),
+        ...(extraRows ?? []).map((r) => ({
+          label: r.label,
+          hint: r.hint,
+          onClick: (e: React.MouseEvent) => {
+            e.stopPropagation();
+            r.onClick();
+          },
+        })),
+      ];
 
   return (
     <div
-      className={`dept-card ${isEditMode ? "dept-card--editing" : ""}`}
-      onClick={handleCardClick}
-      role={isEditMode ? undefined : "button"}
-      tabIndex={isEditMode ? undefined : 0}
-      onKeyDown={(e) => !isEditMode && e.key === "Enter" && onClick()}
+      className="dept-card"
+      onClick={onClick}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => e.key === "Enter" && onClick()}
     >
-      {department.image && (
-        <img 
-          src={department.image} 
-          alt={department.name} 
-          className="dept-card__image"
-        />
-      )}
-
       <div className="dept-card__header">
-        <span className="dept-card__name">{department.name}</span>
-        {department.icon && (
-          <span className="dept-card__icon" aria-hidden="true">
-            {department.icon}
-          </span>
+        {department.imageUrl ? (
+          <img src={department.imageUrl} alt="" className="dept-card__image" />
+        ) : (
+          <span className="dept-card__icon-placeholder" aria-hidden="true" />
         )}
+        <span className="dept-card__name">{department.name}</span>
+        <span className="dept-card__chevron" aria-hidden="true">
+          ›
+        </span>
       </div>
 
-      <ul className="dept-card__entries">
-        {department.entries.map((entry) => (
-          <li key={entry.id} title={entry.name}>
-            {entry.name}
-          </li>
-        ))}
-      </ul>
-
-      {isEditMode && (
-        <div
-          className="dept-card__edit-controls"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <button
-            className="dept-card__edit-btn"
-            onClick={onEdit}
-            aria-label="Edit department"
-          >
-            ✎ Edit
-          </button>
-          <button
-            className="dept-card__delete-btn"
-            onClick={onDelete}
-            aria-label="Delete department"
-          >
-            ✕ Delete
-          </button>
+      {/* Slide-down expansion */}
+      <div className="dept-card__expansion">
+        <div className="dept-card__expansion-inner">
+          <div className="dept-card__divider" />
+          {rows.map((row, i) => (
+            <button
+              key={i}
+              className="dept-card__row"
+              onClick={row.onClick}
+              tabIndex={-1}
+            >
+              <span className="dept-card__row-label">{row.label}</span>
+              {row.hint && (
+                <span className="dept-card__row-hint">{row.hint}</span>
+              )}
+              <span className="dept-card__row-arrow" aria-hidden="true">
+                →
+              </span>
+            </button>
+          ))}
         </div>
-      )}
+      </div>
     </div>
   );
 }

@@ -1,6 +1,6 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { useAuth } from "../features/auth/hooks";
+import { useAuth } from "../../features/auth/hooks";
 import "./LoginPage.css";
 
 export default function LoginPage() {
