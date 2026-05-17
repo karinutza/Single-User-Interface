@@ -1,32 +1,41 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import DepartmentCard from "../features/departments/components/DepartmentCard";
-import { MOCK_DEPARTMENTS } from "../features/departments/types";
 import type { DepartmentWithEntries } from "../features/departments/types";
+import { getDepartments } from "../features/departments/api";
+import { useAuth } from "../features/auth/hooks";
 import { isAdmin } from "../lib/utils";
 import "./DashboardPage.css";
 
-// TODO: Replace with real current-user hook once auth is wired up
-const MOCK_CURRENT_USER = {
-  id: "1",
-  firstName: "John",
-  lastName: "Doe",
-  email: "admin@example.com",
-  role: "admin" as const,
-};
-
 export default function DashboardPage() {
   const navigate = useNavigate();
-  const currentUser = MOCK_CURRENT_USER;
+  const { user } = useAuth();
 
   const [isEditMode, setIsEditMode] = useState(false);
-  const [departments, setDepartments] =
-    useState<DepartmentWithEntries[]>(MOCK_DEPARTMENTS);
+  const [departments, setDepartments] = useState<DepartmentWithEntries[]>([]);
   const [editingDept, setEditingDept] = useState<DepartmentWithEntries | null>(
     null,
   );
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [showAccessDenied, setShowAccessDenied] = useState(false);
 
-  const admin = isAdmin(currentUser);
+  useEffect(() => {
+    getDepartments()
+      .then((data) =>
+        setDepartments(
+          data.map((d) => ({ ...d, icon: undefined, entries: [] })),
+        ),
+      )
+      .catch((err: unknown) =>
+        setError(
+          err instanceof Error ? err.message : "Failed to load departments",
+        ),
+      )
+      .finally(() => setIsLoading(false));
+  }, []);
+
+  const admin = isAdmin(user);
 
   const handleSaveDept = (updated: DepartmentWithEntries) => {
     setDepartments((prev) =>
@@ -55,14 +64,22 @@ export default function DashboardPage() {
     // TODO: persist to backend
   };
 
-  const handleDepartmentClick = (deptId: number) => {
-    navigate({ to: "/department/$id", params: { id: String(deptId) } });
+  const handleDepartmentClick = (dept: DepartmentWithEntries) => {
+    if (dept.name.toLowerCase() === "admin") {
+      if (admin) {
+        navigate({ to: "/admin" });
+      } else {
+        setShowAccessDenied(true);
+      }
+      return;
+    }
+    navigate({ to: "/department/$id", params: { id: String(dept.id) } });
   };
 
   return (
     <main className="dashboard">
       <div className="dashboard__header">
-        <h1 className="dashboard__title">Applications</h1>
+        <h1 className="dashboard__title">Departments</h1>
 
         {admin && (
           <button
@@ -87,6 +104,9 @@ export default function DashboardPage() {
         )}
       </div>
 
+      {isLoading && <p>Loading departments...</p>}
+      {error && <p style={{ color: "red" }}>{error}</p>}
+
       <div className="dashboard__grid">
         {departments.map((dept) => (
           <DepartmentCard
@@ -95,7 +115,7 @@ export default function DashboardPage() {
             isEditMode={isEditMode}
             onEdit={() => setEditingDept(dept)}
             onDelete={() => handleDeleteDept(dept.id)}
-            onClick={() => handleDepartmentClick(dept.id)}
+            onClick={() => handleDepartmentClick(dept)}
           />
         ))}
 
@@ -108,6 +128,11 @@ export default function DashboardPage() {
         )}
       </div>
 
+      {/* Access Denied modal */}
+      {showAccessDenied && (
+        <AccessDeniedModal onClose={() => setShowAccessDenied(false)} />
+      )}
+
       {/* Edit modal */}
       {editingDept && (
         <EditDeptModal
@@ -117,6 +142,29 @@ export default function DashboardPage() {
         />
       )}
     </main>
+  );
+}
+
+// ── Access Denied Modal ────────────────────────────────────────
+
+function AccessDeniedModal({ onClose }: { onClose: () => void }) {
+  return (
+    <div className="access-denied-overlay" onClick={onClose}>
+      <div className="access-denied-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="access-denied-modal__icon" aria-hidden="true">
+          🔒
+        </div>
+        <h2 className="access-denied-modal__title">Access Restricted</h2>
+        <p className="access-denied-modal__message">
+          You don&apos;t have permission to access the Admin area.
+          <br />
+          Contact an administrator if you need access.
+        </p>
+        <button className="access-denied-modal__btn" onClick={onClose}>
+          Got it
+        </button>
+      </div>
+    </div>
   );
 }
 

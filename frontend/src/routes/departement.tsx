@@ -1,6 +1,9 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import DepartmentPage from "../pages/DepartmentPage";
 
-export const Route = createFileRoute('/departement')({
+export const Route = createFileRoute("/departement")({
+  beforeLoad: ({ context }) => {
+    if (!context.auth.isAuthenticated) throw redirect({ to: "/login" });
+  },
   component: DepartmentPage,
-})
+});

@@ -8,28 +8,47 @@ type DepartmentPayload = {
     isActive?: boolean;
 };
 
+// Backend returns PascalCase — map to camelCase
+function mapDepartment(d: Record<string, unknown>): Department {
+    return {
+        id: d.Id as number,
+        name: d.Name as string,
+        description: d.Description as string | undefined,
+        parentId: d.ParentDepartmentId as number | null,
+        isActive: d.IsActive as boolean,
+        imageUrl: d.ImageUrl as string | null,
+        createdAt: d.CreatedAt as string,
+        updatedAt: d.UpdatedAt as string,
+    };
+}
+
 export async function getDepartments(): Promise<Department[]> {
-    return apiClient<Department[]>('/departments');
+    const raw = await apiClient<Record<string, unknown>[]>('/departments');
+    return raw.map(mapDepartment);
 }
 
 export async function getDepartment(id: number): Promise<Department> {
-    return apiClient<Department>(`/departments/${id}`);
+    const raw = await apiClient<Record<string, unknown>>(`/departments/${id}`);
+    return mapDepartment(raw);
 }
 
 export async function createDepartment(data: DepartmentPayload): Promise<Department> {
-    return apiClient<Department>('/departments', {
+    const raw = await apiClient<Record<string, unknown>>('/departments', {
         method: 'POST',
         body: JSON.stringify(data),
     });
+    return mapDepartment(raw);
 }
 
 export async function updateDepartment(id: number, data: Partial<DepartmentPayload>): Promise<Department> {
-    return apiClient<Department>(`/departments/${id}`, {
+    const raw = await apiClient<Record<string, unknown>>(`/departments/${id}`, {
         method: 'PUT',
         body: JSON.stringify(data),
     });
+    return mapDepartment(raw);
 }
 
 export async function deleteDepartment(id: number): Promise<void> {
     await apiClient<void>(`/departments/${id}`, { method: 'DELETE' });
 }
+

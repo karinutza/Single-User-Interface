@@ -41,15 +41,15 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit} className="lp-form">
             {error && <div className="lp-error-message">{error}</div>}
 
-            <div style={styles.fieldGroup}>
-              <label htmlFor="email" style={styles.label}>
+            <div className="lp-field-group">
+              <label htmlFor="email" className="lp-label">
                 Email
               </label>
               <input
                 id="email"
                 type="email"
                 placeholder="your@email.com"
-                style={styles.input}
+                className="lp-input"
                 disabled={isLoading}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
