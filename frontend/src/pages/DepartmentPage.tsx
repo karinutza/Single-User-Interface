@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import DepartmentSectionCard from '../components/DepartmentSectionCard';
 import GeneralToolsCard from '../components/GeneralToolsCard';
@@ -9,52 +9,83 @@ import { mockSubdepartments } from '../data/mockSubdepartments';
 import { entriesByDepartment } from '../data/mockDepartmentEntries';
 import { MOCK_ADMIN_TEST_USER } from '../data/mockTestUser';
 import { useAuth } from '../features/auth/hooks';
+import { getDepartments } from '../features/departments/api';
+import type { Department } from '../features/departments/types';
 import { isAdmin } from '../lib/utils';
 import '../pages/DepartmentPage.css';
 
-const departmentSections = [
-    { key: 'materials', title: 'Materials', icon: '🏭' },
-    { key: 'quality', title: 'Quality', icon: '✅' },
-    { key: 'engineering', title: 'Engineering', icon: '⚙️' },
-    { key: 'finance', title: 'Finance', icon: '💰' },
-    { key: 'hr', title: 'Human Resources', icon: '👥' },
-    { key: 'ci', title: 'Cost Initiative', icon: '📉' },
-    { key: 'production', title: 'Production', icon: '🏢' },
-    { key: 'it', title: 'Information Technology', icon: '💻' },
-];
-
-// Build ordered sections: user's dept first, then General, then others
-function getOrderedSections(userDeptId: string | undefined) {
-    if (!userDeptId) return departmentSections;
-
-    const userDeptKey = Object.entries({
-        'dept-materials': 'materials',
-        'dept-quality': 'quality',
-        'dept-engineering': 'engineering',
-        'dept-finance': 'finance',
-        'dept-hr': 'hr',
-        'dept-ci': 'ci',
-        'dept-production': 'production',
-        'dept-it': 'it',
-    }).find(([k]) => k === userDeptId)?.[1];
-
-    if (!userDeptKey) return departmentSections;
-
-    const userDept = departmentSections.find((d) => d.key === userDeptKey);
-    const others = departmentSections.filter((d) => d.key !== userDeptKey);
-
-    return userDept ? [userDept, ...others] : departmentSections;
+interface DepartmentSection {
+    key: string;
+    id: number;
+    title: string;
+    icon?: string;
 }
+
+// Icon mapping for departments based on name
+const DEPARTMENT_ICONS: Record<string, string> = {
+    'materials': '🏭',
+    'quality': '✅',
+    'engineering': '⚙️',
+    'finance': '💰',
+    'hr': '👥',
+    'human resources': '👥',
+    'ci': '📉',
+    'cost initiative': '📉',
+    'production': '🏢',
+    'it': '💻',
+    'information technology': '💻',
+};
 
 export default function DepartmentPage() {
     const navigate = useNavigate();
     const { user } = useAuth();
     const [isEditMode, setIsEditMode] = useState(false);
     const [reportingMetrics] = useState([]);
+    const [departments, setDepartments] = useState<Department[]>([]);
 
     // Use real user if available, otherwise use test admin user
     const effectiveUser = user ?? MOCK_ADMIN_TEST_USER;
     const userIsAdmin = isAdmin(effectiveUser);
+
+    // Load departments from API
+    useEffect(() => {
+        const loadDepartments = async () => {
+            try {
+                const data = await getDepartments();
+                setDepartments(data);
+            } catch (error) {
+                console.error('Failed to load departments:', error);
+                // Fall back to empty array - user will see empty state
+                setDepartments([]);
+            }
+        };
+        loadDepartments();
+    }, []);
+
+    // Convert departments to sections, maintaining order
+    const departmentSections: DepartmentSection[] = departments
+        .filter((dept) => !dept.parentDepartmentId) // Only top-level departments
+        .map((dept) => {
+            const deptNameLower = dept.name.toLowerCase();
+            return {
+                key: deptNameLower.replace(/\s+/g, '-'),
+                id: dept.id,
+                title: dept.name,
+                icon: DEPARTMENT_ICONS[deptNameLower] || '📦',
+            };
+        });
+
+    // Build ordered sections: user's dept first, then General, then others
+    function getOrderedSections(userDeptId: number | string | undefined) {
+        if (!userDeptId) return departmentSections;
+
+        const userDept = departmentSections.find((d) => d.id === userDeptId);
+        if (!userDept) return departmentSections;
+
+        const others = departmentSections.filter((d) => d.id !== userDeptId);
+        return [userDept, ...others];
+    }
+
     const orderedSections = getOrderedSections(effectiveUser?.departmentId);
 
     const handleViewSubdepartment = (id: string) => {
@@ -69,7 +100,7 @@ export default function DepartmentPage() {
         window.open(targetUrl, '_blank');
     };
 
-    const handleAskPermission = (entryId: string, entryName: string) => {
+    const handleAskPermission = (_entryId: string, entryName: string) => {
         // TODO: Later, this will trigger a notification request to admins
         alert(`Permission requested for: ${entryName}`);
     };
@@ -117,7 +148,7 @@ export default function DepartmentPage() {
                                         icon={dept.icon}
                                         entries={entries}
                                         user={effectiveUser}
-                                        userDepartmentId={effectiveUser?.departmentId}
+                                        userDepartmentId={effectiveUser?.departmentId ? String(effectiveUser.departmentId) : undefined}
                                         onEntryClick={handleEntryClick}
                                         onAskPermission={handleAskPermission}
                                         isEmpty={entries.length === 0}

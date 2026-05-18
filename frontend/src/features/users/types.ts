@@ -1,11 +1,13 @@
 export interface User {
-    id: string;
+    id: number | string;
     firstName: string;
     lastName: string;
     email: string;
     role: 'admin' | 'user';
-    departmentId?: string;
+    isActive?: boolean;
+    lastLoginAt?: string | null;
     createdAt?: string;
+    departmentId?: number | string;
 }
 
 export const MOCK_USERS: User[] = [

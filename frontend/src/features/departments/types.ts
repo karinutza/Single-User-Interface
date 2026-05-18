@@ -60,8 +60,8 @@ export interface Subdepartment {
 export interface Department {
   id: number;
   name: string;
-  icon?: string; // Emoji icon
   description?: string;
+  parentDepartmentId?: number | null;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
