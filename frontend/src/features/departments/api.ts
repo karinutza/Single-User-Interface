@@ -51,4 +51,3 @@ export async function updateDepartment(id: number, data: Partial<DepartmentPaylo
 export async function deleteDepartment(id: number): Promise<void> {
     await apiClient<void>(`/departments/${id}`, { method: 'DELETE' });
 }
-

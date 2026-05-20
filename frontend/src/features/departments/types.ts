@@ -90,5 +90,3 @@ export function nestDepartments(flat: Department[]): Department[] {
     });
     return roots;
 }
-
-

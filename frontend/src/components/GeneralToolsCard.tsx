@@ -28,6 +28,7 @@ export default function GeneralToolsCard({
         tools: apps,
         newTool: { name: '', description: '', targetUrl: '', logoUrl: '' },
     });
+    const [favorites, setFavorites] = useState<Set<string>>(new Set());
 
     const handleAppClick = (app: GeneralApp) => {
         if (!editState.isEditingCard) {
@@ -37,6 +38,19 @@ export default function GeneralToolsCard({
                 window.open(app.targetUrl, '_blank');
             }
         }
+    };
+
+    const toggleFavorite = (appId: string, e: React.MouseEvent) => {
+        e.stopPropagation();
+        setFavorites((prev) => {
+            const newFavorites = new Set(prev);
+            if (newFavorites.has(appId)) {
+                newFavorites.delete(appId);
+            } else {
+                newFavorites.add(appId);
+            }
+            return newFavorites;
+        });
     };
 
     const startEditing = () => {
@@ -334,12 +348,23 @@ export default function GeneralToolsCard({
                                             alt={app.name}
                                             title={app.name}
                                         />
+                                        <div className="general-tool-image-overlay" />
                                     </div>
                                 )}
                                 <div className="general-tool-info">
-                                    <h4 className="general-tool-name">
-                                        {app.name}
-                                    </h4>
+                                    <div className="general-tool-header">
+                                        <h4 className="general-tool-name">
+                                            {app.name}
+                                        </h4>
+                                        <button
+                                            className="general-tool-favorite"
+                                            onClick={(e) => toggleFavorite(app.id, e)}
+                                            title={favorites.has(app.id) ? 'Remove from favorites' : 'Add to favorites'}
+                                            aria-pressed={favorites.has(app.id)}
+                                        >
+                                            {favorites.has(app.id) ? '★' : '☆'}
+                                        </button>
+                                    </div>
                                     {app.description && (
                                         <p className="general-tool-description">
                                             {app.description}

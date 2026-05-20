@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useNavigate, useSearch } from "@tanstack/react-router";
 import { getDepartments, getDepartment } from "../features/departments/api";
 import { getCategories } from "../features/categories/api";
