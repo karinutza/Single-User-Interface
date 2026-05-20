@@ -4,7 +4,7 @@ import type { Department } from './types';
 type DepartmentPayload = {
     name: string;
     description?: string;
-    parentId?: number | null;
+    parentDepartmentId?: number | null;
     isActive?: boolean;
 };
 

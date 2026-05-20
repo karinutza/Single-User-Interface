@@ -13,5 +13,19 @@ export const listAuditLogsHandler = asyncHandler(async (req: Request, res: Respo
     offset: offset ? parseInt(offset, 10) : undefined,
   });
 
-  res.json({ data: rows, total });
+  const data = rows.map((r) => ({
+    id: r.Id,
+    userId: r.UserId,
+    userEmail: r.Email,
+    userFirstName: r.FirstName,
+    userLastName: r.LastName,
+    action: r.Action,
+    entityType: r.EntityType,
+    entityId: r.EntityId,
+    details: r.Details,
+    ipAddress: r.IpAddress,
+    createdAt: r.CreatedAt,
+  }));
+
+  res.json({ data, total });
 });

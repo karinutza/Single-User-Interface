@@ -101,11 +101,7 @@ export default function HistoryActivityPage() {
     });
 
     return (
-        <div className="hap-container">
-            <div className="hap-background" />
-
-            <div className="hap-wrapper">
-                <div className="hap-content">
+        <div className="hap-content">
                     {/* Header */}
                     <div className="hap-header">
                         <div>
@@ -246,7 +242,5 @@ export default function HistoryActivityPage() {
                         </div>
                     )}
                 </div>
-            </div>
-        </div>
     );
 }
