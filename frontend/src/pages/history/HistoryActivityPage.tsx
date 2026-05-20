@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
-import { getAuditLogs } from '../features/auditLogs/api';
-import type { AuditLog } from '../features/auditLogs/types';
+﻿import { useState, useEffect } from 'react';
+import { getAuditLogs } from '../../features/auditLogs/api';
+import type { AuditLog } from '../../features/auditLogs/types';
 
 import "./HistoryActivityPage.css";
 

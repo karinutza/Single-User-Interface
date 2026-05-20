@@ -1,114 +1,77 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import './UserManagementPage.css';
-import type { User } from '../features/users/types';
+import type { User } from '../../features/users/types';
+import { getUsers, updateUser } from '../../features/users/api';
 
-interface EditingUser extends User {
-    email?: string;
-    password?: string;
-    phone?: string;
-    department?: string;
-    description?: string;
-    phone?: string;
-    department?: string;
-    description?: string;
+interface UserFormData {
+    firstName: string;
+    lastName: string;
+    email: string;
+    phoneNumber: string;
+    bio: string;
 }
 
 export default function UserManagementPage() {
     const [users, setUsers] = useState<User[]>([]);
     const [isLoading, setIsLoading] = useState(true);
-    const [editingUser, setEditingUser] = useState<EditingUser | null>(null);
+    const [editingUser, setEditingUser] = useState<User | null>(null);
     const [showModal, setShowModal] = useState(false);
-    const [formData, setFormData] = useState({
-        username: '',
+    const [formData, setFormData] = useState<UserFormData>({
+        firstName: '',
+        lastName: '',
         email: '',
-        password: '',
-        phone: '',
-        department: '',
-        description: '',
-        phone: '',
-        department: '',
-        description: '',
+        phoneNumber: '',
+        bio: '',
     });
     const [error, setError] = useState('');
+    const [isSaving, setIsSaving] = useState(false);
 
     useEffect(() => {
-        const loadUsers = async () => {
-            try {
-                setIsLoading(true);
-                // Mock data for now - replace with actual API call when backend is ready
-                const mockUsers: User[] = [
-                    {
-                        id: '1',
-                        username: 'John Doe',
-                        role: 'admin',
-                        phone: '555-0101',
-                        department: 'Engineering',
-                        description: 'Lead engineer and system administrator',
-                    },
-                    {
-                        id: '2',
-                        username: 'Jane Smith',
-                        role: 'user',
-                        phone: '555-0102',
-                        department: 'Marketing',
-                        description: 'Senior marketing strategist',
-                    },
-                    {
-                        id: '3',
-                        username: 'Bob Johnson',
-                        role: 'user',
-                        phone: '555-0103',
-                        department: 'Sales',
-                        description: '',
-                    },
-                    {
-                        id: '4',
-                        username: 'Alice Brown',
-                        role: 'admin',
-                        phone: '555-0104',
-                        department: 'Operations',
-                        description: 'Operations director',
-                    },
-                ];
-                setUsers(mockUsers);
-            } catch (err) {
-                setError('Failed to load users');
-                console.error(err);
-            } finally {
-                setIsLoading(false);
-            }
-        };
-
-        loadUsers();
+        setIsLoading(true);
+        getUsers()
+            .then(setUsers)
+            .catch(() => setError('Failed to load users'))
+            .finally(() => setIsLoading(false));
     }, []);
 
     const handleEditClick = (user: User) => {
         setEditingUser(user);
         setFormData({
-            username: user.username,
-            email: user.email || `${user.username.toLowerCase().replace(' ', '.')}@example.com`,
-            password: '',
-            phone: user.phone || '',
-            department: user.department || '',
-            description: user.description || '',
-            phone: user.phone || '',
-            department: user.department || '',
-            description: user.description || '',
+            firstName: user.firstName,
+            lastName: user.lastName,
+            email: user.email,
+            phoneNumber: user.phoneNumber ?? '',
+            bio: user.bio ?? '',
         });
+        setError('');
         setShowModal(true);
     };
 
-    const handleSaveUser = () => {
-        if (!formData.username.trim() || !formData.email.trim()) {
-            setError('Name and email are required');
+    const handleSaveUser = async () => {
+        if (!formData.firstName.trim() || !formData.email.trim()) {
+            setError('First name and email are required');
             return;
         }
+        if (!editingUser) return;
 
-        // TODO: Call API to update user
-        console.log('Saving user:', editingUser?.id, formData);
-        setShowModal(false);
-        setEditingUser(null);
-        setError('');
+        try {
+            setIsSaving(true);
+            const updated = await updateUser(editingUser.id, {
+                firstName: formData.firstName,
+                lastName: formData.lastName,
+                email: formData.email,
+                phoneNumber: formData.phoneNumber || undefined,
+                bio: formData.bio || undefined,
+            });
+            setUsers((prev) => prev.map((u) => (u.id === updated.id ? updated : u)));
+            setShowModal(false);
+            setEditingUser(null);
+            setError('');
+        } catch {
+            setError('Failed to save changes');
+        } finally {
+            setIsSaving(false);
+        }
     };
 
     const handleCloseModal = () => {
@@ -151,6 +114,14 @@ export default function UserManagementPage() {
                         </div>
                     )}
 
+                    {/* Error State */}
+                    {!isLoading && error && !showModal && (
+                        <div className="ump-error-message">
+                            <span className="ump-error-icon">⚠</span>
+                            <span>{error}</span>
+                        </div>
+                    )}
+
                     {/* Users Table */}
                     {!isLoading && users.length > 0 && (
                         <div className="ump-table-container">
@@ -161,7 +132,6 @@ export default function UserManagementPage() {
                                             <th className="ump-table-cell ump-table-header">Name</th>
                                             <th className="ump-table-cell ump-table-header">Email</th>
                                             <th className="ump-table-cell ump-table-header">Phone</th>
-                                            <th className="ump-table-cell ump-table-header">Department</th>
                                             <th className="ump-table-cell ump-table-header">Role & Bio</th>
                                             <th className="ump-table-cell ump-table-header">Actions</th>
                                         </tr>
@@ -169,12 +139,11 @@ export default function UserManagementPage() {
                                     <tbody>
                                         {users.map((user) => (
                                             <tr key={user.id} className="ump-table-row">
-                                                <td className="ump-table-cell">{user.username}</td>
                                                 <td className="ump-table-cell">
-                                                    {user.username.toLowerCase().replace(' ', '.')}@example.com
+                                                    {user.firstName} {user.lastName}
                                                 </td>
-                                                <td className="ump-table-cell">{user.phone || '-'}</td>
-                                                <td className="ump-table-cell">{user.department || '-'}</td>
+                                                <td className="ump-table-cell">{user.email}</td>
+                                                <td className="ump-table-cell">{user.phoneNumber || '-'}</td>
                                                 <td className="ump-table-cell">
                                                     <div className="ump-role-with-bio">
                                                         <span
@@ -186,9 +155,9 @@ export default function UserManagementPage() {
                                                         >
                                                             {user.role}
                                                         </span>
-                                                        {user.description ? (
+                                                        {user.bio ? (
                                                             <span className="ump-description-text">
-                                                                {user.description}
+                                                                {user.bio}
                                                             </span>
                                                         ) : (
                                                             <span className="ump-description-empty">
@@ -214,7 +183,7 @@ export default function UserManagementPage() {
                     )}
 
                     {/* Empty State */}
-                    {!isLoading && users.length === 0 && (
+                    {!isLoading && users.length === 0 && !error && (
                         <div className="ump-empty-state">
                             <div className="ump-empty-icon">👥</div>
                             <h3 className="ump-empty-title">No users found</h3>
@@ -244,13 +213,24 @@ export default function UserManagementPage() {
 
                         <div className="ump-modal-content">
                             <div className="ump-field-group">
-                                <label className="ump-label">Name</label>
+                                <label className="ump-label">First Name</label>
                                 <input
                                     type="text"
-                                    value={formData.username}
-                                    onChange={(e) => setFormData({ ...formData, username: e.target.value })}
+                                    value={formData.firstName}
+                                    onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
                                     className="ump-input"
-                                    placeholder="Enter user name"
+                                    placeholder="First name"
+                                />
+                            </div>
+
+                            <div className="ump-field-group">
+                                <label className="ump-label">Last Name</label>
+                                <input
+                                    type="text"
+                                    value={formData.lastName}
+                                    onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
+                                    className="ump-input"
+                                    placeholder="Last name"
                                 />
                             </div>
 
@@ -266,52 +246,30 @@ export default function UserManagementPage() {
                             </div>
 
                             <div className="ump-field-group">
-                                <label className="ump-label">Password (leave empty to keep unchanged)</label>
-                                <input
-                                    type="password"
-                                    value={formData.password}
-                                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                                    className="ump-input"
-                                    placeholder="••••••••"
-                                />
-                            </div>
-
-                            <div className="ump-field-group">
                                 <label className="ump-label">Phone</label>
                                 <input
                                     type="tel"
-                                    value={formData.phone}
-                                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                                    value={formData.phoneNumber}
+                                    onChange={(e) => setFormData({ ...formData, phoneNumber: e.target.value })}
                                     className="ump-input"
                                     placeholder="Enter phone number"
                                 />
                             </div>
 
                             <div className="ump-field-group">
-                                <label className="ump-label">Department/Team</label>
-                                <input
-                                    type="text"
-                                    value={formData.department}
-                                    onChange={(e) => setFormData({ ...formData, department: e.target.value })}
-                                    className="ump-input"
-                                    placeholder="Enter department or team"
-                                />
-                            </div>
-
-                            <div className="ump-field-group">
-                                <label className="ump-label">Description/Bio (optional)</label>
+                                <label className="ump-label">Bio (optional)</label>
                                 <textarea
-                                    value={formData.description}
-                                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                                    value={formData.bio}
+                                    onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
                                     className="ump-input ump-textarea"
-                                    placeholder="Enter a short bio or description"
+                                    placeholder="Enter a short bio"
                                 />
                             </div>
 
                             <div className="ump-field-group">
                                 <label className="ump-label">Role</label>
                                 <div className="ump-role-info">
-                                    <span className="ump-role-value">{editingUser?.role || 'user'}</span>
+                                    <span className="ump-role-value">{editingUser?.role ?? 'user'}</span>
                                     <span className="ump-role-helper">
                                         {editingUser?.role === 'admin'
                                             ? 'This user has admin privileges'
@@ -325,8 +283,8 @@ export default function UserManagementPage() {
                             <button onClick={handleCloseModal} className="ump-cancel-button">
                                 Cancel
                             </button>
-                            <button onClick={handleSaveUser} className="ump-save-button">
-                                Save Changes
+                            <button onClick={handleSaveUser} className="ump-save-button" disabled={isSaving}>
+                                {isSaving ? 'Saving…' : 'Save Changes'}
                             </button>
                         </div>
                     </div>

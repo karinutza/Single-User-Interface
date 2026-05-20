@@ -15,28 +15,34 @@ export const getUserByIdHandler = asyncHandler(async (req: Request, res: Respons
 });
 
 export const createUserHandler = asyncHandler(async (req: Request, res: Response) => {
-  const { email, password, firstName, lastName, role } = req.body as {
+  const { email, password, firstName, lastName, role, jobTitle, phoneNumber, departmentId } = req.body as {
     email: string;
     password: string;
     firstName: string;
     lastName: string;
     role?: 'admin' | 'user';
+    jobTitle?: string;
+    phoneNumber?: string;
+    departmentId?: number;
   };
-  const user = await createUser({ email, password, firstName, lastName, role });
+  const user = await createUser({ email, password, firstName, lastName, role, jobTitle, phoneNumber, departmentId });
   logEntry({ userId: req.user?.id ? parseInt(req.user.id, 10) : null, action: 'User Created', entityType: 'User', entityId: user.Id, details: JSON.stringify({ email }), ipAddress: req.ip });
   res.status(201).json(user);
 });
 
 export const updateUserHandler = asyncHandler(async (req: Request, res: Response) => {
   const id = parseInt(req.params.id as string, 10);
-  const { email, firstName, lastName, role, isActive } = req.body as {
+  const { email, firstName, lastName, role, isActive, jobTitle, phoneNumber, departmentId } = req.body as {
     email?: string;
     firstName?: string;
     lastName?: string;
     role?: 'admin' | 'user';
     isActive?: boolean;
+    jobTitle?: string;
+    phoneNumber?: string;
+    departmentId?: number;
   };
-  const user = await updateUser(id, { email, firstName, lastName, role, isActive });
+  const user = await updateUser(id, { email, firstName, lastName, role, isActive, jobTitle, phoneNumber, departmentId });
   logEntry({ userId: req.user?.id ? parseInt(req.user.id, 10) : null, action: 'User Updated', entityType: 'User', entityId: id, ipAddress: req.ip });
   res.json(user);
 });

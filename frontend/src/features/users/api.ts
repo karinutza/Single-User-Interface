@@ -1,71 +1,61 @@
 import { apiClient } from '../../lib/apiClient';
 import type { User } from './types';
 
-interface BackendUserRow {
-    Id: number;
-    Email: string;
-    FirstName: string;
-    LastName: string;
-    UserRole: 'admin' | 'user';
-    IsActive: boolean;
-    LastLoginAt: string | null;
-    CreatedAt: string;
-}
-
-function mapBackendUser(row: BackendUserRow): User {
+function mapUser(u: Record<string, unknown>): User {
     return {
-        id: row.Id,
-        firstName: row.FirstName,
-        lastName: row.LastName,
-        email: row.Email,
-        role: row.UserRole,
-        isActive: row.IsActive,
-        lastLoginAt: row.LastLoginAt,
-        createdAt: row.CreatedAt,
+        id: String(u.Id),
+        firstName: u.FirstName as string,
+        lastName: u.LastName as string,
+        email: u.Email as string,
+        role: u.UserRole as 'admin' | 'user',
+        bio: u.Bio as string | null,
+        phoneNumber: u.PhoneNumber as string | null,
+        departmentId: u.DepartmentId as number | null,
+        isActive: u.IsActive as boolean,
+        lastLoginAt: u.LastLoginAt as string | null,
+        createdAt: u.CreatedAt as string,
+        updatedAt: u.UpdatedAt as string,
     };
 }
 
 export async function getUsers(): Promise<User[]> {
-    const response = await apiClient<BackendUserRow[]>('/users');
-    return response.map(mapBackendUser);
+    const raw = await apiClient<Record<string, unknown>[]>('/users');
+    return raw.map(mapUser);
 }
 
-export async function getUserById(id: number | string): Promise<User> {
-    const response = await apiClient<BackendUserRow>(`/users/${id}`);
-    return mapBackendUser(response);
+export async function getUser(id: string): Promise<User> {
+    const raw = await apiClient<Record<string, unknown>>(`/users/${id}`);
+    return mapUser(raw);
 }
 
-export async function createUser(data: {
-    email: string;
-    password: string;
-    firstName: string;
-    lastName: string;
+export type UserPayload = {
+    email?: string;
+    firstName?: string;
+    lastName?: string;
     role?: 'admin' | 'user';
-}): Promise<User> {
-    const response = await apiClient<BackendUserRow>('/users', {
+    isActive?: boolean;
+    bio?: string | null;
+    phoneNumber?: string | null;
+    departmentId?: number | null;
+    password?: string;
+};
+
+export async function createUser(data: UserPayload): Promise<User> {
+    const raw = await apiClient<Record<string, unknown>>('/users', {
         method: 'POST',
         body: JSON.stringify(data),
     });
-    return mapBackendUser(response);
+    return mapUser(raw);
 }
 
-export async function updateUser(
-    id: number,
-    data: {
-        email?: string;
-        firstName?: string;
-        lastName?: string;
-        role?: 'admin' | 'user';
-        isActive?: boolean;
-    }
-): Promise<User> {
-    const response = await apiClient<BackendUserRow>(`/users/${id}`, {
+export async function updateUser(id: string, data: UserPayload): Promise<User> {
+    const raw = await apiClient<Record<string, unknown>>(`/users/${id}`, {
         method: 'PUT',
         body: JSON.stringify(data),
     });
-    return mapBackendUser(response);
+    return mapUser(raw);
 }
 
-export async function deleteUser(id: number): Promise<void> {
+export async function deleteUser(id: string): Promise<void> {
     await apiClient<void>(`/users/${id}`, { method: 'DELETE' });
 }

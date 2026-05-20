@@ -159,5 +159,4 @@ The MSSQL connection is fully env-var driven. Switching from Docker (dev) to a s
 
 - [ ] **Refresh token rotation** — on every `POST /api/auth/refresh`, issue a new refresh token and revoke the old one. This limits the window if a refresh token is stolen.
 - [ ] **Email verification** — `EmailVerified` column exists in `AppUsers` but is never set. Wire up a verification flow if needed.
-- [ ] **Implement remaining modules** — `categories` and `entries` route files are empty placeholders. Controllers/services/repositories need to be built out.
 - [ ] **Frontend auth wiring** — `features/auth/api.ts` and `features/auth/hooks.ts` are stubs returning mock data. Wire them to the real backend endpoints.

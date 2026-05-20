@@ -18,6 +18,9 @@ export async function createUser(data: {
   firstName: string;
   lastName: string;
   role?: 'admin' | 'user';
+  jobTitle?: string;
+  phoneNumber?: string;
+  departmentId?: number;
 }) {
   const existing = await findByEmail(data.email);
   if (existing) throw new ApiError(409, 'Email already in use');
@@ -29,6 +32,9 @@ export async function createUser(data: {
     firstName: data.firstName,
     lastName: data.lastName,
     role: data.role ?? 'user',
+    jobTitle: data.jobTitle,
+    phoneNumber: data.phoneNumber,
+    departmentId: data.departmentId,
   });
 }
 
@@ -40,6 +46,9 @@ export async function updateUser(
     lastName?: string;
     role?: 'admin' | 'user';
     isActive?: boolean;
+    jobTitle?: string;
+    phoneNumber?: string;
+    departmentId?: number;
   }
 ) {
   const user = await findById(id);

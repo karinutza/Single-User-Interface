@@ -1,53 +1,44 @@
 import { apiClient } from '../../lib/apiClient';
+import { setCookie, deleteCookie } from '../../lib/utils';
 import type { User } from '../users/types';
 
 interface LoginResponse {
-    user: {
-        id: string;
-        username: string;
-        role: 'admin' | 'user';
-    };
+    accessToken: string;
+    refreshToken: string;
+    userId: number;
 }
 
-interface MeResponse {
-    user: {
-        id: string;
-        username: string;
-        role: 'admin' | 'user';
-    };
+function decodeJwtPayload(token: string): { id: number; role: 'admin' | 'user' } {
+    const payload = token.split('.')[1];
+    return JSON.parse(atob(payload)) as { id: number; role: 'admin' | 'user' };
 }
 
-export async function login(username: string, password: string): Promise<User> {
+export async function login(email: string, password: string): Promise<User> {
     const response = await apiClient<LoginResponse>('/auth/login', {
         method: 'POST',
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ email, password }),
     });
+    setCookie('accessToken', response.accessToken, 1);
+    setCookie('refreshToken', response.refreshToken, 7);
+    const payload = decodeJwtPayload(response.accessToken);
     return {
-        id: response.user.id,
-        username: response.user.username,
-        email: '',
+        id: String(payload.id),
+        email,
         firstName: '',
         lastName: '',
-        role: response.user.role,
+        role: payload.role,
     };
-}
-
-export async function getCurrentUser(): Promise<User | null> {
-    try {
-        const response = await apiClient<MeResponse>('/auth/me');
-        return {
-            id: response.user.id,
-            username: response.user.username,
-            email: '',
-            firstName: '',
-            lastName: '',
-            role: response.user.role,
-        };
-    } catch {
-        return null;
-    }
 }
 
 export async function logout(): Promise<void> {
-    await apiClient('/auth/logout', { method: 'POST' });
+    const refreshToken = localStorage.getItem('refreshToken');
+    try {
+        await apiClient('/auth/logout', {
+            method: 'POST',
+            body: JSON.stringify({ refreshToken }),
+        });
+    } finally {
+        deleteCookie('accessToken');
+        deleteCookie('refreshToken');
+    }
 }
