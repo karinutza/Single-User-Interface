@@ -192,46 +192,54 @@
     border: 1px solid #e5e7eb;
     border-radius: 8px;
     overflow: hidden;
-    transition: all 0.2s ease;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     cursor: pointer;
+    outline: none;
 }
 
 .t2-client-preview-card:hover {
-    background-color: #f0f9ff;
     border-color: #bfdbfe;
-    box-shadow: 0 2px 8px rgba(79, 172, 254, 0.15);
+    box-shadow: 0 4px 12px rgba(79, 172, 254, 0.2);
     transform: translateY(-2px);
 }
 
+.t2-client-preview-card:focus-visible {
+    outline: 2px solid #4f7cfe;
+    outline-offset: 2px;
+}
+
 .t2-client-preview-image {
-    width: 80px;
-    height: 80px;
+    width: 160px;
+    height: 100px;
     object-fit: cover;
     background-color: #e5e7eb;
     flex-shrink: 0;
+    transition: transform 0.3s ease;
+}
+
+.t2-client-preview-card:hover .t2-client-preview-image {
+    transform: scale(1.05);
 }
 
 .t2-client-preview-info {
-    padding: 0.75rem 1rem;
+    padding: 1.25rem;
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: 0.5rem;
     flex: 1;
 }
 
 .t2-client-preview-name {
     margin: 0;
-    font-size: 13px;
+    font-size: 16px;
     font-weight: 600;
     color: #1f2937;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: 1.4;
 }
 
 .t2-client-preview-code {
     margin: 0;
-    font-size: 11px;
+    font-size: 12px;
     color: #6b7280;
 }
 
@@ -244,6 +252,68 @@
     font-size: 10px;
     font-weight: 600;
     align-self: flex-start;
+}
+
+/* Expandable Apps List */
+.t2-client-apps-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.75rem 0;
+    border-top: 1px solid #e5e7eb;
+    margin-top: 0.5rem;
+    animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        max-height: 0;
+        overflow: hidden;
+    }
+    to {
+        opacity: 1;
+        max-height: 1000px;
+    }
+}
+
+.t2-client-app-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    background-color: #f0f9ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.t2-client-app-item:hover {
+    background-color: #dbeafe;
+    border-color: #93c5fd;
+    transform: translateX(4px);
+}
+
+.t2-app-name {
+    margin: 0 0 0.25rem 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.t2-app-description {
+    margin: 0;
+    font-size: 12px;
+    color: #6b7280;
+    line-height: 1.3;
+}
+
+.t2-app-arrow {
+    font-size: 14px;
+    color: #4f7cfe;
+    margin-left: 0.5rem;
+    flex-shrink: 0;
 }
 
 /* Edit Mode Styles */

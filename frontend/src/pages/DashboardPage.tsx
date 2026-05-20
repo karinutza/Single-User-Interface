@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import DepartmentCard from "../features/departments/components/DepartmentCard";
 import { MOCK_DEPARTMENTS } from "../features/departments/types";
 import type { DepartmentWithEntries } from "../features/departments/types";
+import { mockGeneralApps, type GeneralApp } from "../data/mockGeneralApps";
 import { isAdmin } from "../lib/utils";
 import "./DashboardPage.css";
 
@@ -55,14 +56,34 @@ export default function DashboardPage() {
     // TODO: persist to backend
   };
 
-  const handleDepartmentClick = (deptId: number) => {
-    navigate({ to: "/department/$id", params: { id: String(deptId) } });
+  const handleDepartmentClick = (dept: DepartmentWithEntries) => {
+    const deptRoutesMap: Record<number, string> = {
+      1: "/finance",
+      2: "/hr",
+      3: "/materials",
+      4: "/quality",
+      5: "/engineering",
+      6: "/ci",
+      7: "/production",
+      8: "/it",
+    };
+
+    const route = deptRoutesMap[dept.id];
+    if (route) {
+      navigate({ to: route });
+    } else {
+      console.warn(`No route configured for department: ${dept.name}`);
+    }
+  };
+
+  const handleGeneralClick = () => {
+    navigate({ to: "/general" });
   };
 
   return (
     <main className="dashboard">
       <div className="dashboard__header">
-        <h1 className="dashboard__title">Applications</h1>
+        <h1 className="dashboard__title">Departments</h1>
 
         {admin && (
           <button
@@ -88,6 +109,14 @@ export default function DashboardPage() {
       </div>
 
       <div className="dashboard__grid">
+        {/* General Card - Always first */}
+        <GeneralDepartmentCard
+          apps={mockGeneralApps}
+          isEditMode={isEditMode}
+          onClick={handleGeneralClick}
+        />
+
+        {/* Department Cards */}
         {departments.map((dept) => (
           <DepartmentCard
             key={dept.id}
@@ -95,7 +124,7 @@ export default function DashboardPage() {
             isEditMode={isEditMode}
             onEdit={() => setEditingDept(dept)}
             onDelete={() => handleDeleteDept(dept.id)}
-            onClick={() => handleDepartmentClick(dept.id)}
+            onClick={() => handleDepartmentClick(dept)}
           />
         ))}
 
@@ -117,6 +146,63 @@ export default function DashboardPage() {
         />
       )}
     </main>
+  );
+}
+
+// ── General Department Card ──────────────────────────────────
+
+interface GeneralDepartmentCardProps {
+  apps: GeneralApp[];
+  isEditMode?: boolean;
+  onClick: () => void;
+}
+
+function GeneralDepartmentCard({ apps, isEditMode = false, onClick }: GeneralDepartmentCardProps) {
+  const handleCardClick = () => {
+    if (!isEditMode) {
+      onClick();
+    }
+  };
+
+  return (
+    <div
+      className="dept-card"
+      onClick={handleCardClick}
+      role={isEditMode ? undefined : "button"}
+      tabIndex={isEditMode ? undefined : 0}
+      onKeyDown={(e) => !isEditMode && e.key === "Enter" && onClick()}
+      style={{ cursor: isEditMode ? "default" : "pointer" }}
+    >
+      <img
+        src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=400&h=300&fit=crop"
+        alt="General"
+        className="dept-card__image"
+      />
+
+      <div className="dept-card__header">
+        <span className="dept-card__name">General</span>
+        <span className="dept-card__icon" aria-hidden="true">
+          ⭐
+        </span>
+      </div>
+
+      <ul className="dept-card__entries">
+        {apps.slice(0, 4).map((app) => (
+          <li
+            key={app.id}
+            title={app.name}
+          >
+            {app.name}
+          </li>
+        ))}
+      </ul>
+
+      {apps.length > 4 && (
+        <div style={{ fontSize: "0.85em", color: "#666", padding: "8px 12px" }}>
+          +{apps.length - 4} more
+        </div>
+      )}
+    </div>
   );
 }
 

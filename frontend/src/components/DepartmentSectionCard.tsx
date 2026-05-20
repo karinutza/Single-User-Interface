@@ -1,11 +1,8 @@
 import { useState } from 'react';
 import '../styles/DepartmentSectionCard.css';
-import '../components/ConfirmationModal.css';
 import type { DepartmentEntry } from '../data/mockDepartmentEntries';
 import type { User } from '../features/users/types';
-import { hasAccessToEntry } from '../data/mockPermissions';
 import { isAdmin } from '../lib/utils';
-import ConfirmationModal from './ConfirmationModal';
 
 interface DepartmentSectionCardProps {
     title: string;
@@ -13,9 +10,7 @@ interface DepartmentSectionCardProps {
     children?: React.ReactNode;
     entries?: DepartmentEntry[];
     user?: User | null;
-    userDepartmentId?: string;
     onEntryClick?: (targetUrl: string) => void;
-    onAskPermission?: (entryId: string, entryName: string) => void;
     isEmpty?: boolean;
     emptyMessage?: string;
     isEditMode?: boolean;
@@ -35,19 +30,12 @@ export default function DepartmentSectionCard({
     children,
     entries,
     user,
-    userDepartmentId,
     onEntryClick,
-    onAskPermission,
     isEmpty = false,
     emptyMessage = 'No items yet',
     isEditMode = false,
 }: DepartmentSectionCardProps) {
     const userIsAdmin = isAdmin(user);
-    const [confirmModal, setConfirmModal] = useState<{
-        isOpen: boolean;
-        entryId: string;
-        entryName: string;
-    }>({ isOpen: false, entryId: '', entryName: '' });
 
     const [editState, setEditState] = useState<EditState>({
         isEditingCard: false,
@@ -60,16 +48,6 @@ export default function DepartmentSectionCard({
     const hasEntries = entries && entries.length > 0;
 
     const handleEntryClick = (entry: DepartmentEntry) => {
-        const hasAccess = hasAccessToEntry(userDepartmentId, entry.departmentId);
-        if (!hasAccess) {
-            setConfirmModal({
-                isOpen: true,
-                entryId: entry.id,
-                entryName: entry.name,
-            });
-            return;
-        }
-
         if (onEntryClick) {
             onEntryClick(entry.targetUrl);
         } else {
@@ -365,98 +343,47 @@ export default function DepartmentSectionCard({
                 ) : (
                     children || (
                         <div className="section-entries-grid">
-                            {editState.entries.map((entry) => {
-                                const hasAccess =
-                                    userIsAdmin ||
-                                    hasAccessToEntry(
-                                        userDepartmentId,
-                                        entry.departmentId
-                                    );
-
-                                return (
-                                    <div
-                                        key={entry.id}
-                                        className={`section-entry-item ${
-                                            hasAccess
-                                                ? ''
-                                                : 'section-entry-item--restricted'
-                                        }`}
-                                        onClick={() => handleEntryClick(entry)}
-                                        role="button"
-                                        tabIndex={hasAccess ? 0 : -1}
-                                        onKeyDown={(e) => {
-                                            if (
-                                                (e.key === 'Enter' ||
-                                                    e.key === ' ') &&
-                                                hasAccess
-                                            ) {
-                                                handleEntryClick(entry);
-                                            }
-                                        }}
-                                    >
-                                        {entry.logoUrl && (
-                                            <div className="section-entry-logo">
-                                                <img
-                                                    src={entry.logoUrl}
-                                                    alt={entry.name}
-                                                    title={entry.name}
-                                                />
-                                            </div>
-                                        )}
-                                        <div className="section-entry-info">
-                                            <h4 className="section-entry-name">
-                                                {entry.name}
-                                            </h4>
-                                            {entry.description && (
-                                                <p className="section-entry-description">
-                                                    {entry.description}
-                                                </p>
-                                            )}
+                            {editState.entries.map((entry) => (
+                                <div
+                                    key={entry.id}
+                                    className="section-entry-item"
+                                    onClick={() => handleEntryClick(entry)}
+                                    role="button"
+                                    tabIndex={0}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === ' ') {
+                                            handleEntryClick(entry);
+                                        }
+                                    }}
+                                >
+                                    {entry.logoUrl && (
+                                        <div className="section-entry-logo">
+                                            <img
+                                                src={entry.logoUrl}
+                                                alt={entry.name}
+                                                title={entry.name}
+                                            />
                                         </div>
-                                        {hasAccess ? (
-                                            <div className="section-entry-arrow">
-                                                →
-                                            </div>
-                                        ) : (
-                                            <button
-                                                className="ask-permission-btn"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    setConfirmModal({
-                                                        isOpen: true,
-                                                        entryId: entry.id,
-                                                        entryName: entry.name,
-                                                    });
-                                                }}
-                                            >
-                                                Ask
-                                            </button>
+                                    )}
+                                    <div className="section-entry-info">
+                                        <h4 className="section-entry-name">
+                                            {entry.name}
+                                        </h4>
+                                        {entry.description && (
+                                            <p className="section-entry-description">
+                                                {entry.description}
+                                            </p>
                                         )}
                                     </div>
-                                );
-                            })}
+                                    <div className="section-entry-arrow">
+                                        →
+                                    </div>
+                                </div>
+                            ))}
                         </div>
                     )
                 )}
             </div>
-
-            <ConfirmationModal
-                isOpen={confirmModal.isOpen}
-                title="Request Access"
-                message={`Are you sure you want to request access to ${confirmModal.entryName}?`}
-                confirmText="Request"
-                cancelText="Cancel"
-                onConfirm={() => {
-                    onAskPermission?.(
-                        confirmModal.entryId,
-                        confirmModal.entryName
-                    );
-                    setConfirmModal({ isOpen: false, entryId: '', entryName: '' });
-                }}
-                onCancel={() => {
-                    setConfirmModal({ isOpen: false, entryId: '', entryName: '' });
-                }}
-            />
         </div>
     );
 }

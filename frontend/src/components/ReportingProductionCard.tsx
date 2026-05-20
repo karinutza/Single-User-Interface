@@ -19,10 +19,11 @@ export default function ReportingProductionCard({
     isEditMode = false,
 }: ReportingProductionCardProps) {
     const [isEditingTitle, setIsEditingTitle] = useState(false);
-    const [cardTitle, setCardTitle] = useState('Reporting / Production');
+    const [cardTitle, setCardTitle] = useState('Clients');
+    const [expandedClientId, setExpandedClientId] = useState<string | null>(null);
+
     // Show client previews if no metrics
     const showClients = metrics.length === 0;
-    const clientsToShow = mockT2Clients.slice(0, 6);
 
     const handleSaveTitle = () => {
         setIsEditingTitle(false);
@@ -31,8 +32,19 @@ export default function ReportingProductionCard({
     };
 
     const handleCancelTitle = () => {
-        setCardTitle('Reporting / Production');
+        setCardTitle('Clients');
         setIsEditingTitle(false);
+    };
+
+    // Update card title when in metrics mode (if needed in future)
+    const displayTitle = showClients ? 'Clients' : cardTitle;
+
+    const toggleClientExpand = (clientId: string) => {
+        setExpandedClientId(expandedClientId === clientId ? null : clientId);
+    };
+
+    const handleAppClick = (appUrl: string) => {
+        window.open(appUrl, '_blank');
     };
 
     if (isEditingTitle) {
@@ -71,8 +83,8 @@ export default function ReportingProductionCard({
     return (
         <div className="department-card">
             <div className="department-card-header">
-                <h3 className="department-card-title">{cardTitle}</h3>
-                {isEditMode ? (
+                <h3 className="department-card-title">{displayTitle}</h3>
+                {isEditMode && (
                     <button
                         className="view-all-btn"
                         onClick={(e) => {
@@ -82,44 +94,87 @@ export default function ReportingProductionCard({
                     >
                         ✎ Edit
                     </button>
-                ) : showClients && onViewAll ? (
-                    <button
-                        className="view-all-btn"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            onViewAll();
-                        }}
-                    >
-                        View All →
-                    </button>
-                ) : null}
+                )}
             </div>
 
             <div className="department-card-content">
                 {showClients ? (
                     <div className="t2-clients-preview">
-                        {clientsToShow.map((client) => (
-                            <div key={client.id} className="t2-client-preview-card">
-                                {client.imageUrl && (
-                                    <img
-                                        src={client.imageUrl}
-                                        alt={client.name}
-                                        className="t2-client-preview-image"
-                                    />
-                                )}
-                                <div className="t2-client-preview-info">
-                                    <h4 className="t2-client-preview-name">
-                                        {client.name}
-                                    </h4>
-                                    {client.code && (
-                                        <p className="t2-client-preview-code">
-                                            {client.code}
-                                        </p>
+                        {mockT2Clients.map((client) => (
+                            <div key={client.id}>
+                                <div
+                                    className="t2-client-preview-card"
+                                    onClick={() => toggleClientExpand(client.id)}
+                                    role="button"
+                                    tabIndex={0}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === ' ') {
+                                            toggleClientExpand(client.id);
+                                        }
+                                    }}
+                                >
+                                    {client.imageUrl && (
+                                        <img
+                                            src={client.imageUrl}
+                                            alt={client.name}
+                                            className="t2-client-preview-image"
+                                        />
                                     )}
-                                    <span className="t2-client-preview-badge">
-                                        {client.apps.length} apps
+                                    <div className="t2-client-preview-info">
+                                        <h4 className="t2-client-preview-name">
+                                            {client.name}
+                                        </h4>
+                                        {client.code && (
+                                            <p className="t2-client-preview-code">
+                                                {client.code}
+                                            </p>
+                                        )}
+                                        <span className="t2-client-preview-badge">
+                                            {client.apps.length} apps
+                                        </span>
+                                    </div>
+                                    <span
+                                        style={{
+                                            marginLeft: 'auto',
+                                            fontSize: '20px',
+                                            color: '#4f7cfe',
+                                            transition: 'transform 0.3s ease',
+                                            transform: expandedClientId === client.id ? 'rotate(180deg)' : 'rotate(0deg)',
+                                        }}
+                                    >
+                                        ▼
                                     </span>
                                 </div>
+
+                                {/* Expandable Apps List */}
+                                {expandedClientId === client.id && (
+                                    <div className="t2-client-apps-list">
+                                        {client.apps.map((app) => (
+                                            <div
+                                                key={app.id}
+                                                className="t2-client-app-item"
+                                                onClick={() => handleAppClick(app.url)}
+                                                role="button"
+                                                tabIndex={0}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter' || e.key === ' ') {
+                                                        handleAppClick(app.url);
+                                                    }
+                                                }}
+                                            >
+                                                <div>
+                                                    <h5 className="t2-app-name">{app.name}</h5>
+                                                    {app.description && (
+                                                        <p className="t2-app-description">
+                                                            {app.description}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                                <span className="t2-app-arrow">→</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
                             </div>
                         ))}
                     </div>
