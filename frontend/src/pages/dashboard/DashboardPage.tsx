@@ -32,7 +32,13 @@ export default function DashboardPage() {
       .finally(() => setIsLoading(false));
   }, []);
 
-  const rootDepartments = departments.filter((d) => d.parentId == null);
+  const rootDepartments = departments
+    .filter((d) => d.parentId == null)
+    .sort((a, b) => {
+      if (a.name.toLowerCase() === "general") return -1;
+      if (b.name.toLowerCase() === "general") return 1;
+      return 0;
+    });
 
   const handleCardClick = (dept: Department) => {
     if (dept.name.toLowerCase() === "admin") {

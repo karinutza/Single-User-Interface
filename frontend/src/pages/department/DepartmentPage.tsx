@@ -2,9 +2,57 @@
 import { useParams, useNavigate, useSearch } from "@tanstack/react-router";
 import { getDepartments, getDepartment } from "../../features/departments/api";
 import { getCategories } from "../../features/categories/api";
+import { getEntriesByDepartment } from "../../features/entries/api";
 import type { Department } from "../../features/departments/types";
 import type { Category } from "../../features/categories/types";
+import type { Entry } from "../../features/entries/types";
 import "./DepartmentPage.css";
+
+const COLORS = [
+  "#FF6B6B", "#4ECDC4", "#45B7D1", "#FFA07A", "#98D8C8",
+  "#F7DC6F", "#BB8FCE", "#85C1E2", "#F8B88B", "#A8D5BA",
+];
+
+function getInitials(name: string): string {
+  return name
+    .split(" ")
+    .map((word) => word[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 3);
+}
+
+function getColorForEntry(name: string): string {
+  const hash = name.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0);
+  return COLORS[hash % COLORS.length];
+}
+
+function EntryLogo({ entry }: { entry: Entry }) {
+  if (entry.logoUrl) {
+    return <img src={entry.logoUrl} alt={entry.name} />;
+  }
+
+  const initials = getInitials(entry.name);
+  const bgColor = getColorForEntry(entry.name);
+
+  return (
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        backgroundColor: bgColor,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        fontSize: "32px",
+        fontWeight: "bold",
+        color: "#fff",
+      }}
+    >
+      {initials}
+    </div>
+  );
+}
 
 export default function DepartmentPage() {
   const { id } = useParams({ from: "/_authenticated/department/$id" });
@@ -17,6 +65,7 @@ export default function DepartmentPage() {
   const [dept, setDept] = useState<Department | null>(null);
   const [allDepts, setAllDepts] = useState<Department[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [entries, setEntries] = useState<Entry[]>([]);
   const [activeCategoryId, setActiveCategoryId] = useState<number | null>(
     selectedCategoryId ?? null,
   );
@@ -25,11 +74,12 @@ export default function DepartmentPage() {
 
   useEffect(() => {
     setIsLoading(true);
-    Promise.all([getDepartment(deptId), getDepartments(), getCategories()])
-      .then(([d, all, cats]) => {
+    Promise.all([getDepartment(deptId), getDepartments(), getCategories(), getEntriesByDepartment(deptId)])
+      .then(([d, all, cats, ents]) => {
         setDept(d);
         setAllDepts(all);
         setCategories(cats.filter((c) => c.isActive));
+        setEntries(ents);
       })
       .catch((err: unknown) =>
         setError(err instanceof Error ? err.message : "Failed to load"),
@@ -120,15 +170,41 @@ export default function DepartmentPage() {
 
       {/* Entries / apps area */}
       <section className="dept-page__section">
-        <div className="dept-page__entries-placeholder">
-          <span className="dept-page__entries-icon">🚀</span>
-          <p>
-            {activeCategoryId != null
-              ? `${categories.find((c) => c.id === activeCategoryId)?.name ?? "Category"} apps will appear here.`
-              : "Apps for this department will appear here."}
-          </p>
-          <small>Entries module coming soon.</small>
-        </div>
+        {entries.length > 0 ? (
+          <div className="dept-page__entries-grid">
+            {entries
+              .filter((e) => !activeCategoryId || e.categoryId === activeCategoryId)
+              .map((entry) => (
+                <a
+                  key={entry.id}
+                  href={entry.targetUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="dept-page__entry-card"
+                >
+                  <div className="dept-page__entry-logo">
+                    <EntryLogo entry={entry} />
+                  </div>
+                  <div className="dept-page__entry-content">
+                    <h3 className="dept-page__entry-name">{entry.name}</h3>
+                    {entry.description && (
+                      <p className="dept-page__entry-desc">{entry.description}</p>
+                    )}
+                  </div>
+                  <span className="dept-page__entry-arrow">→</span>
+                </a>
+              ))}
+          </div>
+        ) : (
+          <div className="dept-page__entries-placeholder">
+            <span className="dept-page__entries-icon">🚀</span>
+            <p>
+              {activeCategoryId != null
+                ? `${categories.find((c) => c.id === activeCategoryId)?.name ?? "Category"} apps will appear here.`
+                : "Apps for this department will appear here."}
+            </p>
+          </div>
+        )}
       </section>
     </div>
   );

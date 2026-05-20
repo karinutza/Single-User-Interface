@@ -1,0 +1,585 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   DASHBOARD PAGE
+   Main dashboard layout with grid, header, edit toggle, and modal styles
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --color-primary: #2563eb; /* Blue */
+  --color-primary-hover: #1d4ed8;
+  --color-primary-light: #dbeafe;
+  --color-primary-dark: #1e40af;
+  --color-danger: #ef4444; /* Red */
+  --color-danger-hover: #dc2626;
+  --color-danger-light: #fee2e2;
+  --color-success: #10b981; /* Green */
+  --color-success-light: #d1fae5;
+  --color-text-primary: #1f2937; /* Dark gray */
+  --color-text-secondary: #6b7280; /* Medium gray */
+  --color-text-tertiary: #9ca3af; /* Light gray */
+  --color-bg-primary: #ffffff;
+  --color-bg-secondary: #f9fafb;
+  --color-bg-tertiary: #f3f4f6;
+  --color-border: #e5e7eb;
+  --color-border-light: #f3f4f6;
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg:
+    0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-xl:
+    0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --transition-standard: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-smooth: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 16px;
+  --spacing-xl: 24px;
+  --spacing-2xl: 32px;
+  --spacing-3xl: 48px;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Main Dashboard Container
+   ───────────────────────────────────────────────────────────────────────── */
+
+.dashboard {
+  min-height: 100vh;
+  background: var(--color-bg-secondary);
+  padding: var(--spacing-2xl) var(--spacing-lg);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Dashboard Header (Title + Edit Toggle)
+   ───────────────────────────────────────────────────────────────────────── */
+
+.dashboard__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-3xl);
+  gap: var(--spacing-lg);
+}
+
+.dashboard__title {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-text-primary);
+  margin: 0;
+  letter-spacing: -0.5px;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Edit Toggle Button
+   ───────────────────────────────────────────────────────────────────────── */
+
+.dashboard__edit-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md) var(--spacing-lg);
+  background: var(--color-bg-primary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transition: all var(--transition-standard);
+  box-shadow: var(--shadow-sm);
+  white-space: nowrap;
+}
+
+.dashboard__edit-toggle:hover {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-md);
+}
+
+.dashboard__edit-toggle:active {
+  transform: scale(0.98);
+}
+
+/* Active state - Edit mode ON */
+.dashboard__edit-toggle--active {
+  background: var(--color-success-light);
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+
+.dashboard__edit-toggle--active:hover {
+  background: var(--color-success);
+  color: var(--color-bg-primary);
+  border-color: var(--color-success);
+}
+
+.dashboard__edit-toggle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Dashboard Grid
+   ───────────────────────────────────────────────────────────────────────── */
+
+.dashboard__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--spacing-xl);
+  margin-bottom: var(--spacing-2xl);
+}
+
+@media (min-width: 1024px) {
+  .dashboard__grid {
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: var(--spacing-2xl);
+  }
+}
+
+@media (max-width: 640px) {
+  .dashboard {
+    padding: var(--spacing-xl) var(--spacing-md);
+  }
+
+  .dashboard__header {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-bottom: var(--spacing-2xl);
+  }
+
+  .dashboard__title {
+    font-size: 24px;
+  }
+
+  .dashboard__grid {
+    grid-template-columns: 1fr;
+    gap: var(--spacing-lg);
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Edit Modal Overlay
+   ───────────────────────────────────────────────────────────────────────── */
+
+.edit-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: var(--spacing-lg);
+  animation: fadeIn var(--transition-smooth);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Edit Modal Container
+   ───────────────────────────────────────────────────────────────────────── */
+
+.edit-modal {
+  background: var(--color-bg-primary);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+  max-width: 500px;
+  width: 100%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  animation: slideUp var(--transition-smooth);
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Modal Header
+   ───────────────────────────────────────────────────────────────────────── */
+
+.edit-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-xl);
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.edit-modal__title {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.edit-modal__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: 20px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-standard);
+}
+
+.edit-modal__close:hover {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-primary);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Modal Body
+   ───────────────────────────────────────────────────────────────────────── */
+
+.edit-modal__body {
+  padding: var(--spacing-xl);
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xl);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Modal Form Rows and Fields
+   ───────────────────────────────────────────────────────────────────────── */
+
+.edit-modal__row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--spacing-lg);
+  align-items: flex-start;
+}
+
+.edit-modal__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.edit-modal__field--grow {
+  flex: 1;
+}
+
+.edit-modal__field--icon {
+  width: 80px;
+}
+
+.edit-modal__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.edit-modal__input {
+  padding: var(--spacing-md) var(--spacing-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--color-text-primary);
+  background: var(--color-bg-primary);
+  transition: all var(--transition-standard);
+  outline: none;
+}
+
+.edit-modal__input::placeholder {
+  color: var(--color-text-tertiary);
+}
+
+.edit-modal__input:hover {
+  border-color: var(--color-primary-light);
+}
+
+.edit-modal__input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-light);
+}
+
+.edit-modal__input--icon {
+  font-size: 16px;
+  text-align: center;
+  padding: var(--spacing-md);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Modal Entries List
+   ───────────────────────────────────────────────────────────────────────── */
+
+.edit-modal__entries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.edit-modal__entry-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.edit-modal__entry-row .edit-modal__input {
+  flex: 1;
+}
+
+.edit-modal__entry-remove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: var(--color-danger-light);
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: 16px;
+  color: var(--color-danger);
+  cursor: pointer;
+  transition: all var(--transition-standard);
+  flex-shrink: 0;
+}
+
+.edit-modal__entry-remove:hover {
+  background: var(--color-danger);
+  color: var(--color-bg-primary);
+}
+
+.edit-modal__entry-remove:active {
+  transform: scale(0.95);
+}
+
+.edit-modal__add-entry {
+  padding: var(--spacing-md) var(--spacing-lg);
+  background: var(--color-primary-light);
+  border: 1px solid var(--color-primary-light);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-primary);
+  cursor: pointer;
+  transition: all var(--transition-standard);
+  align-self: flex-start;
+}
+
+.edit-modal__add-entry:hover {
+  background: var(--color-primary);
+  color: var(--color-bg-primary);
+  border-color: var(--color-primary);
+}
+
+.edit-modal__add-entry:active {
+  transform: scale(0.98);
+}
+
+.edit-modal__image-preview {
+  width: 100%;
+  max-height: 180px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  margin-top: var(--spacing-md);
+  border: 1px solid var(--color-border);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Modal Footer
+   ───────────────────────────────────────────────────────────────────────── */
+
+.edit-modal__footer {
+  display: flex;
+  gap: var(--spacing-md);
+  padding: var(--spacing-xl);
+  border-top: 1px solid var(--color-border-light);
+  background: var(--color-bg-secondary);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+.edit-modal__btn {
+  flex: 1;
+  padding: var(--spacing-md) var(--spacing-lg);
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-standard);
+  text-align: center;
+}
+
+.edit-modal__btn--cancel {
+  background: var(--color-bg-primary);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-primary);
+}
+
+.edit-modal__btn--cancel:hover {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border);
+}
+
+.edit-modal__btn--cancel:active {
+  transform: scale(0.98);
+}
+
+.edit-modal__btn--save {
+  background: var(--color-primary);
+  color: var(--color-bg-primary);
+  border: none;
+}
+
+.edit-modal__btn--save:hover {
+  background: var(--color-primary-hover);
+  box-shadow: var(--shadow-md);
+}
+
+.edit-modal__btn--save:active {
+  transform: scale(0.98);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Responsive Design
+   ───────────────────────────────────────────────────────────────────────── */
+
+@media (max-width: 480px) {
+  .edit-modal {
+    max-width: 100%;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+
+  .edit-modal__header {
+    padding: var(--spacing-lg);
+  }
+
+  .edit-modal__body {
+    padding: var(--spacing-lg);
+    gap: var(--spacing-lg);
+  }
+
+  .edit-modal__footer {
+    padding: var(--spacing-lg);
+    flex-direction: column;
+  }
+
+  .edit-modal__row {
+    grid-template-columns: 1fr;
+  }
+
+  .edit-modal__field--icon {
+    width: 100%;
+  }
+
+  .edit-modal__btn {
+    padding: var(--spacing-md) var(--spacing-lg);
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Access Denied Modal
+   ───────────────────────────────────────────────────────────────────────── */
+
+.access-denied-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: var(--spacing-lg);
+  animation: fadeIn var(--transition-smooth);
+}
+
+.access-denied-modal {
+  background: var(--color-bg-primary);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+  max-width: 380px;
+  width: 100%;
+  padding: var(--spacing-2xl);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--spacing-lg);
+  animation: slideUp var(--transition-smooth);
+}
+
+.access-denied-modal__icon {
+  font-size: 48px;
+  line-height: 1;
+}
+
+.access-denied-modal__title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.access-denied-modal__message {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.access-denied-modal__btn {
+  margin-top: var(--spacing-sm);
+  padding: var(--spacing-md) var(--spacing-2xl);
+  background: var(--color-primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition-standard);
+}
+
+.access-denied-modal__btn:hover {
+  background: var(--color-primary-hover);
+}
+
+.access-denied-modal__btn:active {
+  transform: scale(0.98);
+}

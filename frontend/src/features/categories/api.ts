@@ -10,10 +10,10 @@ type CategoryPayload = {
 // Backend returns PascalCase — map to camelCase
 function mapCategory(c: Record<string, unknown>): Category {
     return {
-        id: c.Id as number,
+        id: Number(c.Id),
         name: c.Name as string,
         description: c.Description as string | undefined,
-        isActive: c.IsActive as boolean,
+        isActive: Boolean(c.IsActive),
         createdAt: c.CreatedAt as string,
     };
 }

@@ -11,12 +11,12 @@ type DepartmentPayload = {
 // Backend returns PascalCase — map to camelCase
 function mapDepartment(d: Record<string, unknown>): Department {
     return {
-        id: d.Id as number,
+        id: Number(d.Id),
         name: d.Name as string,
         description: d.Description as string | undefined,
-        parentId: d.ParentDepartmentId as number | null,
-        isActive: d.IsActive as boolean,
-        imageUrl: d.ImageUrl as string | null,
+        parentId: d.ParentDepartmentId ? Number(d.ParentDepartmentId) : null,
+        isActive: Boolean(d.IsActive),
+        imageUrl: (d.ImageUrl as string) || null,
         createdAt: d.CreatedAt as string,
         updatedAt: d.UpdatedAt as string,
     };

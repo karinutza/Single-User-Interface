@@ -1,4 +1,4 @@
-export type EntryType = 'app' | 'link' | 'request' | 'reporting';
+export type EntryType = 'app' | 'link' | 'request' | 'reporting' | 'web' | 'internal';
 
 export interface Entry {
     id: string | number;

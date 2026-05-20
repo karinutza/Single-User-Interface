@@ -9,6 +9,7 @@ export const entriesRepository = {
       FROM Entries e
       LEFT JOIN Departments d ON e.DepartmentId = d.Id
       LEFT JOIN Categories c ON e.CategoryId = c.Id
+      WHERE e.IsActive = 1
     `);
     return result.recordset;
   },
