@@ -1,0 +1,5 @@
+/Users/karina.barbul/Documents/Projects/SingleUserInterface/Single-User-Interface/SUI/bin/Debug/SUI.dacpac
+/Users/karina.barbul/Documents/Projects/SingleUserInterface/Single-User-Interface/SUI/obj/Debug/Model.xml
+/Users/karina.barbul/Documents/Projects/SingleUserInterface/Single-User-Interface/SUI/obj/Debug/refactor.xml
+/Users/karina.barbul/Documents/Projects/SingleUserInterface/Single-User-Interface/SUI/obj/Debug/postdeploy.sql
+/Users/karina.barbul/Documents/Projects/SingleUserInterface/Single-User-Interface/SUI/obj/Debug/predeploy.sql
