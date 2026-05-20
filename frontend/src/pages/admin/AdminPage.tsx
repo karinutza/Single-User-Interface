@@ -1,3 +1,1014 @@
+import { useState, useEffect } from 'react';
+import './AdminPage.css';
+import HistoryActivityPage from '../history/HistoryActivityPage';
+import type { Department } from '../../features/departments/types';
+import {
+    getDepartments,
+    createDepartment,
+    updateDepartment,
+    deleteDepartment,
+} from '../../features/departments/api';
+import type { User } from '../../features/users/types';
+import {
+    getUsers,
+    createUser,
+    updateUser,
+    deleteUser,
+} from '../../features/users/api';
+import type { Category } from '../../features/categories/types';
+import {
+    getCategories,
+    createCategory,
+    updateCategory,
+    deleteCategory,
+} from '../../features/categories/api';
+
+type Tab = 'departments' | 'users' | 'categories' | 'history';
+
+interface DeptFormData {
+    name: string;
+    description: string;
+    parentId: number | null;
+    isActive: boolean;
+}
+
+interface UserFormData {
+    firstName: string;
+    lastName: string;
+    email: string;
+    password: string;
+    role: 'admin' | 'user';
+    phoneNumber: string;
+    bio: string;
+    isActive: boolean;
+}
+
+interface CategoryFormData {
+    name: string;
+    description: string;
+    isActive: boolean;
+}
+
+const EMPTY_DEPT_FORM: DeptFormData = { name: '', description: '', parentId: null, isActive: true };
+const EMPTY_CATEGORY_FORM: CategoryFormData = { name: '', description: '', isActive: true };
+const EMPTY_USER_FORM: UserFormData = {
+    firstName: '',
+    lastName: '',
+    email: '',
+    password: '',
+    role: 'user',
+    phoneNumber: '',
+    bio: '',
+    isActive: true,
+};
+
 export default function AdminPage() {
-  return <div>AdminPage</div>;
+    const [activeTab, setActiveTab] = useState<Tab>('departments');
+
+    // ── Department state ─────────────────────────────────────────
+    const [departments, setDepartments] = useState<Department[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [showModal, setShowModal] = useState(false);
+    const [editingDept, setEditingDept] = useState<Department | null>(null);
+    const [formData, setFormData] = useState<DeptFormData>(EMPTY_DEPT_FORM);
+    const [error, setError] = useState('');
+    const [isSaving, setIsSaving] = useState(false);
+    const [deleteId, setDeleteId] = useState<number | null>(null);
+
+    // ── Category state ───────────────────────────────────────────
+    const [categories, setCategories] = useState<Category[]>([]);
+    const [isLoadingCategories, setIsLoadingCategories] = useState(true);
+    const [showCategoryModal, setShowCategoryModal] = useState(false);
+    const [editingCategory, setEditingCategory] = useState<Category | null>(null);
+    const [categoryFormData, setCategoryFormData] = useState<CategoryFormData>(EMPTY_CATEGORY_FORM);
+    const [categoryError, setCategoryError] = useState('');
+    const [isSavingCategory, setIsSavingCategory] = useState(false);
+    const [deleteCategoryId, setDeleteCategoryId] = useState<number | null>(null);
+
+    // ── User state ───────────────────────────────────────────────
+    const [users, setUsers] = useState<User[]>([]);
+    const [isLoadingUsers, setIsLoadingUsers] = useState(true);
+    const [showUserModal, setShowUserModal] = useState(false);
+    const [editingUser, setEditingUser] = useState<User | null>(null);
+    const [userFormData, setUserFormData] = useState<UserFormData>(EMPTY_USER_FORM);
+    const [userError, setUserError] = useState('');
+    const [isSavingUser, setIsSavingUser] = useState(false);
+    const [deleteUserId, setDeleteUserId] = useState<string | null>(null);
+
+    useEffect(() => {
+        getDepartments()
+            .then(setDepartments)
+            .catch(() => setError('Failed to load departments'))
+            .finally(() => setIsLoading(false));
+
+        getUsers()
+            .then(setUsers)
+            .catch(() => setUserError('Failed to load users'))
+            .finally(() => setIsLoadingUsers(false));
+
+        getCategories()
+            .then(setCategories)
+            .catch(() => setCategoryError('Failed to load categories'))
+            .finally(() => setIsLoadingCategories(false));
+    }, []);
+
+    // ── Department handlers ──────────────────────────────────────
+    const handleAddClick = () => {
+        setEditingDept(null);
+        setFormData(EMPTY_DEPT_FORM);
+        setError('');
+        setShowModal(true);
+    };
+
+    const handleEditClick = (dept: Department) => {
+        setEditingDept(dept);
+        setFormData({
+            name: dept.name,
+            description: dept.description ?? '',
+            parentId: dept.parentId ?? null,
+            isActive: dept.isActive,
+        });
+        setError('');
+        setShowModal(true);
+    };
+
+    const handleSave = async () => {
+        if (!formData.name.trim()) {
+            setError('Name is required');
+            return;
+        }
+        try {
+            setIsSaving(true);
+            const payload = {
+                name: formData.name.trim(),
+                description: formData.description.trim() || undefined,
+                parentDepartmentId: formData.parentId,
+                isActive: formData.isActive,
+            };
+            if (editingDept) {
+                const updated = await updateDepartment(editingDept.id, payload);
+                setDepartments((prev) => prev.map((d) => (d.id === updated.id ? updated : d)));
+            } else {
+                const created = await createDepartment(payload);
+                setDepartments((prev) => [...prev, created]);
+            }
+            setShowModal(false);
+            setEditingDept(null);
+            setError('');
+        } catch {
+            setError('Failed to save changes');
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    const handleCloseModal = () => {
+        setShowModal(false);
+        setEditingDept(null);
+        setError('');
+    };
+
+    const handleDeleteConfirm = async () => {
+        if (deleteId === null) return;
+        try {
+            await deleteDepartment(deleteId);
+            setDepartments((prev) => prev.filter((d) => d.id !== deleteId));
+        } catch {
+            setError('Failed to delete department');
+        } finally {
+            setDeleteId(null);
+        }
+    };
+
+    // ── User handlers ────────────────────────────────────────────
+    const handleAddUserClick = () => {
+        setEditingUser(null);
+        setUserFormData(EMPTY_USER_FORM);
+        setUserError('');
+        setShowUserModal(true);
+    };
+
+    const handleEditUserClick = (user: User) => {
+        setEditingUser(user);
+        setUserFormData({
+            firstName: user.firstName,
+            lastName: user.lastName,
+            email: user.email,
+            password: '',
+            role: user.role,
+            phoneNumber: user.phoneNumber ?? '',
+            bio: user.bio ?? '',
+            isActive: user.isActive ?? true,
+        });
+        setUserError('');
+        setShowUserModal(true);
+    };
+
+    const handleSaveUser = async () => {
+        if (!userFormData.firstName.trim() || !userFormData.email.trim()) {
+            setUserError('First name and email are required');
+            return;
+        }
+        if (!editingUser && !userFormData.password.trim()) {
+            setUserError('Password is required for new users');
+            return;
+        }
+        try {
+            setIsSavingUser(true);
+            if (editingUser) {
+                const updated = await updateUser(editingUser.id, {
+                    firstName: userFormData.firstName.trim(),
+                    lastName: userFormData.lastName.trim() || undefined,
+                    email: userFormData.email.trim(),
+                    role: userFormData.role,
+                    phoneNumber: userFormData.phoneNumber.trim() || undefined,
+                    bio: userFormData.bio.trim() || undefined,
+                    isActive: userFormData.isActive,
+                });
+                setUsers((prev) => prev.map((u) => (u.id === updated.id ? updated : u)));
+            } else {
+                const created = await createUser({
+                    firstName: userFormData.firstName.trim(),
+                    lastName: userFormData.lastName.trim() || undefined,
+                    email: userFormData.email.trim(),
+                    password: userFormData.password,
+                    role: userFormData.role,
+                    phoneNumber: userFormData.phoneNumber.trim() || undefined,
+                    bio: userFormData.bio.trim() || undefined,
+                });
+                setUsers((prev) => [...prev, created]);
+            }
+            setShowUserModal(false);
+            setEditingUser(null);
+            setUserError('');
+        } catch {
+            setUserError('Failed to save user');
+        } finally {
+            setIsSavingUser(false);
+        }
+    };
+
+    const handleCloseUserModal = () => {
+        setShowUserModal(false);
+        setEditingUser(null);
+        setUserError('');
+    };
+
+    const handleDeleteUserConfirm = async () => {
+        if (deleteUserId === null) return;
+        try {
+            await deleteUser(deleteUserId);
+            setUsers((prev) =>
+                prev.map((u) => (u.id === deleteUserId ? { ...u, isActive: false } : u))
+            );
+        } catch {
+            setUserError('Failed to deactivate user');
+        } finally {
+            setDeleteUserId(null);
+        }
+    };
+
+    // ── Category handlers ────────────────────────────────────────
+    const handleAddCategoryClick = () => {
+        setEditingCategory(null);
+        setCategoryFormData(EMPTY_CATEGORY_FORM);
+        setCategoryError('');
+        setShowCategoryModal(true);
+    };
+
+    const handleEditCategoryClick = (cat: Category) => {
+        setEditingCategory(cat);
+        setCategoryFormData({
+            name: cat.name,
+            description: cat.description ?? '',
+            isActive: cat.isActive,
+        });
+        setCategoryError('');
+        setShowCategoryModal(true);
+    };
+
+    const handleSaveCategory = async () => {
+        if (!categoryFormData.name.trim()) {
+            setCategoryError('Name is required');
+            return;
+        }
+        try {
+            setIsSavingCategory(true);
+            const payload = {
+                name: categoryFormData.name.trim(),
+                description: categoryFormData.description.trim() || undefined,
+                isActive: categoryFormData.isActive,
+            };
+            if (editingCategory) {
+                const updated = await updateCategory(editingCategory.id, payload);
+                setCategories((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+            } else {
+                const created = await createCategory(payload);
+                setCategories((prev) => [...prev, created]);
+            }
+            setShowCategoryModal(false);
+            setEditingCategory(null);
+            setCategoryError('');
+        } catch {
+            setCategoryError('Failed to save changes');
+        } finally {
+            setIsSavingCategory(false);
+        }
+    };
+
+    const handleCloseCategoryModal = () => {
+        setShowCategoryModal(false);
+        setEditingCategory(null);
+        setCategoryError('');
+    };
+
+    const handleDeleteCategoryConfirm = async () => {
+        if (deleteCategoryId === null) return;
+        try {
+            await deleteCategory(deleteCategoryId);
+            setCategories((prev) => prev.filter((c) => c.id !== deleteCategoryId));
+        } catch {
+            setCategoryError('Failed to delete category');
+        } finally {
+            setDeleteCategoryId(null);
+        }
+    };
+
+    const parentOptions = departments.filter((d) => d.id !== editingDept?.id);
+    const activeDepts = departments.filter((d) => d.isActive).length;
+    const activeUsers = users.filter((u) => u.isActive).length;
+    const activeCategories = categories.filter((c) => c.isActive).length;
+
+    return (
+        <div className="adp-container">
+            <div className="adp-background" />
+
+            <div className="adp-wrapper">
+                <div className="adp-content">
+                    {/* Tabs */}
+                    <div className="adp-tabs">
+                        <button
+                            className={`adp-tab ${activeTab === 'departments' ? 'adp-tab--active' : ''}`}
+                            onClick={() => setActiveTab('departments')}
+                        >
+                            Departments
+                        </button>
+                        <button
+                            className={`adp-tab ${activeTab === 'users' ? 'adp-tab--active' : ''}`}
+                            onClick={() => setActiveTab('users')}
+                        >
+                            Users
+                        </button>
+                        <button
+                            className={`adp-tab ${activeTab === 'categories' ? 'adp-tab--active' : ''}`}
+                            onClick={() => setActiveTab('categories')}
+                        >
+                            Categories
+                        </button>
+                        <button
+                            className={`adp-tab ${activeTab === 'history' ? 'adp-tab--active' : ''}`}
+                            onClick={() => setActiveTab('history')}
+                        >
+                            History
+                        </button>
+                    </div>
+
+                    {/* ── Departments tab ─────────────────────────────────── */}
+                    {activeTab === 'departments' && (
+                        <>
+                            <div className="adp-header">
+                                <div className="adp-header-left">
+                                    <h1 className="adp-title">Department Management</h1>
+                                    <p className="adp-subtitle">Create and manage departments</p>
+                                </div>
+                                <div className="adp-header-right">
+                                    <div className="adp-header-stats">
+                                        <div className="adp-stat-card">
+                                            <div className="adp-stat-number">{departments.length}</div>
+                                            <div className="adp-stat-label">Total</div>
+                                        </div>
+                                        <div className="adp-stat-card">
+                                            <div className="adp-stat-number">{activeDepts}</div>
+                                            <div className="adp-stat-label">Active</div>
+                                        </div>
+                                    </div>
+                                    <button className="adp-add-button" onClick={handleAddClick}>
+                                        + Add Department
+                                    </button>
+                                </div>
+                            </div>
+
+                            {!isLoading && error && !showModal && (
+                                <div className="adp-error-message">
+                                    <span className="adp-error-icon">&#9888;</span>
+                                    <span>{error}</span>
+                                </div>
+                            )}
+
+                            {isLoading && (
+                                <div className="adp-loading-container">
+                                    <div className="adp-spinner" />
+                                    <p>Loading departments...</p>
+                                </div>
+                            )}
+
+                            {!isLoading && departments.length > 0 && (
+                                <div className="adp-table-container">
+                                    <div className="adp-table-wrapper">
+                                        <table className="adp-table">
+                                            <thead>
+                                                <tr className="adp-table-header-row">
+                                                    <th className="adp-table-cell adp-table-header">Name</th>
+                                                    <th className="adp-table-cell adp-table-header">Description</th>
+                                                    <th className="adp-table-cell adp-table-header">Parent</th>
+                                                    <th className="adp-table-cell adp-table-header">Status</th>
+                                                    <th className="adp-table-cell adp-table-header">Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {departments.map((dept) => {
+                                                    const parentName = dept.parentId
+                                                        ? departments.find((d) => d.id === dept.parentId)?.name
+                                                        : null;
+                                                    return (
+                                                        <tr key={dept.id} className="adp-table-row">
+                                                            <td className="adp-table-cell">{dept.name}</td>
+                                                            <td className="adp-table-cell">
+                                                                {dept.description ? (
+                                                                    <span className="adp-description-text">{dept.description}</span>
+                                                                ) : (
+                                                                    <span className="adp-empty-cell">—</span>
+                                                                )}
+                                                            </td>
+                                                            <td className="adp-table-cell">
+                                                                {parentName ?? <span className="adp-empty-cell">—</span>}
+                                                            </td>
+                                                            <td className="adp-table-cell">
+                                                                <span className={`adp-badge ${dept.isActive ? 'adp-badge--active' : 'adp-badge--inactive'}`}>
+                                                                    {dept.isActive ? 'Active' : 'Inactive'}
+                                                                </span>
+                                                            </td>
+                                                            <td className="adp-table-cell">
+                                                                {deleteId === dept.id ? (
+                                                                    <div className="adp-confirm-actions">
+                                                                        <span className="adp-confirm-label">Delete?</span>
+                                                                        <button className="adp-confirm-yes" onClick={handleDeleteConfirm}>
+                                                                            Confirm
+                                                                        </button>
+                                                                        <button className="adp-confirm-no" onClick={() => setDeleteId(null)}>
+                                                                            Cancel
+                                                                        </button>
+                                                                    </div>
+                                                                ) : (
+                                                                    <div className="adp-actions">
+                                                                        <button className="adp-edit-button" onClick={() => handleEditClick(dept)}>
+                                                                            Edit
+                                                                        </button>
+                                                                        <button className="adp-delete-button" onClick={() => setDeleteId(dept.id)}>
+                                                                            Delete
+                                                                        </button>
+                                                                    </div>
+                                                                )}
+                                                            </td>
+                                                        </tr>
+                                                    );
+                                                })}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            )}
+
+                            {!isLoading && departments.length === 0 && !error && (
+                                <div className="adp-empty-state">
+                                    <div className="adp-empty-icon">&#127970;</div>
+                                    <h3 className="adp-empty-title">No departments yet</h3>
+                                    <p className="adp-empty-text">Click "Add Department" to create the first one.</p>
+                                </div>
+                            )}
+                        </>
+                    )}
+
+                    {/* ── Categories tab ──────────────────────────────────── */}
+                    {activeTab === 'categories' && (
+                        <>
+                            <div className="adp-header">
+                                <div className="adp-header-left">
+                                    <h1 className="adp-title">Category Management</h1>
+                                    <p className="adp-subtitle">Create and manage categories</p>
+                                </div>
+                                <div className="adp-header-right">
+                                    <div className="adp-header-stats">
+                                        <div className="adp-stat-card">
+                                            <div className="adp-stat-number">{categories.length}</div>
+                                            <div className="adp-stat-label">Total</div>
+                                        </div>
+                                        <div className="adp-stat-card">
+                                            <div className="adp-stat-number">{activeCategories}</div>
+                                            <div className="adp-stat-label">Active</div>
+                                        </div>
+                                    </div>
+                                    <button className="adp-add-button" onClick={handleAddCategoryClick}>
+                                        + Add Category
+                                    </button>
+                                </div>
+                            </div>
+
+                            {!isLoadingCategories && categoryError && !showCategoryModal && (
+                                <div className="adp-error-message">
+                                    <span className="adp-error-icon">&#9888;</span>
+                                    <span>{categoryError}</span>
+                                </div>
+                            )}
+
+                            {isLoadingCategories && (
+                                <div className="adp-loading-container">
+                                    <div className="adp-spinner" />
+                                    <p>Loading categories...</p>
+                                </div>
+                            )}
+
+                            {!isLoadingCategories && categories.length > 0 && (
+                                <div className="adp-table-container">
+                                    <div className="adp-table-wrapper">
+                                        <table className="adp-table">
+                                            <thead>
+                                                <tr className="adp-table-header-row">
+                                                    <th className="adp-table-cell adp-table-header">Name</th>
+                                                    <th className="adp-table-cell adp-table-header">Description</th>
+                                                    <th className="adp-table-cell adp-table-header">Status</th>
+                                                    <th className="adp-table-cell adp-table-header">Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {categories.map((cat) => (
+                                                    <tr key={cat.id} className="adp-table-row">
+                                                        <td className="adp-table-cell">{cat.name}</td>
+                                                        <td className="adp-table-cell">
+                                                            {cat.description ? (
+                                                                <span className="adp-description-text">{cat.description}</span>
+                                                            ) : (
+                                                                <span className="adp-empty-cell">—</span>
+                                                            )}
+                                                        </td>
+                                                        <td className="adp-table-cell">
+                                                            <span className={`adp-badge ${cat.isActive ? 'adp-badge--active' : 'adp-badge--inactive'}`}>
+                                                                {cat.isActive ? 'Active' : 'Inactive'}
+                                                            </span>
+                                                        </td>
+                                                        <td className="adp-table-cell">
+                                                            {deleteCategoryId === cat.id ? (
+                                                                <div className="adp-confirm-actions">
+                                                                    <span className="adp-confirm-label">Delete?</span>
+                                                                    <button className="adp-confirm-yes" onClick={handleDeleteCategoryConfirm}>
+                                                                        Confirm
+                                                                    </button>
+                                                                    <button className="adp-confirm-no" onClick={() => setDeleteCategoryId(null)}>
+                                                                        Cancel
+                                                                    </button>
+                                                                </div>
+                                                            ) : (
+                                                                <div className="adp-actions">
+                                                                    <button className="adp-edit-button" onClick={() => handleEditCategoryClick(cat)}>
+                                                                        Edit
+                                                                    </button>
+                                                                    <button className="adp-delete-button" onClick={() => setDeleteCategoryId(cat.id)}>
+                                                                        Delete
+                                                                    </button>
+                                                                </div>
+                                                            )}
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            )}
+
+                            {!isLoadingCategories && categories.length === 0 && !categoryError && (
+                                <div className="adp-empty-state">
+                                    <div className="adp-empty-icon">&#128194;</div>
+                                    <h3 className="adp-empty-title">No categories yet</h3>
+                                    <p className="adp-empty-text">Click "Add Category" to create the first one.</p>
+                                </div>
+                            )}
+                        </>
+                    )}
+
+                    {/* ── History tab ─────────────────────────────────────── */}
+                    {activeTab === 'history' && <HistoryActivityPage />}
+
+                    {/* ── Users tab ───────────────────────────────────────── */}
+                    {activeTab === 'users' && (
+                        <>
+                            <div className="adp-header">
+                                <div className="adp-header-left">
+                                    <h1 className="adp-title">User Management</h1>
+                                    <p className="adp-subtitle">Create and manage user accounts</p>
+                                </div>
+                                <div className="adp-header-right">
+                                    <div className="adp-header-stats">
+                                        <div className="adp-stat-card">
+                                            <div className="adp-stat-number">{users.length}</div>
+                                            <div className="adp-stat-label">Total</div>
+                                        </div>
+                                        <div className="adp-stat-card">
+                                            <div className="adp-stat-number">{activeUsers}</div>
+                                            <div className="adp-stat-label">Active</div>
+                                        </div>
+                                    </div>
+                                    <button className="adp-add-button" onClick={handleAddUserClick}>
+                                        + Add User
+                                    </button>
+                                </div>
+                            </div>
+
+                            {!isLoadingUsers && userError && !showUserModal && (
+                                <div className="adp-error-message">
+                                    <span className="adp-error-icon">&#9888;</span>
+                                    <span>{userError}</span>
+                                </div>
+                            )}
+
+                            {isLoadingUsers && (
+                                <div className="adp-loading-container">
+                                    <div className="adp-spinner" />
+                                    <p>Loading users...</p>
+                                </div>
+                            )}
+
+                            {!isLoadingUsers && users.length > 0 && (
+                                <div className="adp-table-container">
+                                    <div className="adp-table-wrapper">
+                                        <table className="adp-table">
+                                            <thead>
+                                                <tr className="adp-table-header-row">
+                                                    <th className="adp-table-cell adp-table-header">Name</th>
+                                                    <th className="adp-table-cell adp-table-header">Email</th>
+                                                    <th className="adp-table-cell adp-table-header">Role</th>
+                                                    <th className="adp-table-cell adp-table-header">Status</th>
+                                                    <th className="adp-table-cell adp-table-header">Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {users.map((user) => (
+                                                    <tr key={user.id} className="adp-table-row">
+                                                        <td className="adp-table-cell">
+                                                            {user.firstName} {user.lastName}
+                                                        </td>
+                                                        <td className="adp-table-cell">{user.email}</td>
+                                                        <td className="adp-table-cell">
+                                                            <span className={`adp-badge ${user.role === 'admin' ? 'adp-badge--admin' : 'adp-badge--user'}`}>
+                                                                {user.role}
+                                                            </span>
+                                                        </td>
+                                                        <td className="adp-table-cell">
+                                                            <span className={`adp-badge ${user.isActive ? 'adp-badge--active' : 'adp-badge--inactive'}`}>
+                                                                {user.isActive ? 'Active' : 'Inactive'}
+                                                            </span>
+                                                        </td>
+                                                        <td className="adp-table-cell">
+                                                            {deleteUserId === user.id ? (
+                                                                <div className="adp-confirm-actions">
+                                                                    <span className="adp-confirm-label">Deactivate?</span>
+                                                                    <button className="adp-confirm-yes" onClick={handleDeleteUserConfirm}>
+                                                                        Confirm
+                                                                    </button>
+                                                                    <button className="adp-confirm-no" onClick={() => setDeleteUserId(null)}>
+                                                                        Cancel
+                                                                    </button>
+                                                                </div>
+                                                            ) : (
+                                                                <div className="adp-actions">
+                                                                    <button className="adp-edit-button" onClick={() => handleEditUserClick(user)}>
+                                                                        Edit
+                                                                    </button>
+                                                                    <button
+                                                                        className="adp-delete-button"
+                                                                        onClick={() => setDeleteUserId(user.id)}
+                                                                        disabled={!user.isActive}
+                                                                        title={!user.isActive ? 'Already inactive' : undefined}
+                                                                    >
+                                                                        Deactivate
+                                                                    </button>
+                                                                </div>
+                                                            )}
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            )}
+
+                            {!isLoadingUsers && users.length === 0 && !userError && (
+                                <div className="adp-empty-state">
+                                    <div className="adp-empty-icon">&#128101;</div>
+                                    <h3 className="adp-empty-title">No users yet</h3>
+                                    <p className="adp-empty-text">Click "Add User" to create the first one.</p>
+                                </div>
+                            )}
+                        </>
+                    )}
+                </div>
+            </div>
+
+            {/* ── Department modal ───────────────────────────────────────── */}
+            {showModal && (
+                <div className="adp-modal-overlay" onClick={handleCloseModal}>
+                    <div className="adp-modal" onClick={(e) => e.stopPropagation()}>
+                        <div className="adp-modal-header">
+                            <h2 className="adp-modal-title">
+                                {editingDept ? 'Edit Department' : 'Add Department'}
+                            </h2>
+                            <button className="adp-close-button" onClick={handleCloseModal}>
+                                &#10005;
+                            </button>
+                        </div>
+
+                        {error && (
+                            <div className="adp-error-message" style={{ margin: '0 1.5rem', marginTop: '1rem' }}>
+                                <span className="adp-error-icon">&#9888;</span>
+                                <span>{error}</span>
+                            </div>
+                        )}
+
+                        <div className="adp-modal-content">
+                            <div className="adp-field-group">
+                                <label className="adp-label">Name *</label>
+                                <input
+                                    type="text"
+                                    value={formData.name}
+                                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                                    className="adp-input"
+                                    placeholder="Department name"
+                                />
+                            </div>
+
+                            <div className="adp-field-group">
+                                <label className="adp-label">Description</label>
+                                <textarea
+                                    value={formData.description}
+                                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                                    className="adp-input adp-textarea"
+                                    placeholder="Optional description"
+                                />
+                            </div>
+
+                            <div className="adp-field-group">
+                                <label className="adp-label">Parent Department</label>
+                                <select
+                                    value={formData.parentId ?? ''}
+                                    onChange={(e) =>
+                                        setFormData({
+                                            ...formData,
+                                            parentId: e.target.value ? Number(e.target.value) : null,
+                                        })
+                                    }
+                                    className="adp-select"
+                                >
+                                    <option value="">None (top-level)</option>
+                                    {parentOptions.map((d) => (
+                                        <option key={d.id} value={d.id}>
+                                            {d.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <div className="adp-field-group">
+                                <label className="adp-label">Status</label>
+                                <div className="adp-checkbox-group">
+                                    <input
+                                        id="adp-active-checkbox"
+                                        type="checkbox"
+                                        checked={formData.isActive}
+                                        onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
+                                        className="adp-checkbox"
+                                    />
+                                    <label htmlFor="adp-active-checkbox" className="adp-checkbox-label">
+                                        Active
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="adp-modal-footer">
+                            <button className="adp-cancel-button" onClick={handleCloseModal}>
+                                Cancel
+                            </button>
+                            <button className="adp-save-button" onClick={handleSave} disabled={isSaving}>
+                                {isSaving ? 'Saving…' : 'Save'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* ── User modal ─────────────────────────────────────────────── */}
+            {showUserModal && (
+                <div className="adp-modal-overlay" onClick={handleCloseUserModal}>
+                    <div className="adp-modal" onClick={(e) => e.stopPropagation()}>
+                        <div className="adp-modal-header">
+                            <h2 className="adp-modal-title">
+                                {editingUser ? 'Edit User' : 'Add User'}
+                            </h2>
+                            <button className="adp-close-button" onClick={handleCloseUserModal}>
+                                &#10005;
+                            </button>
+                        </div>
+
+                        {userError && (
+                            <div className="adp-error-message" style={{ margin: '0 1.5rem', marginTop: '1rem' }}>
+                                <span className="adp-error-icon">&#9888;</span>
+                                <span>{userError}</span>
+                            </div>
+                        )}
+
+                        <div className="adp-modal-content">
+                            <div className="adp-field-group">
+                                <label className="adp-label">First Name *</label>
+                                <input
+                                    type="text"
+                                    value={userFormData.firstName}
+                                    onChange={(e) => setUserFormData({ ...userFormData, firstName: e.target.value })}
+                                    className="adp-input"
+                                    placeholder="First name"
+                                />
+                            </div>
+
+                            <div className="adp-field-group">
+                                <label className="adp-label">Last Name</label>
+                                <input
+                                    type="text"
+                                    value={userFormData.lastName}
+                                    onChange={(e) => setUserFormData({ ...userFormData, lastName: e.target.value })}
+                                    className="adp-input"
+                                    placeholder="Last name"
+                                />
+                            </div>
+
+                            <div className="adp-field-group">
+                                <label className="adp-label">Email *</label>
+                                <input
+                                    type="email"
+                                    value={userFormData.email}
+                                    onChange={(e) => setUserFormData({ ...userFormData, email: e.target.value })}
+                                    className="adp-input"
+                                    placeholder="Email address"
+                                />
+                            </div>
+
+                            {!editingUser && (
+                                <div className="adp-field-group">
+                                    <label className="adp-label">Password *</label>
+                                    <input
+                                        type="password"
+                                        value={userFormData.password}
+                                        onChange={(e) => setUserFormData({ ...userFormData, password: e.target.value })}
+                                        className="adp-input"
+                                        placeholder="Set a password"
+                                    />
+                                </div>
+                            )}
+
+                            <div className="adp-field-group">
+                                <label className="adp-label">Role</label>
+                                <select
+                                    value={userFormData.role}
+                                    onChange={(e) =>
+                                        setUserFormData({ ...userFormData, role: e.target.value as 'admin' | 'user' })
+                                    }
+                                    className="adp-select"
+                                >
+                                    <option value="user">User</option>
+                                    <option value="admin">Admin</option>
+                                </select>
+                            </div>
+
+                            <div className="adp-field-group">
+                                <label className="adp-label">Phone</label>
+                                <input
+                                    type="tel"
+                                    value={userFormData.phoneNumber}
+                                    onChange={(e) => setUserFormData({ ...userFormData, phoneNumber: e.target.value })}
+                                    className="adp-input"
+                                    placeholder="Phone number"
+                                />
+                            </div>
+
+                            <div className="adp-field-group">
+                                <label className="adp-label">Bio</label>
+                                <textarea
+                                    value={userFormData.bio}
+                                    onChange={(e) => setUserFormData({ ...userFormData, bio: e.target.value })}
+                                    className="adp-input adp-textarea"
+                                    placeholder="Short bio (optional)"
+                                />
+                            </div>
+
+                            {editingUser && (
+                                <div className="adp-field-group">
+                                    <label className="adp-label">Status</label>
+                                    <div className="adp-checkbox-group">
+                                        <input
+                                            id="adp-user-active-checkbox"
+                                            type="checkbox"
+                                            checked={userFormData.isActive}
+                                            onChange={(e) => setUserFormData({ ...userFormData, isActive: e.target.checked })}
+                                            className="adp-checkbox"
+                                        />
+                                        <label htmlFor="adp-user-active-checkbox" className="adp-checkbox-label">
+                                            Active
+                                        </label>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="adp-modal-footer">
+                            <button className="adp-cancel-button" onClick={handleCloseUserModal}>
+                                Cancel
+                            </button>
+                            <button className="adp-save-button" onClick={handleSaveUser} disabled={isSavingUser}>
+                                {isSavingUser ? 'Saving…' : 'Save'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+            {/* ── Category modal ─────────────────────────────────────────── */}
+            {showCategoryModal && (
+                <div className="adp-modal-overlay" onClick={handleCloseCategoryModal}>
+                    <div className="adp-modal" onClick={(e) => e.stopPropagation()}>
+                        <div className="adp-modal-header">
+                            <h2 className="adp-modal-title">
+                                {editingCategory ? 'Edit Category' : 'Add Category'}
+                            </h2>
+                            <button className="adp-close-button" onClick={handleCloseCategoryModal}>
+                                &#10005;
+                            </button>
+                        </div>
+
+                        {categoryError && (
+                            <div className="adp-error-message" style={{ margin: '0 1.5rem', marginTop: '1rem' }}>
+                                <span className="adp-error-icon">&#9888;</span>
+                                <span>{categoryError}</span>
+                            </div>
+                        )}
+
+                        <div className="adp-modal-content">
+                            <div className="adp-field-group">
+                                <label className="adp-label">Name *</label>
+                                <input
+                                    type="text"
+                                    value={categoryFormData.name}
+                                    onChange={(e) => setCategoryFormData({ ...categoryFormData, name: e.target.value })}
+                                    className="adp-input"
+                                    placeholder="Category name"
+                                />
+                            </div>
+
+                            <div className="adp-field-group">
+                                <label className="adp-label">Description</label>
+                                <textarea
+                                    value={categoryFormData.description}
+                                    onChange={(e) => setCategoryFormData({ ...categoryFormData, description: e.target.value })}
+                                    className="adp-input adp-textarea"
+                                    placeholder="Optional description"
+                                />
+                            </div>
+
+                            <div className="adp-field-group">
+                                <label className="adp-label">Status</label>
+                                <div className="adp-checkbox-group">
+                                    <input
+                                        id="adp-category-active-checkbox"
+                                        type="checkbox"
+                                        checked={categoryFormData.isActive}
+                                        onChange={(e) => setCategoryFormData({ ...categoryFormData, isActive: e.target.checked })}
+                                        className="adp-checkbox"
+                                    />
+                                    <label htmlFor="adp-category-active-checkbox" className="adp-checkbox-label">
+                                        Active
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="adp-modal-footer">
+                            <button className="adp-cancel-button" onClick={handleCloseCategoryModal}>
+                                Cancel
+                            </button>
+                            <button className="adp-save-button" onClick={handleSaveCategory} disabled={isSavingCategory}>
+                                {isSavingCategory ? 'Saving…' : 'Save'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
 }

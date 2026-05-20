@@ -1,27 +1,6 @@
 /* ── Layout ─────────────────────────────────────────────────── */
-.hap-container {
-    min-height: 100vh;
-    background-color: #f8f7f4;
-    position: relative;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-}
-
-.hap-background {
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at 20% 50%, rgba(79, 172, 254, 0.1) 0%, transparent 50%);
-    pointer-events: none;
-}
-
-.hap-wrapper {
-    position: relative;
-    z-index: 1;
-    padding: 2rem;
-}
-
 .hap-content {
-    max-width: 1200px;
-    margin: 0 auto;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 /* ── Header ─────────────────────────────────────────────────── */
