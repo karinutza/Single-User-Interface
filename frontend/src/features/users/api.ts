@@ -8,7 +8,7 @@ function mapUser(u: Record<string, unknown>): User {
         lastName: u.LastName as string,
         email: u.Email as string,
         role: u.UserRole as 'admin' | 'user',
-        bio: u.Bio as string | null,
+        jobTitle: u.JobTitle as string | null,
         phoneNumber: u.PhoneNumber as string | null,
         departmentId: u.DepartmentId as number | null,
         isActive: u.IsActive as boolean,
@@ -34,7 +34,7 @@ export type UserPayload = {
     lastName?: string;
     role?: 'admin' | 'user';
     isActive?: boolean;
-    bio?: string | null;
+    jobTitle?: string | null;
     phoneNumber?: string | null;
     departmentId?: number | null;
     password?: string;

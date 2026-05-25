@@ -48,7 +48,8 @@ export default function DashboardPage() {
   const handleCardClick = (dept: Department) => {
     if (dept.name.toLowerCase() === "admin") {
       if (admin) {
-        navigate({ to: "/userManagement" });
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        navigate({ to: "/admin", search: {} as any });
       } else {
         setShowAccessDenied(true);
       }
@@ -61,7 +62,24 @@ export default function DashboardPage() {
     });
   };
 
+  const ADMIN_TAB_MAP: Record<string, string> = {
+    "user management": "users",
+    "department management": "departments",
+    "activity history": "history",
+  };
+
   const handleChildClick = (child: Department) => {
+    const parent = departments.find((d) => d.id === child.parentId);
+    if (parent?.name.toLowerCase() === "admin") {
+      if (!admin) {
+        setShowAccessDenied(true);
+        return;
+      }
+      const tab = ADMIN_TAB_MAP[child.name.toLowerCase()] ?? "departments";
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      navigate({ to: "/admin", search: { tab } as any });
+      return;
+    }
     navigate({
       to: "/department/$id",
       params: { id: String(child.id) },
@@ -80,24 +98,6 @@ export default function DashboardPage() {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       search: { category: categoryId } as any,
     });
-  };
-
-  const getExtraRows = (dept: Department) => {
-    if (dept.name.toLowerCase() === "admin") {
-      return [
-        {
-          label: "User Management",
-          onClick: () => {
-            if (admin) {
-              navigate({ to: "/userManagement" });
-            } else {
-              setShowAccessDenied(true);
-            }
-          },
-        },
-      ];
-    }
-    return undefined;
   };
 
   return (
@@ -121,7 +121,6 @@ export default function DashboardPage() {
             department={dept}
             allDepartments={departments}
             categories={categories}
-            extraRows={getExtraRows(dept)}
             onClick={() => handleCardClick(dept)}
             onChildClick={handleChildClick}
             onCategoryClick={handleCategoryClick}

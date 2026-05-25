@@ -4,7 +4,7 @@ export interface User {
     lastName: string;
     email: string;
     role: 'admin' | 'user';
-    bio?: string | null;
+    jobTitle?: string | null;
     phoneNumber?: string | null;
     departmentId?: number | null;
     isActive?: boolean;

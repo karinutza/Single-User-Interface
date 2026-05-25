@@ -4,7 +4,7 @@ import { routeTree } from "../routeTree.gen";
 export const router = createRouter({
   routeTree,
   context: {
-    auth: { isAuthenticated: false },
+    auth: { isAuthenticated: false, user: null },
   },
 });
 
