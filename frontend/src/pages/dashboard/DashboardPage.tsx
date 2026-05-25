@@ -11,8 +11,13 @@ import "./DashboardPage.css";
 
 export default function DashboardPage() {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const admin = isAdmin(user);
+
+  const handleLogout = async () => {
+    await logout();
+    navigate({ to: "/login" });
+  };
 
   const [departments, setDepartments] = useState<Department[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -99,6 +104,9 @@ export default function DashboardPage() {
     <main className="dashboard">
       <div className="dashboard__header">
         <h1 className="dashboard__title">Departments</h1>
+        <button className="dashboard__logout-btn" onClick={handleLogout}>
+          Log out
+        </button>
       </div>
 
       {isLoading && <p className="dashboard__status">Loading departments...</p>}
