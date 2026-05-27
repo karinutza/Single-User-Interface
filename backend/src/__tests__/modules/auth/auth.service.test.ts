@@ -32,6 +32,13 @@ jest.mock('../../../modules/auth/auth.repository', () => ({
   hashToken: (raw: string) => crypto.createHash('sha256').update(raw).digest('hex'),
 }));
 
+jest.mock('../../../utils/mailer', () => ({
+  sendPasswordResetEmail: jest.fn(),
+}));
+
+import * as mailer from '../../../utils/mailer';
+const mailerMock = mailer as jest.Mocked<typeof mailer>;
+
 import bcrypt from 'bcryptjs';
 
 const repo = authRepo as jest.Mocked<typeof authRepo>;
@@ -142,27 +149,35 @@ describe('logout()', () => {
 
 // ─── forgotPassword ──────────────────────────────────────────────────────────
 describe('forgotPassword()', () => {
-  it('throws 404 when email not found', async () => {
+  it('returns void silently when email is not found (no enumeration)', async () => {
     repo.findByEmail.mockResolvedValue(null);
-    await expect(authService.forgotPassword('no@one.com')).rejects.toMatchObject({
-      statusCode: 404,
-    });
+    await expect(authService.forgotPassword('no@one.com')).resolves.toBeUndefined();
+    expect(repo.createPasswordResetToken).not.toHaveBeenCalled();
+    expect(mailerMock.sendPasswordResetEmail).not.toHaveBeenCalled();
   });
 
-  it('returns a resetToken and stores the hash', async () => {
+  it('returns void silently when user is inactive (no enumeration)', async () => {
+    repo.findByEmail.mockResolvedValue({ ...activeUser, IsActive: false });
+    await expect(authService.forgotPassword('user@test.com')).resolves.toBeUndefined();
+    expect(repo.createPasswordResetToken).not.toHaveBeenCalled();
+    expect(mailerMock.sendPasswordResetEmail).not.toHaveBeenCalled();
+  });
+
+  it('stores hashed token and sends email when user exists', async () => {
     repo.findByEmail.mockResolvedValue(activeUser);
     repo.createPasswordResetToken.mockResolvedValue();
+    mailerMock.sendPasswordResetEmail.mockResolvedValue();
 
-    const result = await authService.forgotPassword('user@test.com');
+    await authService.forgotPassword('user@test.com');
 
-    expect(result).toHaveProperty('resetToken');
-    expect(typeof result.resetToken).toBe('string');
-
-    const expectedHash = crypto.createHash('sha256').update(result.resetToken).digest('hex');
     expect(repo.createPasswordResetToken).toHaveBeenCalledWith(
       activeUser.Id,
-      expectedHash,
+      expect.stringMatching(/^[a-f0-9]{64}$/),
       expect.any(Date)
+    );
+    expect(mailerMock.sendPasswordResetEmail).toHaveBeenCalledWith(
+      activeUser.Email,
+      expect.stringMatching(/^[a-f0-9]{64}$/)
     );
   });
 });

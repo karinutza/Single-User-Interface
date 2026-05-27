@@ -1,6 +1,9 @@
 import { Router } from 'express';
 import { requireAuth } from '../../middlewares/requireAuth';
 import { requireAdmin } from '../../middlewares/requireAdmin';
+import { validateBody, validateParams } from '../../utils/validate';
+import { idParam } from '../../utils/schemas';
+import { createCategorySchema, updateCategorySchema } from './categories.schemas';
 import {
   getAllCategoriesHandler,
   getCategoryByIdHandler,
@@ -13,10 +16,10 @@ const router = Router();
 
 router.use(requireAuth);
 
-router.get('/', getAllCategoriesHandler);
-router.get('/:id', getCategoryByIdHandler);
-router.post('/', requireAdmin, createCategoryHandler);
-router.put('/:id', requireAdmin, updateCategoryHandler);
-router.delete('/:id', requireAdmin, deleteCategoryHandler);
+router.get('/',     getAllCategoriesHandler);
+router.get('/:id',  validateParams(idParam), getCategoryByIdHandler);
+router.post('/',    requireAdmin, validateBody(createCategorySchema), createCategoryHandler);
+router.put('/:id',  requireAdmin, validateParams(idParam), validateBody(updateCategorySchema), updateCategoryHandler);
+router.delete('/:id', requireAdmin, validateParams(idParam), deleteCategoryHandler);
 
 export default router;

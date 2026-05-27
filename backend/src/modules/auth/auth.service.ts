@@ -15,6 +15,7 @@ import {
   updatePassword,
   hashToken,
 } from './auth.repository';
+import { sendPasswordResetEmail } from '../../utils/mailer';
 
 function parseDurationMs(str: string): number {
   const match = str.match(/^(\d+)(d|h|m|s)$/);
@@ -61,15 +62,14 @@ export async function logout(rawToken: string) {
   if (record) await revokeRefreshToken(record.Id);
 }
 
-export async function forgotPassword(email: string) {
+export async function forgotPassword(email: string): Promise<void> {
   const user = await findByEmail(email);
-  if (!user) throw new ApiError(404, 'User not found');
+  if (!user || !user.IsActive) return;
 
   const rawToken = crypto.randomBytes(32).toString('hex');
   const expiresAt = new Date(Date.now() + 3600000);
   await createPasswordResetToken(user.Id, hashToken(rawToken), expiresAt);
-
-  return { resetToken: rawToken };
+  await sendPasswordResetEmail(user.Email, rawToken);
 }
 
 export async function resetPassword(rawToken: string, newPassword: string) {

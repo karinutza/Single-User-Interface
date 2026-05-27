@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import DepartmentCard from "../../features/departments/components/DepartmentCard";
 import type { Department } from "../../features/departments/types";
@@ -23,6 +23,14 @@ function getInitials(name: string) {
 function getLogoColor(name: string) {
   const hash = name.split("").reduce((acc, c) => acc + c.charCodeAt(0), 0);
   return LOGO_COLORS[hash % LOGO_COLORS.length];
+}
+
+function getGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour >= 5 && hour < 12) return "Good morning";
+  if (hour >= 12 && hour < 18) return "Good afternoon";
+  if (hour >= 18 && hour < 22) return "Good evening";
+  return "Good night";
 }
 
 export default function DashboardPage() {
@@ -130,10 +138,20 @@ export default function DashboardPage() {
   return (
     <main className="dashboard">
       <div className="dashboard__header">
-        <h1 className="dashboard__title">Departments</h1>
+        <div className="dashboard__header-left">
+          <h1 className="dashboard__title">Departments</h1>
+          <p className="dashboard__subtitle">
+            {user?.firstName ? `${getGreeting()}, ${user.firstName}` : getGreeting()}
+          </p>
+        </div>
         <div className="dashboard__header-right">
           <div className="dashboard__search-wrap">
-            <span className="dashboard__search-icon">🔍</span>
+            <span className="dashboard__search-icon">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="6" cy="6" r="4.25" stroke="currentColor" strokeWidth="1.5"/>
+                <path d="M9.5 9.5L12.5 12.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+              </svg>
+            </span>
             <input
               className="dashboard__search-input"
               type="search"
@@ -147,7 +165,15 @@ export default function DashboardPage() {
             onClick={() => setShowFavorites(true)}
             title="Favorites"
           >
-            ★
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M8 2L9.8 6.2L14.5 6.6L11.1 9.6L12.1 14.2L8 11.7L3.9 14.2L4.9 9.6L1.5 6.6L6.2 6.2L8 2Z"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                strokeLinejoin="round"
+                fill={favorites.length > 0 ? "currentColor" : "none"}
+              />
+            </svg>
             {favorites.length > 0 && (
               <span className="dashboard__fav-count">{favorites.length}</span>
             )}
@@ -208,7 +234,18 @@ function FavoritesModal({
     <div className="fav-modal-overlay" onClick={onClose}>
       <div className="fav-modal" onClick={(e) => e.stopPropagation()}>
         <div className="fav-modal__header">
-          <h2 className="fav-modal__title">★ Favorites</h2>
+          <h2 className="fav-modal__title">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M8 2L9.8 6.2L14.5 6.6L11.1 9.6L12.1 14.2L8 11.7L3.9 14.2L4.9 9.6L1.5 6.6L6.2 6.2L8 2Z"
+                stroke="#d97706"
+                strokeWidth="1.4"
+                strokeLinejoin="round"
+                fill="#d97706"
+              />
+            </svg>
+            Favorites
+          </h2>
           <button className="fav-modal__close" onClick={onClose}>✕</button>
         </div>
         <div className="fav-modal__body">
@@ -256,7 +293,11 @@ function AccessDeniedModal({ onClose }: { onClose: () => void }) {
     <div className="access-denied-overlay" onClick={onClose}>
       <div className="access-denied-modal" onClick={(e) => e.stopPropagation()}>
         <div className="access-denied-modal__icon" aria-hidden="true">
-          🔒
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" strokeWidth="1.6"/>
+            <path d="M8 11V7C8 4.79 9.79 3 12 3C14.21 3 16 4.79 16 7V11" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
+            <circle cx="12" cy="16" r="1.25" fill="currentColor"/>
+          </svg>
         </div>
         <h2 className="access-denied-modal__title">Access Restricted</h2>
         <p className="access-denied-modal__message">
