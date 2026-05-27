@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+﻿import { useEffect, useLayoutEffect, useState, useRef } from "react";
 import { useParams, useNavigate, useSearch } from "@tanstack/react-router";
 import { getDepartments, getDepartment } from "../../features/departments/api";
 import { getCategories } from "../../features/categories/api";
@@ -9,8 +9,16 @@ import type { Entry } from "../../features/entries/types";
 import "./DepartmentPage.css";
 
 const COLORS = [
-  "#FF6B6B", "#4ECDC4", "#45B7D1", "#FFA07A", "#98D8C8",
-  "#F7DC6F", "#BB8FCE", "#85C1E2", "#F8B88B", "#A8D5BA",
+  "#FF6B6B",
+  "#4ECDC4",
+  "#45B7D1",
+  "#FFA07A",
+  "#98D8C8",
+  "#F7DC6F",
+  "#BB8FCE",
+  "#85C1E2",
+  "#F8B88B",
+  "#A8D5BA",
 ];
 
 function getInitials(name: string): string {
@@ -23,7 +31,9 @@ function getInitials(name: string): string {
 }
 
 function getColorForEntry(name: string): string {
-  const hash = name.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0);
+  const hash = name
+    .split("")
+    .reduce((acc, char) => acc + char.charCodeAt(0), 0);
   return COLORS[hash % COLORS.length];
 }
 
@@ -69,12 +79,25 @@ export default function DepartmentPage() {
   const [activeCategoryId, setActiveCategoryId] = useState<number | null>(
     selectedCategoryId ?? null,
   );
+  const [slideKey, setSlideKey] = useState(0);
+  const [slideDir, setSlideDir] = useState<"left" | "right">("right");
+  const prevCategoryRef = useRef<number | null>(selectedCategoryId ?? null);
+  const segmentRef = useRef<HTMLDivElement>(null);
+  const [pillStyle, setPillStyle] = useState<{
+    left: number;
+    width: number;
+  } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     setIsLoading(true);
-    Promise.all([getDepartment(deptId), getDepartments(), getCategories(), getEntriesByDepartment(deptId)])
+    Promise.all([
+      getDepartment(deptId),
+      getDepartments(),
+      getCategories(),
+      getEntriesByDepartment(deptId),
+    ])
       .then(([d, all, cats, ents]) => {
         setDept(d);
         setAllDepts(all);
@@ -92,9 +115,35 @@ export default function DepartmentPage() {
     setActiveCategoryId(selectedCategoryId ?? null);
   }, [selectedCategoryId]);
 
+  // Measure active button position for sliding pill
+  useLayoutEffect(() => {
+    if (!segmentRef.current) return;
+    const activeBtn = segmentRef.current.querySelector(
+      ".dept-page__segment-btn--active",
+    ) as HTMLElement | null;
+    if (!activeBtn) {
+      setPillStyle(null);
+      return;
+    }
+    const containerRect = segmentRef.current.getBoundingClientRect();
+    const btnRect = activeBtn.getBoundingClientRect();
+    setPillStyle({
+      left: btnRect.left - containerRect.left,
+      width: btnRect.width,
+    });
+  }, [activeCategoryId, categories]);
+
   const children = allDepts.filter((d) => d.parentId === deptId);
 
   const handleCategorySelect = (categoryId: number | null) => {
+    const prev = prevCategoryRef.current;
+    setSlideDir(
+      categoryId === null || (prev !== null && categoryId < prev)
+        ? "left"
+        : "right",
+    );
+    setSlideKey((k) => k + 1);
+    prevCategoryRef.current = categoryId;
     setActiveCategoryId(categoryId);
     navigate({
       to: "/department/$id",
@@ -154,7 +203,13 @@ export default function DepartmentPage() {
       {/* Category filter — segmented control, leaf depts only */}
       {categories.length > 0 && children.length === 0 && (
         <section className="dept-page__section">
-          <div className="dept-page__segment">
+          <div className="dept-page__segment" ref={segmentRef}>
+            {pillStyle && (
+              <span
+                className="dept-page__segment-pill"
+                style={{ left: pillStyle.left, width: pillStyle.width }}
+              />
+            )}
             {categories.map((cat) => (
               <button
                 key={cat.id}
@@ -171,9 +226,14 @@ export default function DepartmentPage() {
       {/* Entries / apps area */}
       <section className="dept-page__section">
         {entries.length > 0 ? (
-          <div className="dept-page__entries-grid">
+          <div
+            key={slideKey}
+            className={`dept-page__entries-grid dept-page__entries-grid--slide-${slideDir}`}
+          >
             {entries
-              .filter((e) => !activeCategoryId || e.categoryId === activeCategoryId)
+              .filter(
+                (e) => !activeCategoryId || e.categoryId === activeCategoryId,
+              )
               .map((entry) => (
                 <a
                   key={entry.id}
@@ -188,7 +248,9 @@ export default function DepartmentPage() {
                   <div className="dept-page__entry-content">
                     <h3 className="dept-page__entry-name">{entry.name}</h3>
                     {entry.description && (
-                      <p className="dept-page__entry-desc">{entry.description}</p>
+                      <p className="dept-page__entry-desc">
+                        {entry.description}
+                      </p>
                     )}
                   </div>
                   <span className="dept-page__entry-arrow">→</span>

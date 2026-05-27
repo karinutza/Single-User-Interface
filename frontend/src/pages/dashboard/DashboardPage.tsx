@@ -24,6 +24,12 @@ export default function DashboardPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showAccessDenied, setShowAccessDenied] = useState(false);
+  const [navigating, setNavigating] = useState(false);
+
+  const navigateTo = (fn: () => void) => {
+    setNavigating(true);
+    setTimeout(fn, 320);
+  };
 
   useEffect(() => {
     Promise.all([getDepartments(), getCategories()])
@@ -49,17 +55,19 @@ export default function DashboardPage() {
     if (dept.name.toLowerCase() === "admin") {
       if (admin) {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        navigate({ to: "/admin", search: {} as any });
+        navigateTo(() => navigate({ to: "/admin", search: {} as any }));
       } else {
         setShowAccessDenied(true);
       }
       return;
     }
-    navigate({
-      to: "/department/$id",
-      params: { id: String(dept.id) },
-      search: { category: undefined },
-    });
+    navigateTo(() =>
+      navigate({
+        to: "/department/$id",
+        params: { id: String(dept.id) },
+        search: { category: undefined },
+      }),
+    );
   };
 
   const ADMIN_TAB_MAP: Record<string, string> = {
@@ -77,14 +85,16 @@ export default function DashboardPage() {
       }
       const tab = ADMIN_TAB_MAP[child.name.toLowerCase()] ?? "departments";
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      navigate({ to: "/admin", search: { tab } as any });
+      navigateTo(() => navigate({ to: "/admin", search: { tab } as any }));
       return;
     }
-    navigate({
-      to: "/department/$id",
-      params: { id: String(child.id) },
-      search: { category: undefined },
-    });
+    navigateTo(() =>
+      navigate({
+        to: "/department/$id",
+        params: { id: String(child.id) },
+        search: { category: undefined },
+      }),
+    );
   };
 
   const handleCategoryClick = (
@@ -92,16 +102,18 @@ export default function DashboardPage() {
     categoryId: number,
     _categoryName: string,
   ) => {
-    navigate({
-      to: "/department/$id",
-      params: { id: String(deptId) },
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      search: { category: categoryId } as any,
-    });
+    navigateTo(() =>
+      navigate({
+        to: "/department/$id",
+        params: { id: String(deptId) },
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        search: { category: categoryId } as any,
+      }),
+    );
   };
 
   return (
-    <main className="dashboard">
+    <main className={`dashboard${navigating ? " dashboard--navigating" : ""}`}>
       <div className="dashboard__header">
         <h1 className="dashboard__title">Departments</h1>
         <button className="dashboard__logout-btn" onClick={handleLogout}>
@@ -112,6 +124,10 @@ export default function DashboardPage() {
       {isLoading && <p className="dashboard__status">Loading departments...</p>}
       {error && (
         <p className="dashboard__status dashboard__status--error">{error}</p>
+      )}
+
+      {!isLoading && !error && rootDepartments.length === 0 && (
+        <p className="dashboard__status">No departments found.</p>
       )}
 
       <div className="dashboard__grid">

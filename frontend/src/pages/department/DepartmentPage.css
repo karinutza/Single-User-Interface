@@ -4,7 +4,7 @@
   min-height: 100vh;
   background: #f8f9fa;
   padding: 2rem;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .dept-page__loading,
@@ -42,7 +42,9 @@
   font-size: 14px;
   color: #374151;
   cursor: pointer;
-  transition: background 150ms, border-color 150ms;
+  transition:
+    background 150ms,
+    border-color 150ms;
 }
 
 .dept-page__back:hover {
@@ -97,7 +99,9 @@
   font-weight: 500;
   color: #374151;
   cursor: pointer;
-  transition: border-color 150ms, box-shadow 150ms;
+  transition:
+    border-color 150ms,
+    box-shadow 150ms;
   text-align: left;
 }
 
@@ -118,6 +122,22 @@
   border-radius: 10px;
   padding: 3px;
   gap: 2px;
+  position: relative;
+}
+
+.dept-page__segment-pill {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.1),
+    0 0 0 0.5px rgba(0, 0, 0, 0.04);
+  transition:
+    left 220ms cubic-bezier(0.25, 0, 0.25, 1),
+    width 220ms cubic-bezier(0.25, 0, 0.25, 1);
+  pointer-events: none;
 }
 
 .dept-page__segment-btn {
@@ -129,14 +149,14 @@
   font-weight: 500;
   color: #6b7280;
   cursor: pointer;
-  transition: background 200ms, color 200ms, box-shadow 200ms;
+  transition: color 200ms;
   white-space: nowrap;
+  position: relative;
+  z-index: 1;
 }
 
 .dept-page__segment-btn--active {
-  background: #ffffff;
   color: #111827;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.10), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
 }
 
 .dept-page__segment-btn:not(.dept-page__segment-btn--active):hover {
@@ -181,6 +201,36 @@
   gap: 16px;
 }
 
+@keyframes slide-in-from-right {
+  from {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slide-in-from-left {
+  from {
+    transform: translateX(-40px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.dept-page__entries-grid--slide-right {
+  animation: slide-in-from-right 280ms cubic-bezier(0.25, 0, 0.25, 1) both;
+}
+
+.dept-page__entries-grid--slide-left {
+  animation: slide-in-from-left 280ms cubic-bezier(0.25, 0, 0.25, 1) both;
+}
+
 .dept-page__entry-card {
   display: flex;
   flex-direction: column;
@@ -192,7 +242,10 @@
   text-decoration: none;
   color: inherit;
   cursor: pointer;
-  transition: border-color 200ms, box-shadow 200ms, transform 200ms;
+  transition:
+    border-color 200ms,
+    box-shadow 200ms,
+    transform 200ms;
   position: relative;
   overflow: hidden;
 }

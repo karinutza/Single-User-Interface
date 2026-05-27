@@ -151,8 +151,8 @@ export default function AdminPage() {
   };
 
   const handleSave = async () => {
-    if (!formData.name.trim()) {
-      setError("Name is required");
+    if (!formData.name.trim() || formData.name.trim().length < 2) {
+      setError("Name must be at least 2 characters");
       return;
     }
     try {
