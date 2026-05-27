@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useSearch } from "@tanstack/react-router";
+import { useSearch, useNavigate } from "@tanstack/react-router";
 import "./AdminPage.css";
 import HistoryActivityPage from "../history/HistoryActivityPage";
 import type { Department } from "../../features/departments/types";
@@ -73,6 +73,7 @@ const EMPTY_USER_FORM: UserFormData = {
 };
 
 export default function AdminPage() {
+  const navigate = useNavigate();
   const search = useSearch({ from: "/_authenticated/admin" });
   const initialTab = (
     ["departments", "users", "categories", "history"] as const
@@ -80,6 +81,12 @@ export default function AdminPage() {
     ? (search.tab as Tab)
     : "departments";
   const [activeTab, setActiveTab] = useState<Tab>(initialTab);
+
+  const switchTab = (tab: Tab) => {
+    setActiveTab(tab);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    navigate({ to: "/admin", search: { tab } as any, replace: true });
+  };
 
   // ── Department state ─────────────────────────────────────────
   const [departments, setDepartments] = useState<Department[]>([]);
@@ -375,25 +382,25 @@ export default function AdminPage() {
           <div className="adp-tabs">
             <button
               className={`adp-tab ${activeTab === "departments" ? "adp-tab--active" : ""}`}
-              onClick={() => setActiveTab("departments")}
+              onClick={() => switchTab("departments")}
             >
               Departments
             </button>
             <button
               className={`adp-tab ${activeTab === "users" ? "adp-tab--active" : ""}`}
-              onClick={() => setActiveTab("users")}
+              onClick={() => switchTab("users")}
             >
               Users
             </button>
             <button
               className={`adp-tab ${activeTab === "categories" ? "adp-tab--active" : ""}`}
-              onClick={() => setActiveTab("categories")}
+              onClick={() => switchTab("categories")}
             >
               Categories
             </button>
             <button
               className={`adp-tab ${activeTab === "history" ? "adp-tab--active" : ""}`}
-              onClick={() => setActiveTab("history")}
+              onClick={() => switchTab("history")}
             >
               History
             </button>
