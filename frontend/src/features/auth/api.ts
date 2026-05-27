@@ -1,6 +1,7 @@
 import { apiClient } from '../../lib/apiClient';
-import { setCookie, deleteCookie } from '../../lib/utils';
+import { setCookie, deleteCookie, getCookie } from '../../lib/utils';
 import type { User } from '../users/types';
+import { getUser } from '../users/api';
 
 interface LoginResponse {
     accessToken: string;
@@ -21,18 +22,12 @@ export async function login(email: string, password: string): Promise<User> {
     setCookie('accessToken', response.accessToken, 1);
     setCookie('refreshToken', response.refreshToken, 7);
     const payload = decodeJwtPayload(response.accessToken);
-    return {
-        id: String(payload.id),
-        email,
-        firstName: '',
-        lastName: '',
-        role: payload.role,
-    };
+    return getUser(String(payload.id));
 }
 
 export async function logout(): Promise<void> {
-    const refreshToken = getCookie('refreshToken');
     try {
+        const refreshToken = getCookie('refreshToken');
         await apiClient('/auth/logout', {
             method: 'POST',
             body: JSON.stringify({ refreshToken }),

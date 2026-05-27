@@ -7,6 +7,8 @@ import { getCategories } from "../../features/categories/api";
 import type { Category } from "../../features/categories/types";
 import { getMyFavorites } from "../../features/favorites/api";
 import type { FavoriteEntry } from "../../features/favorites/types";
+import { getAllEntries } from "../../features/entries/api";
+import type { Entry } from "../../features/entries/types";
 import { useAuth } from "../../features/auth/hooks";
 import { isAdmin } from "../../lib/utils";
 import "./DashboardPage.css";
@@ -59,6 +61,7 @@ export default function DashboardPage() {
   const [departments, setDepartments] = useState<Department[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [favorites, setFavorites] = useState<FavoriteEntry[]>([]);
+  const [entries, setEntries] = useState<Entry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showAccessDenied, setShowAccessDenied] = useState(false);
@@ -72,10 +75,11 @@ export default function DashboardPage() {
   };
 
   useEffect(() => {
-    Promise.all([getDepartments(), getCategories()])
-      .then(([depts, cats]) => {
+    Promise.all([getDepartments(), getCategories(), getAllEntries()])
+      .then(([depts, cats, ents]) => {
         setDepartments(depts);
         setCategories(cats.filter((c) => c.isActive));
+        setEntries(ents.filter((e) => e.isActive));
       })
       .catch((err: unknown) =>
         setError(err instanceof Error ? err.message : "Failed to load"),
@@ -95,9 +99,11 @@ export default function DashboardPage() {
       return 0;
     });
 
-  const visibleDepartments = rootDepartments.filter((d) =>
-    d.name.toLowerCase().includes(searchQuery.toLowerCase()),
-  );
+  const searchResults = searchQuery.trim()
+    ? entries.filter((e) =>
+        e.name.toLowerCase().includes(searchQuery.toLowerCase()),
+      )
+    : [];
 
   const handleCardClick = (dept: Department) => {
     if (dept.name.toLowerCase() === "admin") {
@@ -199,7 +205,7 @@ export default function DashboardPage() {
             <input
               className="dashboard__search-input"
               type="search"
-              placeholder="Search departments..."
+              placeholder="Search apps..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -242,7 +248,7 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {isLoading && <p className="dashboard__status">Loading departments...</p>}
+      {isLoading && <p className="dashboard__status">Loading...</p>}
       {error && (
         <p className="dashboard__status dashboard__status--error">{error}</p>
       )}
@@ -251,19 +257,53 @@ export default function DashboardPage() {
         <p className="dashboard__status">No departments found.</p>
       )}
 
-      <div className="dashboard__grid">
-        {visibleDepartments.map((dept) => (
-          <DepartmentCard
-            key={dept.id}
-            department={dept}
-            allDepartments={departments}
-            categories={categories}
-            onClick={() => handleCardClick(dept)}
-            onChildClick={handleChildClick}
-            onCategoryClick={handleCategoryClick}
-          />
-        ))}
-      </div>
+      {searchQuery.trim() ? (
+        <div className="dashboard__search-results">
+          {searchResults.length === 0 ? (
+            <p className="dashboard__search-empty">No apps found for &ldquo;{searchQuery}&rdquo;</p>
+          ) : (
+            searchResults.map((entry) => {
+              const dept = departments.find((d) => d.id === entry.departmentId);
+              return (
+                <a
+                  key={entry.id}
+                  href={entry.targetUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="dashboard__search-item"
+                >
+                  <div
+                    className="dashboard__search-item-logo"
+                    style={entry.logoUrl ? undefined : { backgroundColor: getLogoColor(entry.name) }}
+                  >
+                    {entry.logoUrl
+                      ? <img src={entry.logoUrl} alt={entry.name} />
+                      : <span>{getInitials(entry.name)}</span>}
+                  </div>
+                  <div className="dashboard__search-item-info">
+                    <span className="dashboard__search-item-name">{entry.name}</span>
+                    {dept && <span className="dashboard__search-item-dept">{dept.name}</span>}
+                  </div>
+                </a>
+              );
+            })
+          )}
+        </div>
+      ) : (
+        <div className="dashboard__grid">
+          {rootDepartments.map((dept) => (
+            <DepartmentCard
+              key={dept.id}
+              department={dept}
+              allDepartments={departments}
+              categories={categories}
+              onClick={() => handleCardClick(dept)}
+              onChildClick={handleChildClick}
+              onCategoryClick={handleCategoryClick}
+            />
+          ))}
+        </div>
+      )}
 
       {showAccessDenied && (
         <AccessDeniedModal onClose={() => setShowAccessDenied(false)} />

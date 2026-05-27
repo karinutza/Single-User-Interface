@@ -85,7 +85,8 @@ export default function HistoryActivityPage() {
                 setLogs(data);
                 setTotal(t);
             } catch (err) {
-                setError('Failed to load activity history');
+                const msg = err instanceof Error ? err.message : 'Unknown error';
+                setError(`Failed to load audit logs: ${msg}`);
                 console.error(err);
             } finally {
                 setIsLoading(false);
@@ -105,7 +106,7 @@ export default function HistoryActivityPage() {
                     {/* Header */}
                     <div className="hap-header">
                         <div>
-                            <h1 className="hap-title">Activity History</h1>
+                            <h1 className="hap-title">Audit Logs</h1>
                             <p className="hap-subtitle">
                                 View all actions and modifications made in the system
                             </p>

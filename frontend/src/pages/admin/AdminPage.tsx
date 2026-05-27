@@ -24,9 +24,7 @@ import {
   deleteCategory,
 } from "../../features/categories/api";
 
-type Tab = "departments" | "users" | "categories" | "history";
-
-const TAB_ORDER: Tab[] = ["departments", "users", "categories", "history"];
+type Tab = "departments" | "users" | "categories" | "auditLogs";
 
 interface DeptFormData {
   name: string;
@@ -78,7 +76,7 @@ export default function AdminPage() {
   const navigate = useNavigate();
   const search = useSearch({ from: "/_authenticated/admin" });
   const initialTab = (
-    ["departments", "users", "categories", "history"] as const
+    ["departments", "users", "categories", "auditLogs"] as const
   ).includes(search.tab as Tab)
     ? (search.tab as Tab)
     : "departments";
@@ -417,10 +415,10 @@ export default function AdminPage() {
               Categories
             </button>
             <button
-              className={`adp-tab ${activeTab === "history" ? "adp-tab--active" : ""}`}
-              onClick={() => switchTab("history")}
+              className={`adp-tab ${activeTab === "auditLogs" ? "adp-tab--active" : ""}`}
+              onClick={() => setActiveTab("auditLogs")}
             >
-              History
+              Audit Logs
             </button>
           </div>
 
@@ -731,8 +729,8 @@ export default function AdminPage() {
               </>
             )}
 
-            {/* ── History tab ─────────────────────────────────────── */}
-            {activeTab === "history" && <HistoryActivityPage />}
+          {/* ── Audit Logs tab ──────────────────────────────────── */}
+          {activeTab === "auditLogs" && <HistoryActivityPage />}
 
             {/* ── Users tab ───────────────────────────────────────── */}
             {activeTab === "users" && (
