@@ -26,6 +26,8 @@ import {
 
 type Tab = "departments" | "users" | "categories" | "auditLogs";
 
+const TAB_ORDER: Tab[] = ["departments", "users", "categories", "auditLogs"];
+
 interface DeptFormData {
   name: string;
   description: string;
@@ -416,7 +418,7 @@ export default function AdminPage() {
             </button>
             <button
               className={`adp-tab ${activeTab === "auditLogs" ? "adp-tab--active" : ""}`}
-              onClick={() => setActiveTab("auditLogs")}
+              onClick={() => switchTab("auditLogs")}
             >
               Audit Logs
             </button>
