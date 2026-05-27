@@ -1,16 +1,19 @@
 import { Router } from 'express';
 import { requireAuth } from '../../middlewares/requireAuth';
 import { requireAdmin } from '../../middlewares/requireAdmin';
+import { validateBody, validateParams } from '../../utils/validate';
+import { idParam } from '../../utils/schemas';
+import { createUserSchema, updateUserSchema } from './users.schemas';
 import { getUsersHandler, getUserByIdHandler, createUserHandler, updateUserHandler, deleteUser } from './users.controller';
 
 const router = Router();
 
 router.use(requireAuth);
 
-router.get('/', getUsersHandler);
-router.get('/:id', getUserByIdHandler);
-router.post('/', requireAdmin, createUserHandler);
-router.put('/:id', requireAdmin, updateUserHandler);
-router.delete('/:id', requireAdmin, deleteUser);
+router.get('/',     getUsersHandler);
+router.get('/:id',  validateParams(idParam), getUserByIdHandler);
+router.post('/',    requireAdmin, validateBody(createUserSchema), createUserHandler);
+router.put('/:id',  requireAdmin, validateParams(idParam), validateBody(updateUserSchema), updateUserHandler);
+router.delete('/:id', requireAdmin, validateParams(idParam), deleteUser);
 
 export default router;

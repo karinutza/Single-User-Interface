@@ -10,7 +10,7 @@ export function requireAuth(req: Request, _res: Response, next: NextFunction): v
     return;
   }
   try {
-    const payload = jwt.verify(header.slice(7), env.JWT_SECRET) as {
+    const payload = jwt.verify(header.slice(7), env.JWT_SECRET, { algorithms: ['HS256'] }) as {
       id: string;
       role: 'admin' | 'user';
     };

@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useEffect } from "react";
 import type { ReactNode } from "react";
 import type { User } from "../users/types";
 import { login as apiLogin, logout as apiLogout } from "./api";
+import { getUser } from "../users/api";
 import { getCookie, deleteCookie } from "../../lib/utils";
 
 interface AuthContextType {
@@ -21,31 +22,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Restore user session from cookie on mount
   useEffect(() => {
     const token = getCookie("accessToken");
-    if (token) {
-      try {
-        const payload = JSON.parse(atob(token.split(".")[1])) as {
-          id: number;
-          role: "admin" | "user";
-          exp: number;
-        };
-        if (payload.exp * 1000 > Date.now()) {
-          setUser({
-            id: String(payload.id),
-            email: "",
-            firstName: "",
-            lastName: "",
-            role: payload.role,
-          });
-        } else {
-          deleteCookie("accessToken");
-          deleteCookie("refreshToken");
-        }
-      } catch {
+    if (!token) {
+      setIsLoading(false);
+      return;
+    }
+    try {
+      const payload = JSON.parse(atob(token.split(".")[1])) as {
+        id: number;
+        role: "admin" | "user";
+        exp: number;
+      };
+      if (payload.exp * 1000 > Date.now()) {
+        getUser(String(payload.id))
+          .then(setUser)
+          .catch(() => {
+            setUser({
+              id: String(payload.id),
+              email: "",
+              firstName: "",
+              lastName: "",
+              role: payload.role,
+            });
+          })
+          .finally(() => setIsLoading(false));
+      } else {
         deleteCookie("accessToken");
         deleteCookie("refreshToken");
+        setIsLoading(false);
       }
+    } catch {
+      deleteCookie("accessToken");
+      deleteCookie("refreshToken");
+      setIsLoading(false);
     }
-    setIsLoading(false);
   }, []);
 
   const login = async (email: string, password: string) => {

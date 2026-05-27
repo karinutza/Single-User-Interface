@@ -1,570 +1,719 @@
-/* ── Layout ─────────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+/* ── Design tokens ──────────────────────────────────────────────────────── */
 .adp-container {
-    min-height: 100vh;
-    background-color: #f8f7f4;
-    position: relative;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --adp-primary:       #2154e8;
+  --adp-primary-hover: #1a46c9;
+  --adp-primary-light: #eef1fd;
+  --adp-danger:        #dc2626;
+  --adp-danger-hover:  #b91c1c;
+  --adp-danger-light:  #fef2f2;
+  --adp-success:       #16a34a;
+  --adp-success-light: #f0fdf4;
+  --adp-text:          #111111;
+  --adp-text-2:        #6b6b6b;
+  --adp-text-3:        #a3a3a3;
+  --adp-bg:            #ffffff;
+  --adp-bg-2:          #f7f6f3;
+  --adp-bg-3:          #f0efec;
+  --adp-border:        #e2e1df;
+  --adp-border-light:  #eceae8;
+  --adp-shadow-sm:  0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --adp-shadow-md:  0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+  --adp-shadow-lg:  0 8px 32px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.04);
+  --adp-shadow-xl:  0 20px 50px rgba(0,0,0,0.14), 0 8px 16px rgba(0,0,0,0.06);
+  --adp-radius-sm:  8px;
+  --adp-radius-md:  10px;
+  --adp-radius-lg:  14px;
+  --adp-ease:       170ms cubic-bezier(0.4, 0, 0.2, 1);
+  --adp-ease-slow:  260ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.adp-background {
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at 20% 50%, rgba(79, 172, 254, 0.1) 0%, transparent 50%);
-    pointer-events: none;
+/* ── Layout ─────────────────────────────────────────────────────────────── */
+.adp-container {
+  min-height: 100vh;
+  background: var(--adp-bg-2);
+  position: relative;
+  font-family: 'Outfit', system-ui, sans-serif;
+  animation: adp-page-in 320ms cubic-bezier(0.4, 0, 0.2, 1) both;
 }
+
+@keyframes adp-page-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.adp-background { display: none; }
 
 .adp-wrapper {
-    position: relative;
-    z-index: 1;
-    padding: 2rem;
+  position: relative;
+  z-index: 1;
+  padding: 2rem;
 }
 
 .adp-content {
-    max-width: 1200px;
-    margin: 0 auto;
+  max-width: 1200px;
+  margin: 0 auto;
 }
 
-/* ── Header ─────────────────────────────────────────────────── */
+/* ── Top bar ─────────────────────────────────────────────────────────────── */
+.adp-topbar {
+  display: flex;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.adp-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  background: var(--adp-bg);
+  border: 1px solid var(--adp-border);
+  border-radius: var(--adp-radius-sm);
+  font-size: 13px;
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-weight: 500;
+  color: var(--adp-text-2);
+  cursor: pointer;
+  transition: all var(--adp-ease);
+  box-shadow: var(--adp-shadow-sm);
+}
+
+.adp-back-btn:hover {
+  background: var(--adp-bg-3);
+  border-color: #c9c8c5;
+  color: var(--adp-text);
+}
+
+.adp-back-btn:active { transform: scale(0.98); }
+
+/* ── Tabs ────────────────────────────────────────────────────────────────── */
+.adp-tabs {
+  display: flex;
+  gap: 0;
+  margin-bottom: 2rem;
+  border-bottom: 1.5px solid var(--adp-border);
+}
+
+.adp-tab {
+  padding: 0.65rem 1.25rem;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1.5px;
+  font-size: 14px;
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-weight: 500;
+  color: var(--adp-text-2);
+  cursor: pointer;
+  transition: color var(--adp-ease), border-color var(--adp-ease);
+  letter-spacing: 0.1px;
+}
+
+.adp-tab:hover { color: var(--adp-text); }
+
+.adp-tab--active {
+  color: var(--adp-primary);
+  border-bottom-color: var(--adp-primary);
+}
+
+/* ── Header ─────────────────────────────────────────────────────────────── */
 .adp-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 2rem;
-    gap: 2rem;
-    flex-wrap: wrap;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1.75rem;
+  gap: 2rem;
+  flex-wrap: wrap;
 }
 
 .adp-header-left {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .adp-title {
-    font-size: 32px;
-    font-weight: 600;
-    margin: 0;
-    color: #1f2937;
+  font-size: 24px;
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-weight: 700;
+  margin: 0;
+  color: var(--adp-text);
+  letter-spacing: -0.4px;
 }
 
 .adp-subtitle {
-    font-size: 15px;
-    color: #6b7280;
-    margin: 0;
+  font-size: 13.5px;
+  font-family: 'Outfit', system-ui, sans-serif;
+  color: var(--adp-text-3);
+  margin: 0;
 }
 
 .adp-header-right {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    flex-wrap: wrap;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
+/* ── Stat cards ─────────────────────────────────────────────────────────── */
 .adp-header-stats {
-    display: flex;
-    gap: 1rem;
+  display: flex;
+  gap: 8px;
 }
 
 .adp-stat-card {
-    background-color: #ffffff;
-    padding: 1rem 1.5rem;
-    border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-    min-width: 120px;
-    text-align: center;
+  background: var(--adp-bg);
+  padding: 12px 20px;
+  border-radius: var(--adp-radius-md);
+  border: 1px solid var(--adp-border);
+  min-width: 80px;
+  text-align: center;
+  box-shadow: var(--adp-shadow-sm);
+  position: relative;
+  overflow: hidden;
+}
+
+.adp-stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--adp-primary);
+  opacity: 0.55;
 }
 
 .adp-stat-number {
-    font-size: 24px;
-    font-weight: 700;
-    color: #4f7cfe;
-    margin: 0 0 0.25rem 0;
+  font-size: 22px;
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-weight: 700;
+  color: var(--adp-text);
+  margin: 0 0 2px;
+  letter-spacing: -0.5px;
 }
 
 .adp-stat-label {
-    font-size: 13px;
-    color: #6b7280;
-    margin: 0;
+  font-size: 11px;
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-weight: 600;
+  color: var(--adp-text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin: 0;
 }
 
-/* ── Add button ─────────────────────────────────────────────── */
+/* ── Add button ─────────────────────────────────────────────────────────── */
 .adp-add-button {
-    padding: 0.75rem 1.25rem;
-    background-color: #4f7cfe;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
-    white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: var(--adp-primary);
+  color: #fff;
+  border: 1px solid var(--adp-primary);
+  border-radius: var(--adp-radius-sm);
+  font-size: 13px;
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.1px;
+  cursor: pointer;
+  transition: all var(--adp-ease);
+  white-space: nowrap;
+  box-shadow: var(--adp-shadow-sm);
 }
 
 .adp-add-button:hover {
-    background-color: #3d5fd1;
+  background: var(--adp-primary-hover);
+  border-color: var(--adp-primary-hover);
+  box-shadow: var(--adp-shadow-md);
+  transform: translateY(-1px);
 }
 
-/* ── Table ──────────────────────────────────────────────────── */
+.adp-add-button:active { transform: scale(0.98) translateY(0); }
+
+/* ── Table ──────────────────────────────────────────────────────────────── */
 .adp-table-container {
-    background-color: #ffffff;
-    border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-    overflow: hidden;
+  background: var(--adp-bg);
+  border-radius: var(--adp-radius-lg);
+  border: 1px solid var(--adp-border);
+  box-shadow: var(--adp-shadow-sm);
+  overflow: hidden;
 }
 
-.adp-table-wrapper {
-    overflow-x: auto;
-}
+.adp-table-wrapper { overflow-x: auto; }
 
 .adp-table {
-    width: 100%;
-    border-collapse: collapse;
+  width: 100%;
+  border-collapse: collapse;
 }
 
-.adp-table-header-row {
-    border-bottom: 2px solid #e5e7eb;
-}
+.adp-table-header-row { border-bottom: 1px solid var(--adp-border); }
 
 .adp-table-cell {
-    padding: 1rem 1.5rem;
-    font-size: 14px;
-    color: #1f2937;
+  padding: 13px 20px;
+  font-size: 13.5px;
+  font-family: 'Outfit', system-ui, sans-serif;
+  color: var(--adp-text);
 }
 
 .adp-table-header {
-    background-color: #f9fafb;
-    font-weight: 600;
-    text-align: left;
+  background: var(--adp-bg-2);
+  font-weight: 600;
+  text-align: left;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.55px;
+  color: var(--adp-text-3);
 }
 
 .adp-table-row {
-    border-bottom: 1px solid #e5e7eb;
-    transition: background-color 0.2s ease;
+  border-bottom: 1px solid var(--adp-border-light);
+  transition: background var(--adp-ease);
 }
 
-.adp-table-row:hover {
-    background-color: #f9fafb;
-}
-
-.adp-table-row:last-child {
-    border-bottom: none;
-}
+.adp-table-row:hover { background: var(--adp-bg-2); }
+.adp-table-row:last-child { border-bottom: none; }
 
 .adp-description-text {
-    color: #6b7280;
-    font-size: 13px;
-    max-width: 260px;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+  color: var(--adp-text-2);
+  font-size: 13px;
+  max-width: 260px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .adp-empty-cell {
-    color: #d1d5db;
-    font-style: italic;
+  color: var(--adp-border);
+  font-size: 18px;
 }
 
-/* ── Badges ─────────────────────────────────────────────────── */
+/* ── Badges ─────────────────────────────────────────────────────────────── */
 .adp-badge {
-    display: inline-block;
-    padding: 0.25rem 0.75rem;
-    border-radius: 12px;
-    font-size: 12px;
-    font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 100px;
+  font-size: 11.5px;
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.2px;
 }
 
-.adp-badge--active {
-    background-color: #dcfce7;
-    color: #166534;
-}
+.adp-badge--active  { background: var(--adp-success-light); color: var(--adp-success); }
+.adp-badge--inactive { background: var(--adp-bg-3); color: var(--adp-text-3); }
+.adp-badge--admin   { background: #eff6ff; color: #1d4ed8; }
+.adp-badge--user    { background: #f5f3ff; color: #6d28d9; }
 
-.adp-badge--inactive {
-    background-color: #f3f4f6;
-    color: #6b7280;
-}
-
-/* ── Action buttons ─────────────────────────────────────────── */
+/* ── Row action buttons ─────────────────────────────────────────────────── */
 .adp-actions {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
+  display: flex;
+  gap: 6px;
+  align-items: center;
 }
 
 .adp-edit-button {
-    padding: 0.4rem 0.9rem;
-    background-color: #4f7cfe;
-    color: white;
-    border: none;
-    border-radius: 6px;
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
+  padding: 5px 14px;
+  background: var(--adp-bg-2);
+  color: var(--adp-text);
+  border: 1px solid var(--adp-border);
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--adp-ease);
 }
 
 .adp-edit-button:hover {
-    background-color: #3d5fd1;
+  background: var(--adp-primary-light);
+  color: var(--adp-primary);
+  border-color: #c7d5f7;
 }
 
 .adp-delete-button {
-    padding: 0.4rem 0.9rem;
-    background-color: #fee2e2;
-    color: #991b1b;
-    border: none;
-    border-radius: 6px;
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
+  padding: 5px 14px;
+  background: var(--adp-bg-2);
+  color: var(--adp-text-2);
+  border: 1px solid var(--adp-border);
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--adp-ease);
 }
 
 .adp-delete-button:hover {
-    background-color: #fecaca;
+  background: var(--adp-danger-light);
+  color: var(--adp-danger);
+  border-color: #fca5a5;
 }
 
-/* ── Inline delete confirm ──────────────────────────────────── */
+.adp-delete-button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.adp-delete-button:disabled:hover {
+  background: var(--adp-bg-2);
+  color: var(--adp-text-2);
+  border-color: var(--adp-border);
+}
+
+/* ── Inline delete confirm ──────────────────────────────────────────────── */
 .adp-confirm-actions {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
+  display: flex;
+  gap: 6px;
+  align-items: center;
 }
 
 .adp-confirm-label {
-    font-size: 13px;
-    color: #6b7280;
-    white-space: nowrap;
+  font-size: 12.5px;
+  font-family: 'Outfit', system-ui, sans-serif;
+  color: var(--adp-text-2);
+  white-space: nowrap;
 }
 
 .adp-confirm-yes {
-    padding: 0.4rem 0.9rem;
-    background-color: #ef4444;
-    color: white;
-    border: none;
-    border-radius: 6px;
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
+  padding: 5px 14px;
+  background: var(--adp-danger);
+  color: #fff;
+  border: 1px solid var(--adp-danger);
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--adp-ease);
 }
 
 .adp-confirm-yes:hover {
-    background-color: #dc2626;
+  background: var(--adp-danger-hover);
+  border-color: var(--adp-danger-hover);
 }
 
 .adp-confirm-no {
-    padding: 0.4rem 0.9rem;
-    background-color: #f3f4f6;
-    color: #1f2937;
-    border: none;
-    border-radius: 6px;
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
+  padding: 5px 14px;
+  background: var(--adp-bg-2);
+  color: var(--adp-text);
+  border: 1px solid var(--adp-border);
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--adp-ease);
 }
 
-.adp-confirm-no:hover {
-    background-color: #e5e7eb;
-}
+.adp-confirm-no:hover { background: var(--adp-bg-3); }
 
-/* ── Loading ────────────────────────────────────────────────── */
+/* ── Loading ────────────────────────────────────────────────────────────── */
 .adp-loading-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 4rem 2rem;
-    color: #6b7280;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5rem 2rem;
+  color: var(--adp-text-3);
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-size: 13.5px;
 }
 
 @keyframes adp-spin {
-    to { transform: rotate(360deg); }
+  to { transform: rotate(360deg); }
 }
 
 .adp-spinner {
-    width: 40px;
-    height: 40px;
-    border: 3px solid #e5e7eb;
-    border-top-color: #4f7cfe;
-    border-radius: 50%;
-    margin-bottom: 1rem;
-    animation: adp-spin 0.6s linear infinite;
+  width: 30px;
+  height: 30px;
+  border: 2.5px solid var(--adp-border);
+  border-top-color: var(--adp-primary);
+  border-radius: 50%;
+  margin-bottom: 1rem;
+  animation: adp-spin 0.7s linear infinite;
 }
 
-/* ── Empty state ────────────────────────────────────────────── */
+/* ── Empty state ────────────────────────────────────────────────────────── */
 .adp-empty-state {
-    background-color: #ffffff;
-    border-radius: 12px;
-    padding: 4rem 2rem;
-    text-align: center;
-    color: #6b7280;
+  background: var(--adp-bg);
+  border: 1px solid var(--adp-border);
+  border-radius: var(--adp-radius-lg);
+  padding: 4rem 2rem;
+  text-align: center;
+  box-shadow: var(--adp-shadow-sm);
 }
 
 .adp-empty-icon {
-    font-size: 48px;
-    margin-bottom: 1rem;
+  font-size: 34px;
+  margin-bottom: 1rem;
+  opacity: 0.45;
 }
 
 .adp-empty-title {
-    font-size: 18px;
-    font-weight: 600;
-    color: #1f2937;
-    margin: 0 0 0.5rem 0;
+  font-size: 15.5px;
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-weight: 700;
+  color: var(--adp-text);
+  margin: 0 0 6px;
+  letter-spacing: -0.1px;
 }
 
 .adp-empty-text {
-    font-size: 14px;
-    color: #6b7280;
-    margin: 0;
+  font-size: 13.5px;
+  font-family: 'Outfit', system-ui, sans-serif;
+  color: var(--adp-text-3);
+  margin: 0;
 }
 
-/* ── Error ──────────────────────────────────────────────────── */
+/* ── Error ──────────────────────────────────────────────────────────────── */
 .adp-error-message {
-    display: flex;
-    gap: 0.75rem;
-    padding: 0.75rem 1rem;
-    background-color: #fee2e2;
-    border-radius: 8px;
-    font-size: 13px;
-    color: #991b1b;
-    margin-bottom: 1rem;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 14px;
+  background: var(--adp-danger-light);
+  border: 1px solid #fca5a5;
+  border-radius: var(--adp-radius-sm);
+  font-size: 13px;
+  font-family: 'Outfit', system-ui, sans-serif;
+  color: var(--adp-danger);
+  margin-bottom: 1rem;
 }
 
 .adp-error-icon {
-    font-size: 16px;
+  font-size: 14px;
+  flex-shrink: 0;
 }
 
-/* ── Modal ──────────────────────────────────────────────────── */
+/* ── Modal ──────────────────────────────────────────────────────────────── */
+@keyframes adp-overlay-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes adp-modal-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
 .adp-modal-overlay {
-    position: fixed;
-    inset: 0;
-    background-color: rgba(0, 0, 0, 0.5);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
-    padding: 2rem;
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 17, 17, 0.35);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 2rem;
+  animation: adp-overlay-in 200ms ease both;
 }
 
 .adp-modal {
-    background-color: #ffffff;
-    border-radius: 12px;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-    max-width: 500px;
-    width: 100%;
-    max-height: 90vh;
-    overflow: auto;
+  background: var(--adp-bg);
+  border-radius: var(--adp-radius-lg);
+  border: 1px solid var(--adp-border);
+  box-shadow: var(--adp-shadow-xl);
+  max-width: 480px;
+  width: 100%;
+  max-height: 90vh;
+  overflow: auto;
+  animation: adp-modal-in 250ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
 }
 
 .adp-modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 1.5rem;
-    border-bottom: 1px solid #e5e7eb;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--adp-border-light);
 }
 
 .adp-modal-title {
-    font-size: 20px;
-    font-weight: 600;
-    color: #1f2937;
-    margin: 0;
+  font-size: 16px;
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-weight: 700;
+  color: var(--adp-text);
+  margin: 0;
+  letter-spacing: -0.2px;
 }
 
 .adp-close-button {
-    background: none;
-    border: none;
-    font-size: 24px;
-    cursor: pointer;
-    color: #6b7280;
-    transition: color 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--adp-text-3);
+  transition: all var(--adp-ease);
 }
 
 .adp-close-button:hover {
-    color: #1f2937;
+  background: var(--adp-bg-3);
+  color: var(--adp-text);
 }
 
 .adp-modal-content {
-    padding: 1.5rem;
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .adp-modal-footer {
-    display: flex;
-    gap: 1rem;
-    padding: 1.5rem;
-    border-top: 1px solid #e5e7eb;
-    justify-content: flex-end;
+  display: flex;
+  gap: 8px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--adp-border-light);
+  justify-content: flex-end;
 }
 
-/* ── Form ───────────────────────────────────────────────────── */
+/* ── Form ───────────────────────────────────────────────────────────────── */
 .adp-field-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .adp-label {
-    font-size: 14px;
-    font-weight: 500;
-    color: #1f2937;
+  font-size: 12.5px;
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-weight: 600;
+  color: var(--adp-text);
+  letter-spacing: 0.1px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
 }
 
 .adp-input,
 .adp-select {
-    padding: 0.75rem;
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
-    font-size: 14px;
-    background-color: #ffffff;
-    outline: none;
-    box-sizing: border-box;
-    transition: border-color 0.2s ease;
-    width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--adp-border);
+  border-radius: var(--adp-radius-sm);
+  font-size: 13.5px;
+  font-family: 'Outfit', system-ui, sans-serif;
+  background: var(--adp-bg);
+  color: var(--adp-text);
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color var(--adp-ease), box-shadow var(--adp-ease);
+  width: 100%;
 }
+
+.adp-input::placeholder { color: var(--adp-text-3); }
 
 .adp-input:focus,
 .adp-select:focus {
-    border-color: #4f7cfe;
+  border-color: var(--adp-primary);
+  box-shadow: 0 0 0 3px rgba(33, 84, 232, 0.08);
 }
 
 .adp-textarea {
-    min-height: 80px;
-    font-family: inherit;
-    resize: vertical;
+  min-height: 80px;
+  font-family: 'Outfit', system-ui, sans-serif;
+  resize: vertical;
 }
 
 .adp-checkbox-group {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .adp-checkbox {
-    width: 16px;
-    height: 16px;
-    cursor: pointer;
-    accent-color: #4f7cfe;
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+  accent-color: var(--adp-primary);
 }
 
 .adp-checkbox-label {
-    font-size: 14px;
-    color: #1f2937;
-    cursor: pointer;
+  font-size: 13.5px;
+  font-family: 'Outfit', system-ui, sans-serif;
+  color: var(--adp-text);
+  cursor: pointer;
 }
 
-/* ── Tabs ───────────────────────────────────────────────────── */
-.adp-tabs {
-    display: flex;
-    gap: 0;
-    margin-bottom: 2rem;
-    border-bottom: 2px solid #e5e7eb;
-}
-
-.adp-tab {
-    padding: 0.75rem 1.5rem;
-    background: none;
-    border: none;
-    border-bottom: 2px solid transparent;
-    margin-bottom: -2px;
-    font-size: 15px;
-    font-weight: 500;
-    color: #6b7280;
-    cursor: pointer;
-    transition: color 0.2s ease, border-color 0.2s ease;
-}
-
-.adp-tab:hover {
-    color: #1f2937;
-}
-
-.adp-tab--active {
-    color: #4f7cfe;
-    border-bottom-color: #4f7cfe;
-}
-
-/* ── Role badges ─────────────────────────────────────────────── */
-.adp-badge--admin {
-    background-color: #dbeafe;
-    color: #1e40af;
-}
-
-.adp-badge--user {
-    background-color: #ede9fe;
-    color: #5b21b6;
-}
-
-/* ── Buttons ────────────────────────────────────────────────── */
+/* ── Modal footer buttons ───────────────────────────────────────────────── */
 .adp-cancel-button {
-    padding: 0.75rem 1.5rem;
-    background-color: #f3f4f6;
-    color: #1f2937;
-    border: none;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
+  padding: 8px 18px;
+  background: var(--adp-bg-2);
+  color: var(--adp-text-2);
+  border: 1px solid var(--adp-border);
+  border-radius: var(--adp-radius-sm);
+  font-size: 13px;
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--adp-ease);
 }
 
 .adp-cancel-button:hover {
-    background-color: #e5e7eb;
+  background: var(--adp-bg-3);
+  color: var(--adp-text);
 }
 
 .adp-save-button {
-    padding: 0.75rem 1.5rem;
-    background-color: #4f7cfe;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
+  padding: 8px 20px;
+  background: var(--adp-primary);
+  color: #fff;
+  border: 1px solid var(--adp-primary);
+  border-radius: var(--adp-radius-sm);
+  font-size: 13px;
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.1px;
+  cursor: pointer;
+  transition: all var(--adp-ease);
+  box-shadow: var(--adp-shadow-sm);
 }
 
 .adp-save-button:hover:not(:disabled) {
-    background-color: #3d5fd1;
+  background: var(--adp-primary-hover);
+  border-color: var(--adp-primary-hover);
+  box-shadow: var(--adp-shadow-md);
+  transform: translateY(-1px);
 }
+
+.adp-save-button:active:not(:disabled) { transform: scale(0.98) translateY(0); }
 
 .adp-save-button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
-/* ── Top bar / back button ──────────────────────────────────── */
-.adp-topbar {
-    display: flex;
-    align-items: center;
-    margin-bottom: 1.25rem;
-}
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .adp-wrapper { padding: 1.25rem 1rem; }
 
-.adp-back-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    padding: 0.4rem 0.9rem;
-    background: transparent;
-    border: 1px solid #d1d5db;
-    border-radius: 6px;
-    font-size: 14px;
-    font-weight: 500;
-    color: #374151;
-    cursor: pointer;
-    transition: background 150ms, border-color 150ms, color 150ms;
-}
+  .adp-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
 
-.adp-back-btn:hover {
-    background: #f3f4f6;
-    border-color: #9ca3af;
-    color: #111827;
-}
+  .adp-header-right {
+    width: 100%;
+    justify-content: space-between;
+  }
 
-.adp-back-btn:active {
-    transform: scale(0.98);
+  .adp-title { font-size: 20px; }
+
+  .adp-tab { padding: 0.6rem 0.9rem; font-size: 13px; }
+
+  .adp-modal-overlay { padding: 1rem; }
+  .adp-modal-content { padding: 16px; }
+  .adp-modal-header,
+  .adp-modal-footer { padding: 16px; }
 }

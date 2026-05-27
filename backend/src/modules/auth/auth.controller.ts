@@ -24,8 +24,8 @@ export const logoutHandler = asyncHandler(async (req: Request, res: Response) =>
 
 export const forgotPasswordHandler = asyncHandler(async (req: Request, res: Response) => {
   const { email } = req.body as { email: string };
-  const result = await forgotPassword(email);
-  res.json(result);
+  await forgotPassword(email);
+  res.json({ message: 'If that email is registered, a reset link has been sent.' });
 });
 
 export const resetPasswordHandler = asyncHandler(async (req: Request, res: Response) => {

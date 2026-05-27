@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   DEPARTMENT CARD — hover slide-down expansion
+   DEPARTMENT CARD
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* ─── Base Card ─────────────────────────────────────────────────────────── */
@@ -8,9 +8,9 @@
   display: flex;
   flex-direction: column;
   background: #ffffff;
-  border-radius: 12px;
-  border: 1px solid #e5e7eb;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.07);
+  border-radius: 14px;
+  border: 1px solid #e2e1df;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
   cursor: pointer;
   outline: none;
   overflow: hidden;
@@ -20,61 +20,58 @@
     transform 240ms ease;
   position: relative;
   z-index: 0;
+  font-family: 'Outfit', system-ui, sans-serif;
 }
 
 .dept-card:hover,
 .dept-card:focus-visible {
   box-shadow:
-    0 10px 25px rgba(37, 99, 235, 0.12),
-    0 2px 6px rgba(37, 99, 235, 0.06);
-  border-color: #2563eb;
+    0 8px 30px rgba(0, 0, 0, 0.11),
+    0 2px 8px rgba(0, 0, 0, 0.05);
+  border-color: #111111;
   transform: translateY(-3px);
   z-index: 10;
 }
 
 .dept-card:focus-visible {
-  outline: 2px solid #93c5fd;
+  outline: 2px solid rgba(33, 84, 232, 0.35);
   outline-offset: 2px;
 }
 
-/* ─── Header (always visible) ───────────────────────────────────────────── */
+/* ─── Card Image ─────────────────────────────────────────────────────────── */
+
+.dept-card__image {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  flex-shrink: 0;
+  display: block;
+}
+
+/* ─── Card Header (always visible) ─────────────────────────────────────── */
 
 .dept-card__header {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 20px;
-  min-height: 72px;
-}
-
-.dept-card__image {
-  width: 32px;
-  height: 32px;
-  border-radius: 6px;
-  object-fit: cover;
-  flex-shrink: 0;
-}
-
-.dept-card__icon-placeholder {
-  width: 32px;
-  height: 32px;
-  border-radius: 6px;
-  background: #e5e7eb;
-  flex-shrink: 0;
+  gap: 10px;
+  padding: 18px 20px;
+  min-height: 64px;
 }
 
 .dept-card__name {
   flex: 1;
-  font-size: 17px;
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-size: 16px;
   font-weight: 600;
-  color: #1f2937;
+  color: #111111;
   line-height: 1.3;
   word-break: break-word;
+  letter-spacing: -0.1px;
 }
 
 .dept-card__chevron {
-  font-size: 20px;
-  color: #9ca3af;
+  font-size: 18px;
+  color: #c4c3c0;
   flex-shrink: 0;
   transition:
     transform 240ms ease,
@@ -85,7 +82,7 @@
 .dept-card:hover .dept-card__chevron,
 .dept-card:focus-visible .dept-card__chevron {
   transform: rotate(90deg);
-  color: #2563eb;
+  color: #111111;
 }
 
 /* ─── Slide-down Expansion (CSS Grid trick) ─────────────────────────────── */
@@ -110,7 +107,7 @@
 
 .dept-card__divider {
   height: 1px;
-  background: #e5e7eb;
+  background: #eceae8;
   margin: 0 20px;
 }
 
@@ -121,406 +118,71 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  padding: 10px 20px;
+  padding: 9px 20px;
   background: none;
   border: none;
   cursor: pointer;
   text-align: left;
-  transition: background 160ms ease;
-  font-family: inherit;
+  transition: background 140ms ease;
+  font-family: 'Outfit', system-ui, sans-serif;
 }
 
 .dept-card__row:first-of-type {
-  padding-top: 12px;
+  padding-top: 11px;
 }
 
 .dept-card__row:last-of-type {
-  padding-bottom: 14px;
+  padding-bottom: 13px;
 }
 
 .dept-card__row:hover {
-  background: #eff6ff;
+  background: #f7f6f3;
 }
 
 .dept-card__row-label {
   flex: 1;
-  font-size: 14px;
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-size: 13px;
   font-weight: 500;
-  color: #374151;
-  transition: color 160ms ease;
+  color: #5a5a5a;
+  transition: color 140ms ease;
 }
 
 .dept-card__row:hover .dept-card__row-label {
-  color: #2563eb;
+  color: #111111;
 }
 
 .dept-card__row-hint {
   font-size: 12px;
-  color: #9ca3af;
+  color: #b0afad;
   white-space: nowrap;
 }
 
 .dept-card__row-arrow {
-  font-size: 13px;
-  color: #9ca3af;
+  font-size: 12px;
+  color: #c4c3c0;
   flex-shrink: 0;
   transition:
-    transform 160ms ease,
-    color 160ms ease;
+    transform 140ms ease,
+    color 140ms ease;
 }
 
 .dept-card__row:hover .dept-card__row-arrow {
   transform: translateX(3px);
-  color: #2563eb;
+  color: #111111;
 }
 
 /* ─── Responsive ────────────────────────────────────────────────────────── */
 
 @media (max-width: 640px) {
   .dept-card__header {
-    padding: 16px;
-    min-height: 60px;
+    padding: 14px 16px;
+    min-height: 56px;
   }
   .dept-card__name {
     font-size: 15px;
   }
   .dept-card__row {
     padding: 9px 16px;
-  }
-}
-
-/* ─────────────────────────────────────────────────────────────────────────
-   LEGACY TOKENS (kept so old code referencing :root vars still compiles)
-   ───────────────────────────────────────────────────────────────────────── */
-
-:root {
-  --color-primary: #2563eb; /* Blue */
-  --color-primary-hover: #1d4ed8;
-  --color-primary-light: #dbeafe;
-  --color-danger: #ef4444; /* Red */
-  --color-danger-hover: #dc2626;
-  --color-danger-light: #fee2e2;
-  --color-success: #10b981; /* Green */
-  --color-text-primary: #1f2937; /* Dark gray */
-  --color-text-secondary: #6b7280; /* Medium gray */
-  --color-text-tertiary: #9ca3af; /* Light gray */
-  --color-bg-primary: #ffffff;
-  --color-bg-secondary: #f9fafb;
-  --color-bg-tertiary: #f3f4f6;
-  --color-border: #e5e7eb;
-  --color-border-light: #f3f4f6;
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --shadow-md:
-    0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  --shadow-lg:
-    0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-  --shadow-xl:
-    0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-  --transition-standard: 150ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-smooth: 250ms cubic-bezier(0.4, 0, 0.2, 1);
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --spacing-xs: 4px;
-  --spacing-sm: 8px;
-  --spacing-md: 12px;
-  --spacing-lg: 16px;
-  --spacing-xl: 24px;
-}
-
-/* ─────────────────────────────────────────────────────────────────────────
-   Base Card Styles
-   ───────────────────────────────────────────────────────────────────────── */
-
-.dept-card {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  padding: 0;
-  background: var(--color-bg-primary);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-sm);
-  cursor: pointer;
-  transition: all var(--transition-smooth);
-  outline: none;
-  position: relative;
-  overflow: hidden;
-}
-
-.dept-card:hover:not(.dept-card--editing):not(.dept-card--add) {
-  box-shadow: var(--shadow-xl);
-  border-color: var(--color-primary);
-  transform: translateY(-4px);
-  z-index: 10;
-}
-
-.dept-card:focus-visible:not(.dept-card--add) {
-  box-shadow: var(--shadow-md);
-  border-color: var(--color-primary);
-  outline: 2px solid var(--color-primary-light);
-  outline-offset: 2px;
-}
-
-/* ─────────────────────────────────────────────────────────────────────────
-   Card Image
-   ───────────────────────────────────────────────────────────────────────── */
-
-.dept-card__image {
-  width: 100%;
-  height: 180px;
-  object-fit: cover;
-  border-radius: 0;
-  margin: 0;
-  flex-shrink: 0;
-  display: block;
-}
-
-/* ─────────────────────────────────────────────────────────────────────────
-   Card Header (Name + Icon)
-   ───────────────────────────────────────────────────────────────────────── */
-
-.dept-card__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-md);
-  padding: var(--spacing-lg) var(--spacing-xl);
-}
-
-.dept-card__name {
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1.3;
-  color: var(--color-text-primary);
-  word-break: break-word;
-  flex: 1;
-  transition: font-size var(--transition-smooth);
-}
-
-.dept-card:hover:not(.dept-card--editing):not(.dept-card--add)
-  .dept-card__name {
-  font-size: 18px;
-}
-
-.dept-card__icon {
-  font-size: 28px;
-  line-height: 1;
-  flex-shrink: 0;
-  transition: font-size var(--transition-smooth);
-}
-
-.dept-card:hover:not(.dept-card--editing):not(.dept-card--add)
-  .dept-card__icon {
-  font-size: 28px;
-}
-
-/* ─────────────────────────────────────────────────────────────────────────
-   Card Entries List
-   ───────────────────────────────────────────────────────────────────────── */
-
-.dept-card__entries {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-sm);
-  list-style: none;
-  margin: 0;
-  padding: var(--spacing-lg) var(--spacing-xl);
-  flex: 1;
-  max-height: 0;
-  opacity: 0;
-  overflow: hidden;
-  transition:
-    max-height var(--transition-smooth),
-    opacity var(--transition-smooth),
-    padding var(--transition-smooth);
-}
-
-.dept-card:hover:not(.dept-card--editing):not(.dept-card--add)
-  .dept-card__entries {
-  max-height: 400px;
-  opacity: 1;
-  padding: var(--spacing-lg) var(--spacing-xl);
-}
-
-.dept-card__entries li {
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--color-text-secondary);
-  padding: var(--spacing-sm) var(--spacing-md);
-  background: var(--color-bg-secondary);
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border-light);
-  transition: all var(--transition-standard);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.dept-card:hover:not(.dept-card--editing):not(.dept-card--add)
-  .dept-card__entries
-  li {
-  background: var(--color-primary-light);
-  border-color: var(--color-primary);
-  color: var(--color-primary);
-  cursor: pointer;
-}
-
-.dept-card__entries li:hover {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: var(--color-bg-primary);
-}
-
-/* ─────────────────────────────────────────────────────────────────────────
-   Edit Controls
-   ───────────────────────────────────────────────────────────────────────── */
-
-.dept-card__edit-controls {
-  display: flex;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-md) var(--spacing-xl) var(--spacing-xl)
-    var(--spacing-xl);
-  border-top: 1px solid var(--color-border-light);
-  margin-top: auto;
-}
-
-.dept-card__edit-btn,
-.dept-card__delete-btn {
-  flex: 1;
-  padding: var(--spacing-md) var(--spacing-lg);
-  font-size: 13px;
-  font-weight: 500;
-  border: none;
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  transition: all var(--transition-standard);
-  text-align: center;
-}
-
-.dept-card__edit-btn {
-  background: var(--color-primary-light);
-  color: var(--color-primary);
-}
-
-.dept-card__edit-btn:hover {
-  background: var(--color-primary);
-  color: var(--color-bg-primary);
-}
-
-.dept-card__edit-btn:active {
-  transform: scale(0.98);
-}
-
-.dept-card__delete-btn {
-  background: var(--color-danger-light);
-  color: var(--color-danger);
-}
-
-.dept-card__delete-btn:hover {
-  background: var(--color-danger);
-  color: var(--color-bg-primary);
-}
-
-.dept-card__delete-btn:active {
-  transform: scale(0.98);
-}
-
-/* ─────────────────────────────────────────────────────────────────────────
-   Edit Mode State
-   ───────────────────────────────────────────────────────────────────────── */
-
-.dept-card--editing {
-  cursor: default;
-}
-
-.dept-card--editing:hover {
-  transform: none;
-}
-
-/* ─────────────────────────────────────────────────────────────────────────
-   Add Department Card
-   ───────────────────────────────────────────────────────────────────────── */
-
-.dept-card--add {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--spacing-lg);
-  padding: var(--spacing-xl);
-  background: var(--color-bg-secondary);
-  border: 2px dashed var(--color-border);
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  transition: all var(--transition-smooth);
-  min-height: 180px;
-}
-
-.dept-card--add:hover {
-  background: var(--color-bg-tertiary);
-  border-color: var(--color-primary);
-  color: var(--color-primary);
-  box-shadow: var(--shadow-sm);
-}
-
-.dept-card--add:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
-
-.dept-card__add-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 32px;
-  line-height: 1;
-  width: 48px;
-  height: 48px;
-  background: var(--color-primary-light);
-  color: var(--color-primary);
-  border-radius: var(--radius-md);
-  transition: all var(--transition-standard);
-}
-
-.dept-card--add:hover .dept-card__add-icon {
-  background: var(--color-primary);
-  color: var(--color-bg-primary);
-  transform: scale(1.1);
-}
-
-.dept-card__add-label {
-  font-size: 14px;
-  font-weight: 500;
-}
-
-/* ─────────────────────────────────────────────────────────────────────────
-   Responsive Design
-   ───────────────────────────────────────────────────────────────────────── */
-
-@media (max-width: 640px) {
-  .dept-card {
-    padding: var(--spacing-lg);
-    gap: var(--spacing-md);
-  }
-
-  .dept-card__name {
-    font-size: 16px;
-  }
-
-  .dept-card__icon {
-    font-size: 24px;
-  }
-
-  .dept-card__edit-controls {
-    flex-direction: column;
-  }
-
-  .dept-card__edit-btn,
-  .dept-card__delete-btn {
-    flex: 1;
   }
 }
