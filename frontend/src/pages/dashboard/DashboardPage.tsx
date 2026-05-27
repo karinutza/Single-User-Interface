@@ -12,12 +12,25 @@ import { isAdmin } from "../../lib/utils";
 import "./DashboardPage.css";
 
 const LOGO_COLORS = [
-  "#FF6B6B", "#4ECDC4", "#45B7D1", "#FFA07A", "#98D8C8",
-  "#F7DC6F", "#BB8FCE", "#85C1E2", "#F8B88B", "#A8D5BA",
+  "#FF6B6B",
+  "#4ECDC4",
+  "#45B7D1",
+  "#FFA07A",
+  "#98D8C8",
+  "#F7DC6F",
+  "#BB8FCE",
+  "#85C1E2",
+  "#F8B88B",
+  "#A8D5BA",
 ];
 
 function getInitials(name: string) {
-  return name.split(" ").map((w) => w[0]).join("").toUpperCase().slice(0, 3);
+  return name
+    .split(" ")
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 3);
 }
 
 function getLogoColor(name: string) {
@@ -51,6 +64,12 @@ export default function DashboardPage() {
   const [showAccessDenied, setShowAccessDenied] = useState(false);
   const [showFavorites, setShowFavorites] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [navigating, setNavigating] = useState(false);
+
+  const navigateTo = (fn: () => void) => {
+    setNavigating(true);
+    setTimeout(fn, 320);
+  };
 
   useEffect(() => {
     Promise.all([getDepartments(), getCategories()])
@@ -84,17 +103,19 @@ export default function DashboardPage() {
     if (dept.name.toLowerCase() === "admin") {
       if (admin) {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        navigate({ to: "/admin", search: {} as any });
+        navigateTo(() => navigate({ to: "/admin", search: {} as any }));
       } else {
         setShowAccessDenied(true);
       }
       return;
     }
-    navigate({
-      to: "/department/$id",
-      params: { id: String(dept.id) },
-      search: { category: undefined },
-    });
+    navigateTo(() =>
+      navigate({
+        to: "/department/$id",
+        params: { id: String(dept.id) },
+        search: { category: undefined },
+      }),
+    );
   };
 
   const ADMIN_TAB_MAP: Record<string, string> = {
@@ -112,14 +133,16 @@ export default function DashboardPage() {
       }
       const tab = ADMIN_TAB_MAP[child.name.toLowerCase()] ?? "departments";
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      navigate({ to: "/admin", search: { tab } as any });
+      navigateTo(() => navigate({ to: "/admin", search: { tab } as any }));
       return;
     }
-    navigate({
-      to: "/department/$id",
-      params: { id: String(child.id) },
-      search: { category: undefined },
-    });
+    navigateTo(() =>
+      navigate({
+        to: "/department/$id",
+        params: { id: String(child.id) },
+        search: { category: undefined },
+      }),
+    );
   };
 
   const handleCategoryClick = (
@@ -127,29 +150,50 @@ export default function DashboardPage() {
     categoryId: number,
     _categoryName: string,
   ) => {
-    navigate({
-      to: "/department/$id",
-      params: { id: String(deptId) },
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      search: { category: categoryId } as any,
-    });
+    navigateTo(() =>
+      navigate({
+        to: "/department/$id",
+        params: { id: String(deptId) },
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        search: { category: categoryId } as any,
+      }),
+    );
   };
 
   return (
-    <main className="dashboard">
+    <main className={`dashboard${navigating ? " dashboard--navigating" : ""}`}>
       <div className="dashboard__header">
         <div className="dashboard__header-left">
           <h1 className="dashboard__title">Departments</h1>
           <p className="dashboard__subtitle">
-            {user?.firstName ? `${getGreeting()}, ${user.firstName}` : getGreeting()}
+            {user?.firstName
+              ? `${getGreeting()}, ${user.firstName}`
+              : getGreeting()}
           </p>
         </div>
         <div className="dashboard__header-right">
           <div className="dashboard__search-wrap">
             <span className="dashboard__search-icon">
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="6" cy="6" r="4.25" stroke="currentColor" strokeWidth="1.5"/>
-                <path d="M9.5 9.5L12.5 12.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 14 14"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <circle
+                  cx="6"
+                  cy="6"
+                  r="4.25"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                />
+                <path
+                  d="M9.5 9.5L12.5 12.5"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
               </svg>
             </span>
             <input
@@ -165,7 +209,13 @@ export default function DashboardPage() {
             onClick={() => setShowFavorites(true)}
             title="Favorites"
           >
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
               <path
                 d="M8 2L9.8 6.2L14.5 6.6L11.1 9.6L12.1 14.2L8 11.7L3.9 14.2L4.9 9.6L1.5 6.6L6.2 6.2L8 2Z"
                 stroke="currentColor"
@@ -197,6 +247,10 @@ export default function DashboardPage() {
         <p className="dashboard__status dashboard__status--error">{error}</p>
       )}
 
+      {!isLoading && !error && rootDepartments.length === 0 && (
+        <p className="dashboard__status">No departments found.</p>
+      )}
+
       <div className="dashboard__grid">
         {visibleDepartments.map((dept) => (
           <DepartmentCard
@@ -215,7 +269,10 @@ export default function DashboardPage() {
         <AccessDeniedModal onClose={() => setShowAccessDenied(false)} />
       )}
       {showFavorites && (
-        <FavoritesModal favorites={favorites} onClose={() => setShowFavorites(false)} />
+        <FavoritesModal
+          favorites={favorites}
+          onClose={() => setShowFavorites(false)}
+        />
       )}
     </main>
   );
@@ -235,7 +292,13 @@ function FavoritesModal({
       <div className="fav-modal" onClick={(e) => e.stopPropagation()}>
         <div className="fav-modal__header">
           <h2 className="fav-modal__title">
-            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 16 16"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
               <path
                 d="M8 2L9.8 6.2L14.5 6.6L11.1 9.6L12.1 14.2L8 11.7L3.9 14.2L4.9 9.6L1.5 6.6L6.2 6.2L8 2Z"
                 stroke="#d97706"
@@ -246,12 +309,15 @@ function FavoritesModal({
             </svg>
             Favorites
           </h2>
-          <button className="fav-modal__close" onClick={onClose}>✕</button>
+          <button className="fav-modal__close" onClick={onClose}>
+            ✕
+          </button>
         </div>
         <div className="fav-modal__body">
           {favorites.length === 0 ? (
             <p className="fav-modal__empty">
-              No favorites yet. Star an app on any department page to add it here.
+              No favorites yet. Star an app on any department page to add it
+              here.
             </p>
           ) : (
             <div className="fav-modal__grid">
@@ -266,15 +332,23 @@ function FavoritesModal({
                 >
                   <div
                     className="fav-modal__logo"
-                    style={fav.logoUrl ? undefined : { backgroundColor: getLogoColor(fav.name) }}
+                    style={
+                      fav.logoUrl
+                        ? undefined
+                        : { backgroundColor: getLogoColor(fav.name) }
+                    }
                   >
-                    {fav.logoUrl
-                      ? <img src={fav.logoUrl} alt={fav.name} />
-                      : <span>{getInitials(fav.name)}</span>}
+                    {fav.logoUrl ? (
+                      <img src={fav.logoUrl} alt={fav.name} />
+                    ) : (
+                      <span>{getInitials(fav.name)}</span>
+                    )}
                   </div>
                   <span className="fav-modal__name">{fav.name}</span>
                   {fav.departmentName && (
-                    <span className="fav-modal__dept">{fav.departmentName}</span>
+                    <span className="fav-modal__dept">
+                      {fav.departmentName}
+                    </span>
                   )}
                 </a>
               ))}
@@ -293,10 +367,29 @@ function AccessDeniedModal({ onClose }: { onClose: () => void }) {
     <div className="access-denied-overlay" onClick={onClose}>
       <div className="access-denied-modal" onClick={(e) => e.stopPropagation()}>
         <div className="access-denied-modal__icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" strokeWidth="1.6"/>
-            <path d="M8 11V7C8 4.79 9.79 3 12 3C14.21 3 16 4.79 16 7V11" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
-            <circle cx="12" cy="16" r="1.25" fill="currentColor"/>
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <rect
+              x="5"
+              y="11"
+              width="14"
+              height="10"
+              rx="2"
+              stroke="currentColor"
+              strokeWidth="1.6"
+            />
+            <path
+              d="M8 11V7C8 4.79 9.79 3 12 3C14.21 3 16 4.79 16 7V11"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
+            <circle cx="12" cy="16" r="1.25" fill="currentColor" />
           </svg>
         </div>
         <h2 className="access-denied-modal__title">Access Restricted</h2>

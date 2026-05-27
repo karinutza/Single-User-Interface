@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap");
 
 /* ═══════════════════════════════════════════════════════════════════════════
    DESIGN TOKENS
@@ -49,7 +49,38 @@
   min-height: 100vh;
   background: var(--color-bg-secondary);
   padding: 40px 32px;
-  font-family: 'Outfit', system-ui, sans-serif;
+  font-family: "Outfit", system-ui, sans-serif;
+  transform-origin: center center;
+  animation: zoom-out-from-card 320ms cubic-bezier(0, 0, 0.2, 1) both;
+}
+
+/* ── Navigation exit animation ───────────────────────────────────────────── */
+
+@keyframes zoom-out-from-card {
+  0% {
+    transform: scale(1.12);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes zoom-into-card {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.12);
+    opacity: 0;
+  }
+}
+
+.dashboard--navigating {
+  animation: zoom-into-card 320ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  pointer-events: none;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -71,7 +102,7 @@
 }
 
 .dashboard__title {
-  font-family: 'Outfit', system-ui, sans-serif;
+  font-family: "Outfit", system-ui, sans-serif;
   font-size: 28px;
   font-weight: 700;
   line-height: 1.15;
@@ -81,7 +112,7 @@
 }
 
 .dashboard__subtitle {
-  font-family: 'Outfit', system-ui, sans-serif;
+  font-family: "Outfit", system-ui, sans-serif;
   font-size: 13px;
   font-weight: 400;
   color: var(--color-text-tertiary);
@@ -125,7 +156,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-full);
   font-size: 13.5px;
-  font-family: 'Outfit', system-ui, sans-serif;
+  font-family: "Outfit", system-ui, sans-serif;
   font-weight: 400;
   color: var(--color-text-primary);
   background: var(--color-bg-primary);
@@ -141,7 +172,9 @@
 
 .dashboard__search-input:focus {
   border-color: var(--color-text-primary);
-  box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.06), var(--shadow-sm);
+  box-shadow:
+    0 0 0 3px rgba(17, 17, 17, 0.06),
+    var(--shadow-sm);
   width: 250px;
 }
 
@@ -187,7 +220,7 @@
   color: #fff;
   font-size: 9px;
   font-weight: 700;
-  font-family: 'Outfit', system-ui, sans-serif;
+  font-family: "Outfit", system-ui, sans-serif;
   border-radius: 999px;
   min-width: 15px;
   height: 15px;
@@ -211,7 +244,7 @@
   border: 1px solid var(--color-text-primary);
   border-radius: var(--radius-sm);
   font-size: 13px;
-  font-family: 'Outfit', system-ui, sans-serif;
+  font-family: "Outfit", system-ui, sans-serif;
   font-weight: 600;
   letter-spacing: 0.2px;
   color: #ffffff;
@@ -245,7 +278,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   font-size: 13px;
-  font-family: 'Outfit', system-ui, sans-serif;
+  font-family: "Outfit", system-ui, sans-serif;
   font-weight: 500;
   color: var(--color-text-secondary);
   cursor: pointer;
@@ -269,7 +302,7 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .dashboard__status {
-  font-family: 'Outfit', system-ui, sans-serif;
+  font-family: "Outfit", system-ui, sans-serif;
   font-size: 14px;
   color: var(--color-text-secondary);
   text-align: center;
@@ -304,15 +337,33 @@
   animation: cardReveal 380ms cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 
-.dashboard__grid .dept-card:nth-child(1)  { animation-delay: 20ms;  }
-.dashboard__grid .dept-card:nth-child(2)  { animation-delay: 55ms;  }
-.dashboard__grid .dept-card:nth-child(3)  { animation-delay: 90ms;  }
-.dashboard__grid .dept-card:nth-child(4)  { animation-delay: 125ms; }
-.dashboard__grid .dept-card:nth-child(5)  { animation-delay: 160ms; }
-.dashboard__grid .dept-card:nth-child(6)  { animation-delay: 195ms; }
-.dashboard__grid .dept-card:nth-child(7)  { animation-delay: 225ms; }
-.dashboard__grid .dept-card:nth-child(8)  { animation-delay: 255ms; }
-.dashboard__grid .dept-card:nth-child(n+9){ animation-delay: 280ms; }
+.dashboard__grid .dept-card:nth-child(1) {
+  animation-delay: 20ms;
+}
+.dashboard__grid .dept-card:nth-child(2) {
+  animation-delay: 55ms;
+}
+.dashboard__grid .dept-card:nth-child(3) {
+  animation-delay: 90ms;
+}
+.dashboard__grid .dept-card:nth-child(4) {
+  animation-delay: 125ms;
+}
+.dashboard__grid .dept-card:nth-child(5) {
+  animation-delay: 160ms;
+}
+.dashboard__grid .dept-card:nth-child(6) {
+  animation-delay: 195ms;
+}
+.dashboard__grid .dept-card:nth-child(7) {
+  animation-delay: 225ms;
+}
+.dashboard__grid .dept-card:nth-child(8) {
+  animation-delay: 255ms;
+}
+.dashboard__grid .dept-card:nth-child(n + 9) {
+  animation-delay: 280ms;
+}
 
 @keyframes cardReveal {
   from {
@@ -387,8 +438,12 @@
 }
 
 @keyframes overlayIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .fav-modal {
@@ -401,7 +456,7 @@
   max-height: 80vh;
   display: flex;
   flex-direction: column;
-  font-family: 'Outfit', system-ui, sans-serif;
+  font-family: "Outfit", system-ui, sans-serif;
   animation: modalIn 250ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
 }
 
@@ -566,7 +621,7 @@
   align-items: center;
   text-align: center;
   gap: 12px;
-  font-family: 'Outfit', system-ui, sans-serif;
+  font-family: "Outfit", system-ui, sans-serif;
   animation: modalIn 250ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
 }
 
@@ -605,7 +660,7 @@
   border: none;
   border-radius: var(--radius-sm);
   font-size: 13px;
-  font-family: 'Outfit', system-ui, sans-serif;
+  font-family: "Outfit", system-ui, sans-serif;
   font-weight: 600;
   letter-spacing: 0.2px;
   cursor: pointer;
