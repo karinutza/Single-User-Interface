@@ -52,6 +52,37 @@
   font-family: "Outfit", system-ui, sans-serif;
   transform-origin: center center;
   animation: zoom-out-from-card 320ms cubic-bezier(0, 0, 0.2, 1) both;
+  transform-origin: center center;
+  animation: zoom-out-from-card 320ms cubic-bezier(0, 0, 0.2, 1) both;
+}
+
+/* ── Navigation exit animation ───────────────────────────────────────────── */
+
+@keyframes zoom-out-from-card {
+  0% {
+    transform: scale(1.12);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes zoom-into-card {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.12);
+    opacity: 0;
+  }
+}
+
+.dashboard--navigating {
+  animation: zoom-into-card 320ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  pointer-events: none;
 }
 
 /* ── Navigation exit animation ───────────────────────────────────────────── */

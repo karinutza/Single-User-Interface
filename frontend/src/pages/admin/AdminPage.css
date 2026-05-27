@@ -60,9 +60,14 @@
   position: relative;
   z-index: 1;
   padding: 2rem;
+  position: relative;
+  z-index: 1;
+  padding: 2rem;
 }
 
 .adp-content {
+  max-width: 1200px;
+  margin: 0 auto;
   max-width: 1200px;
   margin: 0 auto;
 }
@@ -264,9 +269,12 @@
 
 .adp-table-wrapper {
   overflow-x: auto;
+  overflow-x: auto;
 }
 
 .adp-table {
+  width: 100%;
+  border-collapse: collapse;
   width: 100%;
   border-collapse: collapse;
 }
@@ -301,6 +309,7 @@
   background: var(--adp-bg-2);
 }
 .adp-table-row:last-child {
+  border-bottom: none;
   border-bottom: none;
 }
 
@@ -467,6 +476,9 @@
 }
 
 @keyframes adp-spin {
+  to {
+    transform: rotate(360deg);
+  }
   to {
     transform: rotate(360deg);
   }

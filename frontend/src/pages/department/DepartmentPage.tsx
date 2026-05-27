@@ -30,6 +30,16 @@ const COLORS = [
   "#85C1E2",
   "#F8B88B",
   "#A8D5BA",
+  "#FF6B6B",
+  "#4ECDC4",
+  "#45B7D1",
+  "#FFA07A",
+  "#98D8C8",
+  "#F7DC6F",
+  "#BB8FCE",
+  "#85C1E2",
+  "#F8B88B",
+  "#A8D5BA",
 ];
 
 function getInitials(name: string): string {
@@ -42,6 +52,9 @@ function getInitials(name: string): string {
 }
 
 function getColorForEntry(name: string): string {
+  const hash = name
+    .split("")
+    .reduce((acc, char) => acc + char.charCodeAt(0), 0);
   const hash = name
     .split("")
     .reduce((acc, char) => acc + char.charCodeAt(0), 0);
