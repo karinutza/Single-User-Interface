@@ -174,18 +174,17 @@ INSERT INTO AppUsers (Email, PasswordHash, FirstName, LastName, UserRole, IsActi
 ('user2@example.com',  '$2b$10$8gaEHkhwD6XIU3X.X/tNq.K.fdv5zK07q30Gy6BLcTuSxl2mzdCny', 'Diana',   'User',  'user',  1, 1);
 
 -- Departments (top-level, Ids 1–11)
-INSERT INTO Departments (Name, ImageUrl, IsActive) VALUES
-('Materials',    'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=400&h=300&fit=crop&q=60', 1),  -- 1
-('Quality',      'https://images.unsplash.com/photo-1581092921461-eab62e97a780?w=400&h=300&fit=crop&q=60', 1),  -- 2
-('Engineering',  'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=400&h=300&fit=crop&q=60', 1),  -- 3
-('Finance',      'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=400&h=300&fit=crop&q=60', 1),  -- 4
-('HR',           'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=400&h=300&fit=crop&q=60', 1),  -- 5
-('CI',           'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=400&h=300&fit=crop&q=60', 1),  -- 6
-('Production',   'https://images.unsplash.com/photo-1565043589221-1a6fd9ae45c7?w=400&h=300&fit=crop&q=60', 1),  -- 7
-('IT',           'https://images.unsplash.com/photo-1518770660439-4636190af475?w=400&h=300&fit=crop&q=60', 1),  -- 8
-('General',      'https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=400&h=300&fit=crop&q=60', 1),  -- 9
-('Admin',        'https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=400&h=300&fit=crop&q=60', 1),  -- 10
-('HSE',          'https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=400&h=300&fit=crop&q=60', 1);  -- 11
+INSERT INTO Departments (Name, Description, ImageUrl, IsActive) VALUES
+('Materials',    'Procurement, inbound/outbound logistics, inventory and supplier management.',          'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=400&h=300&fit=crop&q=60', 1),  -- 1
+('Quality',      'Quality assurance, corrective actions, audits and compliance processes.',              'https://images.unsplash.com/photo-1581092921461-eab62e97a780?w=400&h=300&fit=crop&q=60', 1),  -- 2
+('Engineering',  'Equipment maintenance, process engineering, monitoring and technical documentation.', 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=400&h=300&fit=crop&q=60', 1),  -- 3
+('Finance',      'Invoicing, financial reporting and accounting operations.',                            'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=400&h=300&fit=crop&q=60', 1),  -- 4
+('HR',           'Payroll, personnel administration and employee records.',                              'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=400&h=300&fit=crop&q=60', 1),  -- 5
+('CI',           'Continuous improvement initiatives, cost reduction tracking and KPIs.',               'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=400&h=300&fit=crop&q=60', 1),  -- 6
+('Production',   'Manufacturing operations, client-specific lines and production reporting.',            'https://images.unsplash.com/photo-1565043589221-1a6fd9ae45c7?w=400&h=300&fit=crop&q=60', 1),  -- 7
+('IT',           'Infrastructure, security, access control, helpdesk and IT asset management.',         'https://images.unsplash.com/photo-1518770660439-4636190af475?w=400&h=300&fit=crop&q=60', 1),  -- 8
+('General',      'Cross-departmental tools, e-learning platforms and shared applications.',             'https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=400&h=300&fit=crop&q=60', 1),  -- 9
+('HSE',          'Health, safety and environmental compliance, risk management and reporting.',          'https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=400&h=300&fit=crop&q=60', 1);  -- 11
 
 -- Production subdepartments (Ids 12–13, ParentDepartmentId = 7)
 INSERT INTO Departments (Name, ParentDepartmentId, IsActive) VALUES
@@ -200,17 +199,12 @@ INSERT INTO Departments (Name, ParentDepartmentId, IsActive) VALUES
 ('Client GHI', 12, 1),  -- 17
 ('Client JKL', 12, 1);  -- 18
 
--- Admin subdepartments (Ids 19–21, ParentDepartmentId = 10)
-INSERT INTO Departments (Name, ParentDepartmentId, IsActive) VALUES
-('Department Management', 10, 1),  -- 19
-('User Management',       10, 1),  -- 20
-('Activity History',      10, 1);  -- 21
 
 -- Categories (Ids 1–3)
 INSERT INTO Categories (Name, Description, IsActive) VALUES
 ('Cloud', 'Cloud and internally-hosted web applications',   1),  -- 1
 ('Local', 'Applications installed locally on the machine', 1),  -- 2
-('KE Internal', 'Internal Keint applications',               1);  -- 3
+('KE Internal', 'Internal KE applications',               1);  -- 3
 
 -- Entries
 INSERT INTO Entries (Name, Description, LogoUrl, TargetUrl, EntryType, DepartmentId, CategoryId, IsActive) VALUES

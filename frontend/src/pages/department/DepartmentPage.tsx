@@ -157,6 +157,19 @@ export default function DepartmentPage() {
   if (error) return <div className="dept-page__error">{error}</div>;
   if (!dept) return null;
 
+  const activeIndex =
+    activeCategoryId != null
+      ? categories.findIndex((c) => c.id === activeCategoryId)
+      : -1;
+  const activeDesc =
+    activeIndex >= 0 ? categories[activeIndex]?.description : undefined;
+  const descAlign: "left" | "center" | "right" =
+    activeIndex <= 0
+      ? "left"
+      : activeIndex >= categories.length - 1
+        ? "right"
+        : "center";
+
   return (
     <div className="dept-page">
       {/* Header */}
@@ -203,27 +216,37 @@ export default function DepartmentPage() {
       {/* Category filter — segmented control, leaf depts only */}
       {categories.length > 0 && children.length === 0 && (
         <section className="dept-page__section">
-          <div className="dept-page__segment" ref={segmentRef}>
-            {pillStyle && (
-              <span
-                className="dept-page__segment-pill"
-                style={{ left: pillStyle.left, width: pillStyle.width }}
-              />
-            )}
-            {categories.map((cat) => (
-              <button
-                key={cat.id}
-                className={`dept-page__segment-btn${activeCategoryId === cat.id ? " dept-page__segment-btn--active" : ""}`}
-                onClick={() => handleCategorySelect(cat.id)}
+          <div className="dept-page__segment-wrap">
+            <div className="dept-page__segment" ref={segmentRef}>
+              {pillStyle && (
+                <span
+                  className="dept-page__segment-pill"
+                  style={{ left: pillStyle.left, width: pillStyle.width }}
+                />
+              )}
+              {categories.map((cat) => (
+                <button
+                  key={cat.id}
+                  className={`dept-page__segment-btn${activeCategoryId === cat.id ? " dept-page__segment-btn--active" : ""}`}
+                  onClick={() => handleCategorySelect(cat.id)}
+                >
+                  {cat.name}
+                </button>
+              ))}
+            </div>
+            {activeDesc && (
+              <p
+                key={slideKey}
+                className={`dept-page__cat-desc dept-page__cat-desc--slide-${slideDir}`}
+                style={{ textAlign: descAlign }}
               >
-                {cat.name}
-              </button>
-            ))}
+                {activeDesc}
+              </p>
+            )}
           </div>
         </section>
       )}
 
-      {/* Entries / apps area */}
       <section className="dept-page__section">
         {entries.length > 0 ? (
           <div

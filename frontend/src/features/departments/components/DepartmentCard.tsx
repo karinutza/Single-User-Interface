@@ -81,11 +81,18 @@ export default function DepartmentCard({
       tabIndex={0}
       onKeyDown={(e) => e.key === "Enter" && onClick()}
     >
-      {department.imageUrl && (
+      {department.imageUrl ? (
         <img src={department.imageUrl} alt="" className="dept-card__image" />
+      ) : (
+        <div className="dept-card__image-placeholder" />
       )}
       <div className="dept-card__header">
-        <span className="dept-card__name">{department.name}</span>
+        <div className="dept-card__text">
+          <span className="dept-card__name">{department.name}</span>
+          {department.description && (
+            <span className="dept-card__desc">{department.description}</span>
+          )}
+        </div>
         <span className="dept-card__chevron" aria-hidden="true">
           ›
         </span>

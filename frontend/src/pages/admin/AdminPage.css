@@ -1,538 +1,573 @@
 /* ── Layout ─────────────────────────────────────────────────── */
 .adp-container {
-    min-height: 100vh;
-    background-color: #f8f7f4;
-    position: relative;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  min-height: 100vh;
+  background-color: #f8f7f4;
+  position: relative;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .adp-background {
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at 20% 50%, rgba(79, 172, 254, 0.1) 0%, transparent 50%);
-    pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 20% 50%,
+    rgba(79, 172, 254, 0.1) 0%,
+    transparent 50%
+  );
+  pointer-events: none;
 }
 
 .adp-wrapper {
-    position: relative;
-    z-index: 1;
-    padding: 2rem;
+  position: relative;
+  z-index: 1;
+  padding: 2rem;
 }
 
 .adp-content {
-    max-width: 1200px;
-    margin: 0 auto;
+  max-width: 1200px;
+  margin: 0 auto;
 }
 
 /* ── Header ─────────────────────────────────────────────────── */
 .adp-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 2rem;
-    gap: 2rem;
-    flex-wrap: wrap;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 2rem;
+  gap: 2rem;
+  flex-wrap: wrap;
 }
 
 .adp-header-left {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 
 .adp-title {
-    font-size: 32px;
-    font-weight: 600;
-    margin: 0;
-    color: #1f2937;
+  font-size: 32px;
+  font-weight: 600;
+  margin: 0;
+  color: #1f2937;
 }
 
 .adp-subtitle {
-    font-size: 15px;
-    color: #6b7280;
-    margin: 0;
+  font-size: 15px;
+  color: #6b7280;
+  margin: 0;
 }
 
 .adp-header-right {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    flex-wrap: wrap;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
 }
 
 .adp-header-stats {
-    display: flex;
-    gap: 1rem;
+  display: flex;
+  gap: 1rem;
 }
 
 .adp-stat-card {
-    background-color: #ffffff;
-    padding: 1rem 1.5rem;
-    border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-    min-width: 120px;
-    text-align: center;
+  background-color: #ffffff;
+  padding: 1rem 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  min-width: 120px;
+  text-align: center;
 }
 
 .adp-stat-number {
-    font-size: 24px;
-    font-weight: 700;
-    color: #4f7cfe;
-    margin: 0 0 0.25rem 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: #4f7cfe;
+  margin: 0 0 0.25rem 0;
 }
 
 .adp-stat-label {
-    font-size: 13px;
-    color: #6b7280;
-    margin: 0;
+  font-size: 13px;
+  color: #6b7280;
+  margin: 0;
 }
 
 /* ── Add button ─────────────────────────────────────────────── */
 .adp-add-button {
-    padding: 0.75rem 1.25rem;
-    background-color: #4f7cfe;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
-    white-space: nowrap;
+  padding: 0.75rem 1.25rem;
+  background-color: #4f7cfe;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  white-space: nowrap;
 }
 
 .adp-add-button:hover {
-    background-color: #3d5fd1;
+  background-color: #3d5fd1;
 }
 
 /* ── Table ──────────────────────────────────────────────────── */
 .adp-table-container {
-    background-color: #ffffff;
-    border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-    overflow: hidden;
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
 }
 
 .adp-table-wrapper {
-    overflow-x: auto;
+  overflow-x: auto;
 }
 
 .adp-table {
-    width: 100%;
-    border-collapse: collapse;
+  width: 100%;
+  border-collapse: collapse;
 }
 
 .adp-table-header-row {
-    border-bottom: 2px solid #e5e7eb;
+  border-bottom: 2px solid #e5e7eb;
 }
 
 .adp-table-cell {
-    padding: 1rem 1.5rem;
-    font-size: 14px;
-    color: #1f2937;
+  padding: 1rem 1.5rem;
+  font-size: 14px;
+  color: #1f2937;
 }
 
 .adp-table-header {
-    background-color: #f9fafb;
-    font-weight: 600;
-    text-align: left;
+  background-color: #f9fafb;
+  font-weight: 600;
+  text-align: left;
 }
 
 .adp-table-row {
-    border-bottom: 1px solid #e5e7eb;
-    transition: background-color 0.2s ease;
+  border-bottom: 1px solid #e5e7eb;
+  transition: background-color 0.2s ease;
 }
 
 .adp-table-row:hover {
-    background-color: #f9fafb;
+  background-color: #f9fafb;
 }
 
 .adp-table-row:last-child {
-    border-bottom: none;
+  border-bottom: none;
 }
 
 .adp-description-text {
-    color: #6b7280;
-    font-size: 13px;
-    max-width: 260px;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+  color: #6b7280;
+  font-size: 13px;
+  max-width: 260px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .adp-empty-cell {
-    color: #d1d5db;
-    font-style: italic;
+  color: #d1d5db;
+  font-style: italic;
 }
 
 /* ── Badges ─────────────────────────────────────────────────── */
 .adp-badge {
-    display: inline-block;
-    padding: 0.25rem 0.75rem;
-    border-radius: 12px;
-    font-size: 12px;
-    font-weight: 500;
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .adp-badge--active {
-    background-color: #dcfce7;
-    color: #166534;
+  background-color: #dcfce7;
+  color: #166534;
 }
 
 .adp-badge--inactive {
-    background-color: #f3f4f6;
-    color: #6b7280;
+  background-color: #f3f4f6;
+  color: #6b7280;
 }
 
 /* ── Action buttons ─────────────────────────────────────────── */
 .adp-actions {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
 }
 
 .adp-edit-button {
-    padding: 0.4rem 0.9rem;
-    background-color: #4f7cfe;
-    color: white;
-    border: none;
-    border-radius: 6px;
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
+  padding: 0.4rem 0.9rem;
+  background-color: #4f7cfe;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
 }
 
 .adp-edit-button:hover {
-    background-color: #3d5fd1;
+  background-color: #3d5fd1;
 }
 
 .adp-delete-button {
-    padding: 0.4rem 0.9rem;
-    background-color: #fee2e2;
-    color: #991b1b;
-    border: none;
-    border-radius: 6px;
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
+  padding: 0.4rem 0.9rem;
+  background-color: #fee2e2;
+  color: #991b1b;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
 }
 
 .adp-delete-button:hover {
-    background-color: #fecaca;
+  background-color: #fecaca;
 }
 
 /* ── Inline delete confirm ──────────────────────────────────── */
 .adp-confirm-actions {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
 }
 
 .adp-confirm-label {
-    font-size: 13px;
-    color: #6b7280;
-    white-space: nowrap;
+  font-size: 13px;
+  color: #6b7280;
+  white-space: nowrap;
 }
 
 .adp-confirm-yes {
-    padding: 0.4rem 0.9rem;
-    background-color: #ef4444;
-    color: white;
-    border: none;
-    border-radius: 6px;
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
+  padding: 0.4rem 0.9rem;
+  background-color: #ef4444;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
 }
 
 .adp-confirm-yes:hover {
-    background-color: #dc2626;
+  background-color: #dc2626;
 }
 
 .adp-confirm-no {
-    padding: 0.4rem 0.9rem;
-    background-color: #f3f4f6;
-    color: #1f2937;
-    border: none;
-    border-radius: 6px;
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
+  padding: 0.4rem 0.9rem;
+  background-color: #f3f4f6;
+  color: #1f2937;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
 }
 
 .adp-confirm-no:hover {
-    background-color: #e5e7eb;
+  background-color: #e5e7eb;
 }
 
 /* ── Loading ────────────────────────────────────────────────── */
 .adp-loading-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 4rem 2rem;
-    color: #6b7280;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 2rem;
+  color: #6b7280;
 }
 
 @keyframes adp-spin {
-    to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .adp-spinner {
-    width: 40px;
-    height: 40px;
-    border: 3px solid #e5e7eb;
-    border-top-color: #4f7cfe;
-    border-radius: 50%;
-    margin-bottom: 1rem;
-    animation: adp-spin 0.6s linear infinite;
+  width: 40px;
+  height: 40px;
+  border: 3px solid #e5e7eb;
+  border-top-color: #4f7cfe;
+  border-radius: 50%;
+  margin-bottom: 1rem;
+  animation: adp-spin 0.6s linear infinite;
 }
 
 /* ── Empty state ────────────────────────────────────────────── */
 .adp-empty-state {
-    background-color: #ffffff;
-    border-radius: 12px;
-    padding: 4rem 2rem;
-    text-align: center;
-    color: #6b7280;
+  background-color: #ffffff;
+  border-radius: 12px;
+  padding: 4rem 2rem;
+  text-align: center;
+  color: #6b7280;
 }
 
 .adp-empty-icon {
-    font-size: 48px;
-    margin-bottom: 1rem;
+  font-size: 48px;
+  margin-bottom: 1rem;
 }
 
 .adp-empty-title {
-    font-size: 18px;
-    font-weight: 600;
-    color: #1f2937;
-    margin: 0 0 0.5rem 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #1f2937;
+  margin: 0 0 0.5rem 0;
 }
 
 .adp-empty-text {
-    font-size: 14px;
-    color: #6b7280;
-    margin: 0;
+  font-size: 14px;
+  color: #6b7280;
+  margin: 0;
 }
 
 /* ── Error ──────────────────────────────────────────────────── */
 .adp-error-message {
-    display: flex;
-    gap: 0.75rem;
-    padding: 0.75rem 1rem;
-    background-color: #fee2e2;
-    border-radius: 8px;
-    font-size: 13px;
-    color: #991b1b;
-    margin-bottom: 1rem;
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background-color: #fee2e2;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #991b1b;
+  margin-bottom: 1rem;
 }
 
 .adp-error-icon {
-    font-size: 16px;
+  font-size: 16px;
 }
 
 /* ── Modal ──────────────────────────────────────────────────── */
 .adp-modal-overlay {
-    position: fixed;
-    inset: 0;
-    background-color: rgba(0, 0, 0, 0.5);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
-    padding: 2rem;
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 2rem;
 }
 
 .adp-modal {
-    background-color: #ffffff;
-    border-radius: 12px;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-    max-width: 500px;
-    width: 100%;
-    max-height: 90vh;
-    overflow: auto;
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+  max-width: 500px;
+  width: 100%;
+  max-height: 90vh;
+  overflow: auto;
 }
 
 .adp-modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 1.5rem;
-    border-bottom: 1px solid #e5e7eb;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem;
+  border-bottom: 1px solid #e5e7eb;
 }
 
 .adp-modal-title {
-    font-size: 20px;
-    font-weight: 600;
-    color: #1f2937;
-    margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: #1f2937;
+  margin: 0;
 }
 
 .adp-close-button {
-    background: none;
-    border: none;
-    font-size: 24px;
-    cursor: pointer;
-    color: #6b7280;
-    transition: color 0.2s ease;
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: #6b7280;
+  transition: color 0.2s ease;
 }
 
 .adp-close-button:hover {
-    color: #1f2937;
+  color: #1f2937;
 }
 
 .adp-modal-content {
-    padding: 1.5rem;
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
 }
 
 .adp-modal-footer {
-    display: flex;
-    gap: 1rem;
-    padding: 1.5rem;
-    border-top: 1px solid #e5e7eb;
-    justify-content: flex-end;
+  display: flex;
+  gap: 1rem;
+  padding: 1.5rem;
+  border-top: 1px solid #e5e7eb;
+  justify-content: flex-end;
 }
 
 /* ── Form ───────────────────────────────────────────────────── */
 .adp-field-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 
 .adp-label {
-    font-size: 14px;
-    font-weight: 500;
-    color: #1f2937;
+  font-size: 14px;
+  font-weight: 500;
+  color: #1f2937;
 }
 
 .adp-input,
 .adp-select {
-    padding: 0.75rem;
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
-    font-size: 14px;
-    background-color: #ffffff;
-    outline: none;
-    box-sizing: border-box;
-    transition: border-color 0.2s ease;
-    width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 14px;
+  background-color: #ffffff;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease;
+  width: 100%;
 }
 
 .adp-input:focus,
 .adp-select:focus {
-    border-color: #4f7cfe;
+  border-color: #4f7cfe;
 }
 
 .adp-textarea {
-    min-height: 80px;
-    font-family: inherit;
-    resize: vertical;
+  min-height: 80px;
+  font-family: inherit;
+  resize: vertical;
 }
 
 .adp-checkbox-group {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .adp-checkbox {
-    width: 16px;
-    height: 16px;
-    cursor: pointer;
-    accent-color: #4f7cfe;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: #4f7cfe;
 }
 
 .adp-checkbox-label {
-    font-size: 14px;
-    color: #1f2937;
-    cursor: pointer;
+  font-size: 14px;
+  color: #1f2937;
+  cursor: pointer;
+}
+/* ── Tab panel slide animation ──────────────────────────────────────── */
+@keyframes adp-slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes adp-slide-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
+.adp-tab-panel--right {
+  animation: adp-slide-in-right 220ms cubic-bezier(0.25, 0, 0.25, 1) both;
+}
+.adp-tab-panel--left {
+  animation: adp-slide-in-left 220ms cubic-bezier(0.25, 0, 0.25, 1) both;
+}
 /* ── Tabs ───────────────────────────────────────────────────── */
 .adp-tabs {
-    display: flex;
-    gap: 0;
-    margin-bottom: 2rem;
-    border-bottom: 2px solid #e5e7eb;
+  display: flex;
+  gap: 0;
+  margin-bottom: 2rem;
+  border-bottom: 2px solid #e5e7eb;
 }
 
 .adp-tab {
-    padding: 0.75rem 1.5rem;
-    background: none;
-    border: none;
-    border-bottom: 2px solid transparent;
-    margin-bottom: -2px;
-    font-size: 15px;
-    font-weight: 500;
-    color: #6b7280;
-    cursor: pointer;
-    transition: color 0.2s ease, border-color 0.2s ease;
+  padding: 0.75rem 1.5rem;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #6b7280;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .adp-tab:hover {
-    color: #1f2937;
+  color: #1f2937;
 }
 
 .adp-tab--active {
-    color: #4f7cfe;
-    border-bottom-color: #4f7cfe;
+  color: #4f7cfe;
+  border-bottom-color: #4f7cfe;
 }
 
 /* ── Role badges ─────────────────────────────────────────────── */
 .adp-badge--admin {
-    background-color: #dbeafe;
-    color: #1e40af;
+  background-color: #dbeafe;
+  color: #1e40af;
 }
 
 .adp-badge--user {
-    background-color: #ede9fe;
-    color: #5b21b6;
+  background-color: #ede9fe;
+  color: #5b21b6;
 }
 
 /* ── Buttons ────────────────────────────────────────────────── */
 .adp-cancel-button {
-    padding: 0.75rem 1.5rem;
-    background-color: #f3f4f6;
-    color: #1f2937;
-    border: none;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
+  padding: 0.75rem 1.5rem;
+  background-color: #f3f4f6;
+  color: #1f2937;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
 }
 
 .adp-cancel-button:hover {
-    background-color: #e5e7eb;
+  background-color: #e5e7eb;
 }
 
 .adp-save-button {
-    padding: 0.75rem 1.5rem;
-    background-color: #4f7cfe;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
+  padding: 0.75rem 1.5rem;
+  background-color: #4f7cfe;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
 }
 
 .adp-save-button:hover:not(:disabled) {
-    background-color: #3d5fd1;
+  background-color: #3d5fd1;
 }
 
 .adp-save-button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
+  opacity: 0.6;
+  cursor: not-allowed;
 }
