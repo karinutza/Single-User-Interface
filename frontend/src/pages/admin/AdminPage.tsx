@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useSearch } from "@tanstack/react-router";
+import { useSearch, useNavigate } from "@tanstack/react-router";
 import "./AdminPage.css";
 import HistoryActivityPage from "../history/HistoryActivityPage";
 import type { Department } from "../../features/departments/types";
@@ -73,6 +73,7 @@ const EMPTY_USER_FORM: UserFormData = {
 };
 
 export default function AdminPage() {
+  const navigate = useNavigate();
   const search = useSearch({ from: "/_authenticated/admin" });
   const initialTab = (
     ["departments", "users", "categories", "history"] as const
@@ -371,6 +372,16 @@ export default function AdminPage() {
 
       <div className="adp-wrapper">
         <div className="adp-content">
+          {/* Top bar */}
+          <div className="adp-topbar">
+            <button
+              className="adp-back-btn"
+              onClick={() => navigate({ to: "/dashboard" })}
+            >
+              ← Dashboard
+            </button>
+          </div>
+
           {/* Tabs */}
           <div className="adp-tabs">
             <button

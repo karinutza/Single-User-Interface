@@ -1,8 +1,9 @@
-﻿import { useEffect, useState } from "react";
+﻿import { useEffect, useState, useCallback } from "react";
 import { useParams, useNavigate, useSearch } from "@tanstack/react-router";
 import { getDepartments, getDepartment } from "../../features/departments/api";
 import { getCategories } from "../../features/categories/api";
 import { getEntriesByDepartment } from "../../features/entries/api";
+import { getMyFavorites, addFavorite, removeFavorite } from "../../features/favorites/api";
 import type { Department } from "../../features/departments/types";
 import type { Category } from "../../features/categories/types";
 import type { Entry } from "../../features/entries/types";
@@ -69,6 +70,7 @@ export default function DepartmentPage() {
   const [activeCategoryId, setActiveCategoryId] = useState<number | null>(
     selectedCategoryId ?? null,
   );
+  const [favoriteIds, setFavoriteIds] = useState<Set<number>>(new Set());
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -85,7 +87,32 @@ export default function DepartmentPage() {
         setError(err instanceof Error ? err.message : "Failed to load"),
       )
       .finally(() => setIsLoading(false));
+
+    getMyFavorites()
+      .then((favs) => setFavoriteIds(new Set(favs.map((f) => Number(f.id)))))
+      .catch(() => {});
   }, [deptId]);
+
+  const toggleFavorite = useCallback(async (entryId: number, e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const wasFavorited = favoriteIds.has(entryId);
+    setFavoriteIds((prev) => {
+      const next = new Set(prev);
+      if (wasFavorited) next.delete(entryId); else next.add(entryId);
+      return next;
+    });
+    try {
+      if (wasFavorited) await removeFavorite(entryId);
+      else await addFavorite(entryId);
+    } catch {
+      setFavoriteIds((prev) => {
+        const next = new Set(prev);
+        if (wasFavorited) next.add(entryId); else next.delete(entryId);
+        return next;
+      });
+    }
+  }, [favoriteIds]);
 
   // Sync activeCategoryId when URL param changes
   useEffect(() => {
@@ -191,6 +218,14 @@ export default function DepartmentPage() {
                       <p className="dept-page__entry-desc">{entry.description}</p>
                     )}
                   </div>
+                  <button
+                    className={`dept-page__entry-fav${favoriteIds.has(Number(entry.id)) ? " dept-page__entry-fav--active" : ""}`}
+                    onClick={(e) => toggleFavorite(Number(entry.id), e)}
+                    title={favoriteIds.has(Number(entry.id)) ? "Remove from favorites" : "Add to favorites"}
+                    aria-pressed={favoriteIds.has(Number(entry.id))}
+                  >
+                    {favoriteIds.has(Number(entry.id)) ? "★" : "☆"}
+                  </button>
                   <span className="dept-page__entry-arrow">→</span>
                 </a>
               ))}

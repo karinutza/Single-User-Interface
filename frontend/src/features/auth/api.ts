@@ -31,7 +31,7 @@ export async function login(email: string, password: string): Promise<User> {
 }
 
 export async function logout(): Promise<void> {
-    const refreshToken = localStorage.getItem('refreshToken');
+    const refreshToken = getCookie('refreshToken');
     try {
         await apiClient('/auth/logout', {
             method: 'POST',

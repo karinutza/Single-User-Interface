@@ -262,3 +262,31 @@
 .dept-page__entry-card:hover .dept-page__entry-arrow {
   opacity: 1;
 }
+
+.dept-page__entry-fav {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  font-size: 18px;
+  color: #9ca3af;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: color 150ms, background 150ms;
+  z-index: 1;
+}
+
+.dept-page__entry-fav:hover {
+  color: #f59e0b;
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.dept-page__entry-fav--active {
+  color: #f59e0b;
+}
