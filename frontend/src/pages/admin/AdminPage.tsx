@@ -82,6 +82,12 @@ export default function AdminPage() {
     : "departments";
   const [activeTab, setActiveTab] = useState<Tab>(initialTab);
 
+  const switchTab = (tab: Tab) => {
+    setActiveTab(tab);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    navigate({ to: "/admin", search: { tab } as any, replace: true });
+  };
+
   // ── Department state ─────────────────────────────────────────
   const [departments, setDepartments] = useState<Department[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -386,25 +392,25 @@ export default function AdminPage() {
           <div className="adp-tabs">
             <button
               className={`adp-tab ${activeTab === "departments" ? "adp-tab--active" : ""}`}
-              onClick={() => setActiveTab("departments")}
+              onClick={() => switchTab("departments")}
             >
               Departments
             </button>
             <button
               className={`adp-tab ${activeTab === "users" ? "adp-tab--active" : ""}`}
-              onClick={() => setActiveTab("users")}
+              onClick={() => switchTab("users")}
             >
               Users
             </button>
             <button
               className={`adp-tab ${activeTab === "categories" ? "adp-tab--active" : ""}`}
-              onClick={() => setActiveTab("categories")}
+              onClick={() => switchTab("categories")}
             >
               Categories
             </button>
             <button
               className={`adp-tab ${activeTab === "history" ? "adp-tab--active" : ""}`}
-              onClick={() => setActiveTab("history")}
+              onClick={() => switchTab("history")}
             >
               History
             </button>
