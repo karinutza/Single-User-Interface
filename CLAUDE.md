@@ -153,7 +153,6 @@ The MSSQL connection is fully env-var driven. Switching from Docker (dev) to a s
 
 - [ ] **Input validation** — no request body validation exists yet. Add `zod` (or `express-validator`) schemas in controllers for all auth and user endpoints. Missing/malformed fields currently reach the service layer unchecked.
 - [ ] **Email delivery for password reset** — `POST /api/auth/forgot-password` currently returns the raw reset token in the response body. In production the token must be emailed and never returned over the wire.
-- [ ] **Rate limiting on login** — `POST /api/auth/login` has no brute-force protection. Add `express-rate-limit` (or similar) scoped to auth routes.
 
 ### Nice to have
 
