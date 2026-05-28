@@ -23,10 +23,17 @@ import {
   updateCategory,
   deleteCategory,
 } from "../../features/categories/api";
+import type { Entry } from "../../features/entries/types";
+import {
+  getAllEntries,
+  createEntry,
+  updateEntry,
+  deleteEntry,
+} from "../../features/entries/api";
 
-type Tab = "departments" | "users" | "categories" | "auditLogs";
+type Tab = "departments" | "users" | "categories" | "entries" | "auditLogs";
 
-const TAB_ORDER: Tab[] = ["departments", "users", "categories", "auditLogs"];
+const TAB_ORDER: Tab[] = ["departments", "users", "categories", "entries", "auditLogs"];
 
 interface DeptFormData {
   name: string;
@@ -52,6 +59,16 @@ interface CategoryFormData {
   isActive: boolean;
 }
 
+interface EntryFormData {
+  name: string;
+  description: string;
+  logoUrl: string;
+  targetUrl: string;
+  departmentId: string;
+  categoryId: string;
+  isActive: boolean;
+}
+
 const EMPTY_DEPT_FORM: DeptFormData = {
   name: "",
   description: "",
@@ -74,11 +91,21 @@ const EMPTY_USER_FORM: UserFormData = {
   isActive: true,
 };
 
+const EMPTY_ENTRY_FORM: EntryFormData = {
+  name: "",
+  description: "",
+  logoUrl: "",
+  targetUrl: "",
+  departmentId: "",
+  categoryId: "",
+  isActive: true,
+};
+
 export default function AdminPage() {
   const navigate = useNavigate();
   const search = useSearch({ from: "/_authenticated/admin" });
   const initialTab = (
-    ["departments", "users", "categories", "auditLogs"] as const
+    ["departments", "users", "categories", "entries", "auditLogs"] as const
   ).includes(search.tab as Tab)
     ? (search.tab as Tab)
     : "departments";
@@ -128,6 +155,17 @@ export default function AdminPage() {
   const [isSavingUser, setIsSavingUser] = useState(false);
   const [deleteUserId, setDeleteUserId] = useState<string | null>(null);
 
+  // ── Entry state ──────────────────────────────────────────────
+  const [entries, setEntries] = useState<Entry[]>([]);
+  const [isLoadingEntries, setIsLoadingEntries] = useState(true);
+  const [showEntryModal, setShowEntryModal] = useState(false);
+  const [editingEntry, setEditingEntry] = useState<Entry | null>(null);
+  const [entryFormData, setEntryFormData] =
+    useState<EntryFormData>(EMPTY_ENTRY_FORM);
+  const [entryError, setEntryError] = useState("");
+  const [isSavingEntry, setIsSavingEntry] = useState(false);
+  const [deleteEntryId, setDeleteEntryId] = useState<number | null>(null);
+
   useEffect(() => {
     getDepartments()
       .then(setDepartments)
@@ -143,6 +181,11 @@ export default function AdminPage() {
       .then(setCategories)
       .catch(() => setCategoryError("Failed to load categories"))
       .finally(() => setIsLoadingCategories(false));
+
+    getAllEntries()
+      .then(setEntries)
+      .catch(() => setEntryError("Failed to load entries"))
+      .finally(() => setIsLoadingEntries(false));
   }, []);
 
   // ── Department handlers ──────────────────────────────────────
@@ -375,10 +418,97 @@ export default function AdminPage() {
     }
   };
 
+  // ── Entry handlers ───────────────────────────────────────────
+  const handleAddEntryClick = () => {
+    setEditingEntry(null);
+    setEntryFormData(EMPTY_ENTRY_FORM);
+    setEntryError("");
+    setShowEntryModal(true);
+  };
+
+  const handleEditEntryClick = (entry: Entry) => {
+    setEditingEntry(entry);
+    setEntryFormData({
+      name: entry.name,
+      description: entry.description ?? "",
+      logoUrl: entry.logoUrl ?? "",
+      targetUrl: entry.targetUrl,
+      departmentId: String(entry.departmentId),
+      categoryId: entry.categoryId ? String(entry.categoryId) : "",
+      isActive: entry.isActive,
+    });
+    setEntryError("");
+    setShowEntryModal(true);
+  };
+
+  const handleSaveEntry = async () => {
+    if (!entryFormData.name.trim()) {
+      setEntryError("Name is required");
+      return;
+    }
+    if (!entryFormData.targetUrl.trim()) {
+      setEntryError("Target URL is required");
+      return;
+    }
+    if (!entryFormData.departmentId) {
+      setEntryError("Department is required");
+      return;
+    }
+    try {
+      setIsSavingEntry(true);
+      const payload = {
+        name: entryFormData.name.trim(),
+        targetUrl: entryFormData.targetUrl.trim(),
+        departmentId: Number(entryFormData.departmentId),
+        description: entryFormData.description.trim() || undefined,
+        logoUrl: entryFormData.logoUrl.trim() || undefined,
+        categoryId: entryFormData.categoryId
+          ? Number(entryFormData.categoryId)
+          : null,
+        isActive: entryFormData.isActive,
+      };
+      if (editingEntry) {
+        const updated = await updateEntry(editingEntry.id, payload);
+        setEntries((prev) =>
+          prev.map((e) => (e.id === updated.id ? updated : e)),
+        );
+      } else {
+        const created = await createEntry(payload);
+        setEntries((prev) => [...prev, created]);
+      }
+      setShowEntryModal(false);
+      setEditingEntry(null);
+      setEntryError("");
+    } catch {
+      setEntryError("Failed to save entry");
+    } finally {
+      setIsSavingEntry(false);
+    }
+  };
+
+  const handleCloseEntryModal = () => {
+    setShowEntryModal(false);
+    setEditingEntry(null);
+    setEntryError("");
+  };
+
+  const handleDeleteEntryConfirm = async () => {
+    if (deleteEntryId === null) return;
+    try {
+      await deleteEntry(deleteEntryId);
+      setEntries((prev) => prev.filter((e) => e.id !== deleteEntryId));
+    } catch {
+      setEntryError("Failed to delete entry");
+    } finally {
+      setDeleteEntryId(null);
+    }
+  };
+
   const parentOptions = departments.filter((d) => d.id !== editingDept?.id);
   const activeDepts = departments.filter((d) => d.isActive).length;
   const activeUsers = users.filter((u) => u.isActive).length;
   const activeCategories = categories.filter((c) => c.isActive).length;
+  const activeEntries = entries.filter((e) => e.isActive).length;
 
   return (
     <div className="adp-container">
@@ -415,6 +545,12 @@ export default function AdminPage() {
               onClick={() => switchTab("categories")}
             >
               Categories
+            </button>
+            <button
+              className={`adp-tab ${activeTab === "entries" ? "adp-tab--active" : ""}`}
+              onClick={() => switchTab("entries")}
+            >
+              Apps &amp; Links
             </button>
             <button
               className={`adp-tab ${activeTab === "auditLogs" ? "adp-tab--active" : ""}`}
@@ -728,6 +864,167 @@ export default function AdminPage() {
                       </p>
                     </div>
                   )}
+              </>
+            )}
+
+          {/* ── Entries tab ─────────────────────────────────────── */}
+            {activeTab === "entries" && (
+              <>
+                <div className="adp-header">
+                  <div className="adp-header-left">
+                    <h1 className="adp-title">Apps &amp; Links</h1>
+                    <p className="adp-subtitle">
+                      Manage entries, apps, and links
+                    </p>
+                  </div>
+                  <div className="adp-header-right">
+                    <div className="adp-header-stats">
+                      <div className="adp-stat-card">
+                        <div className="adp-stat-number">{entries.length}</div>
+                        <div className="adp-stat-label">Total</div>
+                      </div>
+                      <div className="adp-stat-card">
+                        <div className="adp-stat-number">{activeEntries}</div>
+                        <div className="adp-stat-label">Active</div>
+                      </div>
+                    </div>
+                    <button
+                      className="adp-add-button"
+                      onClick={handleAddEntryClick}
+                    >
+                      + Add Entry
+                    </button>
+                  </div>
+                </div>
+
+                {!isLoadingEntries && entryError && !showEntryModal && (
+                  <div className="adp-error-message">
+                    <span className="adp-error-icon">&#9888;</span>
+                    <span>{entryError}</span>
+                  </div>
+                )}
+
+                {isLoadingEntries && (
+                  <div className="adp-loading-container">
+                    <div className="adp-spinner" />
+                    <p>Loading entries...</p>
+                  </div>
+                )}
+
+                {!isLoadingEntries && entries.length > 0 && (
+                  <div className="adp-table-container">
+                    <div className="adp-table-wrapper">
+                      <table className="adp-table">
+                        <thead>
+                          <tr className="adp-table-header-row">
+                            <th className="adp-table-cell adp-table-header">
+                              Name
+                            </th>
+                            <th className="adp-table-cell adp-table-header">
+                              Target URL
+                            </th>
+                            <th className="adp-table-cell adp-table-header">
+                              Department
+                            </th>
+                            <th className="adp-table-cell adp-table-header">
+                              Category
+                            </th>
+                            <th className="adp-table-cell adp-table-header">
+                              Status
+                            </th>
+                            <th className="adp-table-cell adp-table-header">
+                              Actions
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {entries.map((entry) => (
+                            <tr key={entry.id} className="adp-table-row">
+                              <td className="adp-table-cell">{entry.name}</td>
+                              <td className="adp-table-cell">
+                                <span
+                                  className="adp-description-text"
+                                  title={entry.targetUrl}
+                                >
+                                  {entry.targetUrl.length > 40
+                                    ? entry.targetUrl.slice(0, 40) + "…"
+                                    : entry.targetUrl}
+                                </span>
+                              </td>
+                              <td className="adp-table-cell">
+                                {entry.departmentName ?? (
+                                  <span className="adp-empty-cell">—</span>
+                                )}
+                              </td>
+                              <td className="adp-table-cell">
+                                {entry.categoryName ? (
+                                  entry.categoryName
+                                ) : (
+                                  <span className="adp-empty-cell">—</span>
+                                )}
+                              </td>
+                              <td className="adp-table-cell">
+                                <span
+                                  className={`adp-badge ${entry.isActive ? "adp-badge--active" : "adp-badge--inactive"}`}
+                                >
+                                  {entry.isActive ? "Active" : "Inactive"}
+                                </span>
+                              </td>
+                              <td className="adp-table-cell">
+                                {deleteEntryId === entry.id ? (
+                                  <div className="adp-confirm-actions">
+                                    <span className="adp-confirm-label">
+                                      Delete?
+                                    </span>
+                                    <button
+                                      className="adp-confirm-yes"
+                                      onClick={handleDeleteEntryConfirm}
+                                    >
+                                      Confirm
+                                    </button>
+                                    <button
+                                      className="adp-confirm-no"
+                                      onClick={() => setDeleteEntryId(null)}
+                                    >
+                                      Cancel
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <div className="adp-actions">
+                                    <button
+                                      className="adp-edit-button"
+                                      onClick={() => handleEditEntryClick(entry)}
+                                    >
+                                      Edit
+                                    </button>
+                                    <button
+                                      className="adp-delete-button"
+                                      onClick={() =>
+                                        setDeleteEntryId(Number(entry.id))
+                                      }
+                                    >
+                                      Delete
+                                    </button>
+                                  </div>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+
+                {!isLoadingEntries && entries.length === 0 && !entryError && (
+                  <div className="adp-empty-state">
+                    <div className="adp-empty-icon">&#128279;</div>
+                    <h3 className="adp-empty-title">No entries yet</h3>
+                    <p className="adp-empty-text">
+                      Click "Add Entry" to create the first one.
+                    </p>
+                  </div>
+                )}
               </>
             )}
 
@@ -1179,6 +1476,183 @@ export default function AdminPage() {
           </div>
         </div>
       )}
+      {/* ── Entry modal ────────────────────────────────────────────── */}
+      {showEntryModal && (
+        <div className="adp-modal-overlay" onClick={handleCloseEntryModal}>
+          <div className="adp-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="adp-modal-header">
+              <h2 className="adp-modal-title">
+                {editingEntry ? "Edit Entry" : "Add Entry"}
+              </h2>
+              <button
+                className="adp-close-button"
+                onClick={handleCloseEntryModal}
+              >
+                &#10005;
+              </button>
+            </div>
+
+            {entryError && (
+              <div
+                className="adp-error-message"
+                style={{ margin: "0 1.5rem", marginTop: "1rem" }}
+              >
+                <span className="adp-error-icon">&#9888;</span>
+                <span>{entryError}</span>
+              </div>
+            )}
+
+            <div className="adp-modal-content">
+              <div className="adp-field-group">
+                <label className="adp-label">Name *</label>
+                <input
+                  type="text"
+                  value={entryFormData.name}
+                  onChange={(e) =>
+                    setEntryFormData({ ...entryFormData, name: e.target.value })
+                  }
+                  className="adp-input"
+                  placeholder="Entry name"
+                />
+              </div>
+
+              <div className="adp-field-group">
+                <label className="adp-label">Target URL *</label>
+                <input
+                  type="url"
+                  value={entryFormData.targetUrl}
+                  onChange={(e) =>
+                    setEntryFormData({
+                      ...entryFormData,
+                      targetUrl: e.target.value,
+                    })
+                  }
+                  className="adp-input"
+                  placeholder="https://..."
+                />
+              </div>
+
+              <div className="adp-field-group">
+                <label className="adp-label">Department *</label>
+                <select
+                  value={entryFormData.departmentId}
+                  onChange={(e) =>
+                    setEntryFormData({
+                      ...entryFormData,
+                      departmentId: e.target.value,
+                    })
+                  }
+                  className="adp-select"
+                >
+                  <option value="">Select department</option>
+                  {departments
+                    .filter((d) => d.isActive)
+                    .map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.name}
+                      </option>
+                    ))}
+                </select>
+              </div>
+
+              <div className="adp-field-group">
+                <label className="adp-label">Category</label>
+                <select
+                  value={entryFormData.categoryId}
+                  onChange={(e) =>
+                    setEntryFormData({
+                      ...entryFormData,
+                      categoryId: e.target.value,
+                    })
+                  }
+                  className="adp-select"
+                >
+                  <option value="">None</option>
+                  {categories
+                    .filter((c) => c.isActive)
+                    .map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                </select>
+              </div>
+
+              <div className="adp-field-group">
+                <label className="adp-label">Description</label>
+                <textarea
+                  value={entryFormData.description}
+                  onChange={(e) =>
+                    setEntryFormData({
+                      ...entryFormData,
+                      description: e.target.value,
+                    })
+                  }
+                  className="adp-input adp-textarea"
+                  placeholder="Optional description"
+                />
+              </div>
+
+              <div className="adp-field-group">
+                <label className="adp-label">Logo URL</label>
+                <input
+                  type="url"
+                  value={entryFormData.logoUrl}
+                  onChange={(e) =>
+                    setEntryFormData({
+                      ...entryFormData,
+                      logoUrl: e.target.value,
+                    })
+                  }
+                  className="adp-input"
+                  placeholder="https://... (optional)"
+                />
+              </div>
+
+              <div className="adp-field-group">
+                <label className="adp-label">Status</label>
+                <div className="adp-checkbox-group">
+                  <input
+                    id="adp-entry-active-checkbox"
+                    type="checkbox"
+                    checked={entryFormData.isActive}
+                    onChange={(e) =>
+                      setEntryFormData({
+                        ...entryFormData,
+                        isActive: e.target.checked,
+                      })
+                    }
+                    className="adp-checkbox"
+                  />
+                  <label
+                    htmlFor="adp-entry-active-checkbox"
+                    className="adp-checkbox-label"
+                  >
+                    Active
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div className="adp-modal-footer">
+              <button
+                className="adp-cancel-button"
+                onClick={handleCloseEntryModal}
+              >
+                Cancel
+              </button>
+              <button
+                className="adp-save-button"
+                onClick={handleSaveEntry}
+                disabled={isSavingEntry}
+              >
+                {isSavingEntry ? "Saving…" : "Save"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* ── Category modal ─────────────────────────────────────────── */}
       {showCategoryModal && (
         <div className="adp-modal-overlay" onClick={handleCloseCategoryModal}>

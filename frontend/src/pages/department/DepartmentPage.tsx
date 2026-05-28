@@ -321,25 +321,27 @@ export default function DepartmentPage() {
                     <EntryLogo entry={entry} />
                   </div>
                   <div className="dept-page__entry-content">
-                    <h3 className="dept-page__entry-name">{entry.name}</h3>
+                    <div className="dept-page__entry-name-row">
+                      <h3 className="dept-page__entry-name">{entry.name}</h3>
+                      <button
+                        className={`dept-page__entry-fav${favoriteIds.has(Number(entry.id)) ? " dept-page__entry-fav--active" : ""}`}
+                        onClick={(e) => toggleFavorite(Number(entry.id), e)}
+                        title={
+                          favoriteIds.has(Number(entry.id))
+                            ? "Remove from favorites"
+                            : "Add to favorites"
+                        }
+                        aria-pressed={favoriteIds.has(Number(entry.id))}
+                      >
+                        {favoriteIds.has(Number(entry.id)) ? "★" : "☆"}
+                      </button>
+                    </div>
                     {entry.description && (
                       <p className="dept-page__entry-desc">
                         {entry.description}
                       </p>
                     )}
                   </div>
-                  <button
-                    className={`dept-page__entry-fav${favoriteIds.has(Number(entry.id)) ? " dept-page__entry-fav--active" : ""}`}
-                    onClick={(e) => toggleFavorite(Number(entry.id), e)}
-                    title={
-                      favoriteIds.has(Number(entry.id))
-                        ? "Remove from favorites"
-                        : "Add to favorites"
-                    }
-                    aria-pressed={favoriteIds.has(Number(entry.id))}
-                  >
-                    {favoriteIds.has(Number(entry.id)) ? "★" : "☆"}
-                  </button>
                   <span className="dept-page__entry-arrow">→</span>
                 </a>
               ))}

@@ -29,13 +29,12 @@ export const entriesRepository = {
       .input('Description', sql.NVarChar, data.description || null)
       .input('LogoUrl', sql.NVarChar, data.logoUrl || null)
       .input('TargetUrl', sql.NVarChar, data.targetUrl)
-      .input('EntryType', sql.NVarChar, data.entryType)
       .input('DepartmentId', sql.Int, data.departmentId)
       .input('CategoryId', sql.Int, data.categoryId || null)
       .query(`
-        INSERT INTO Entries (Name, Description, LogoUrl, TargetUrl, EntryType, DepartmentId, CategoryId)
+        INSERT INTO Entries (Name, Description, LogoUrl, TargetUrl, DepartmentId, CategoryId)
         OUTPUT INSERTED.*
-        VALUES (@Name, @Description, @LogoUrl, @TargetUrl, @EntryType, @DepartmentId, @CategoryId)
+        VALUES (@Name, @Description, @LogoUrl, @TargetUrl, @DepartmentId, @CategoryId)
       `);
     return result.recordset[0];
   },
@@ -48,7 +47,6 @@ export const entriesRepository = {
       .input('Description', sql.NVarChar, data.description || null)
       .input('LogoUrl', sql.NVarChar, data.logoUrl || null)
       .input('TargetUrl', sql.NVarChar, data.targetUrl || null)
-      .input('EntryType', sql.NVarChar, data.entryType || null)
       .input('DepartmentId', sql.Int, data.departmentId || null)
       .input('CategoryId', sql.Int, data.categoryId || null)
       .input('IsActive', sql.Bit, data.isActive !== undefined ? data.isActive : null)
@@ -58,7 +56,6 @@ export const entriesRepository = {
             Description = ISNULL(@Description, Description),
             LogoUrl = ISNULL(@LogoUrl, LogoUrl),
             TargetUrl = ISNULL(@TargetUrl, TargetUrl),
-            EntryType = ISNULL(@EntryType, EntryType),
             DepartmentId = ISNULL(@DepartmentId, DepartmentId),
             CategoryId = ISNULL(@CategoryId, CategoryId),
             IsActive = ISNULL(@IsActive, IsActive),

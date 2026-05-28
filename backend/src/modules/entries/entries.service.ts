@@ -13,8 +13,8 @@ export const entriesService = {
   },
 
   async createEntry(data: any) {
-    if (!data.name || !data.targetUrl || !data.departmentId || !data.entryType) {
-      throw new ApiError(400, "Câmpurile Name, TargetUrl, EntryType și DepartmentId sunt obligatorii.");
+    if (!data.name || !data.targetUrl || !data.departmentId) {
+      throw new ApiError(400, "Câmpurile Name, TargetUrl și DepartmentId sunt obligatorii.");
     }
     return await entriesRepository.create(data);
   },

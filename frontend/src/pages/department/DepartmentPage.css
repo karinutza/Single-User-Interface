@@ -303,11 +303,19 @@
   gap: 6px;
 }
 
+.dept-page__entry-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .dept-page__entry-name {
   margin: 0;
   font-size: 15px;
   font-weight: 600;
   color: #111827;
+  flex: 1;
+  min-width: 0;
 }
 
 .dept-page__entry-desc {
@@ -335,24 +343,22 @@
 }
 
 .dept-page__entry-fav {
-  position: absolute;
-  bottom: 12px;
-  right: 12px;
-  width: 28px;
-  height: 28px;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
   background: transparent;
   border: none;
-  font-size: 18px;
+  font-size: 16px;
   color: #9ca3af;
   cursor: pointer;
   border-radius: 6px;
+  padding: 0;
   transition:
     color 150ms,
     background 150ms;
-  z-index: 1;
 }
 
 .dept-page__entry-fav:hover {

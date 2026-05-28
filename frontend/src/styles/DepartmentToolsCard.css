@@ -127,7 +127,7 @@
 .department-tool-header {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: center;
     gap: 0.5rem;
 }
 
@@ -138,6 +138,7 @@
     color: #1f2937;
     line-height: 1.3;
     flex: 1;
+    min-width: 0;
 }
 
 .department-tool-favorite {

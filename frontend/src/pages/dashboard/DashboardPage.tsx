@@ -64,7 +64,6 @@ export default function DashboardPage() {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [showAccessDenied, setShowAccessDenied] = useState(false);
   const [showFavorites, setShowFavorites] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [navigating, setNavigating] = useState(false);
@@ -92,7 +91,7 @@ export default function DashboardPage() {
   }, []);
 
   const rootDepartments = departments
-    .filter((d) => d.parentId == null)
+    .filter((d) => d.parentId == null && d.name.toLowerCase() !== "admin")
     .sort((a, b) => {
       if (a.name.toLowerCase() === "general") return -1;
       if (b.name.toLowerCase() === "general") return 1;
@@ -106,15 +105,6 @@ export default function DashboardPage() {
     : [];
 
   const handleCardClick = (dept: Department) => {
-    if (dept.name.toLowerCase() === "admin") {
-      if (admin) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        navigateTo(() => navigate({ to: "/admin", search: {} as any }));
-      } else {
-        setShowAccessDenied(true);
-      }
-      return;
-    }
     navigateTo(() =>
       navigate({
         to: "/department/$id",
@@ -124,24 +114,7 @@ export default function DashboardPage() {
     );
   };
 
-  const ADMIN_TAB_MAP: Record<string, string> = {
-    "user management": "users",
-    "department management": "departments",
-    "activity history": "history",
-  };
-
   const handleChildClick = (child: Department) => {
-    const parent = departments.find((d) => d.id === child.parentId);
-    if (parent?.name.toLowerCase() === "admin") {
-      if (!admin) {
-        setShowAccessDenied(true);
-        return;
-      }
-      const tab = ADMIN_TAB_MAP[child.name.toLowerCase()] ?? "departments";
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      navigateTo(() => navigate({ to: "/admin", search: { tab } as any }));
-      return;
-    }
     navigateTo(() =>
       navigate({
         to: "/department/$id",
@@ -239,7 +212,7 @@ export default function DashboardPage() {
               className="dashboard__admin-btn"
               onClick={() => navigate({ to: "/admin", search: {} as any })}
             >
-              Admin
+              Admin Panel
             </button>
           )}
           <button className="dashboard__logout-btn" onClick={handleLogout}>
@@ -305,9 +278,6 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {showAccessDenied && (
-        <AccessDeniedModal onClose={() => setShowAccessDenied(false)} />
-      )}
       {showFavorites && (
         <FavoritesModal
           favorites={favorites}
@@ -400,48 +370,3 @@ function FavoritesModal({
   );
 }
 
-// ── Access Denied Modal ────────────────────────────────────────
-
-function AccessDeniedModal({ onClose }: { onClose: () => void }) {
-  return (
-    <div className="access-denied-overlay" onClick={onClose}>
-      <div className="access-denied-modal" onClick={(e) => e.stopPropagation()}>
-        <div className="access-denied-modal__icon" aria-hidden="true">
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <rect
-              x="5"
-              y="11"
-              width="14"
-              height="10"
-              rx="2"
-              stroke="currentColor"
-              strokeWidth="1.6"
-            />
-            <path
-              d="M8 11V7C8 4.79 9.79 3 12 3C14.21 3 16 4.79 16 7V11"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-            />
-            <circle cx="12" cy="16" r="1.25" fill="currentColor" />
-          </svg>
-        </div>
-        <h2 className="access-denied-modal__title">Access Restricted</h2>
-        <p className="access-denied-modal__message">
-          You don&apos;t have permission to access the Admin area.
-          <br />
-          Contact an administrator if you need access.
-        </p>
-        <button className="access-denied-modal__btn" onClick={onClose}>
-          Got it
-        </button>
-      </div>
-    </div>
-  );
-}

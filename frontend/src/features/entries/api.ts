@@ -8,9 +8,10 @@ function mapEntry(e: Record<string, unknown>): Entry {
         description: e.Description as string | undefined,
         logoUrl: e.LogoUrl as string | undefined,
         targetUrl: e.TargetUrl as string,
-        entryType: (e.EntryType as string).toLowerCase() as 'app' | 'link' | 'request' | 'reporting' | 'web' | 'internal',
         departmentId: Number(e.DepartmentId),
         categoryId: e.CategoryId ? Number(e.CategoryId) : undefined,
+        departmentName: e.DepartmentName as string | undefined,
+        categoryName: e.CategoryName as string | undefined,
         isActive: Boolean(e.IsActive),
         createdAt: e.CreatedAt as string,
         updatedAt: e.UpdatedAt as string,
@@ -37,14 +38,32 @@ export async function getEntry(id: string | number): Promise<Entry> {
     return mapEntry(entry);
 }
 
-export async function createEntry(_data: Omit<Entry, 'id' | 'createdAt' | 'updatedAt'>): Promise<Entry> {
-    throw new Error('Entry creation not yet implemented');
+type EntryPayload = {
+    name: string;
+    targetUrl: string;
+    departmentId: number;
+    description?: string;
+    logoUrl?: string;
+    categoryId?: number | null;
+    isActive?: boolean;
+};
+
+export async function createEntry(data: EntryPayload): Promise<Entry> {
+    const raw = await apiClient<Record<string, unknown>>('/entries', {
+        method: 'POST',
+        body: JSON.stringify(data),
+    });
+    return mapEntry(raw);
 }
 
-export async function updateEntry(_id: string | number, _data: Partial<Omit<Entry, 'id' | 'createdAt' | 'updatedAt'>>): Promise<Entry> {
-    throw new Error('Entry update not yet implemented');
+export async function updateEntry(id: string | number, data: Partial<EntryPayload>): Promise<Entry> {
+    const raw = await apiClient<Record<string, unknown>>(`/entries/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(data),
+    });
+    return mapEntry(raw);
 }
 
-export async function deleteEntry(_id: string | number): Promise<void> {
-    throw new Error('Entry deletion not yet implemented');
+export async function deleteEntry(id: string | number): Promise<void> {
+    await apiClient<void>(`/entries/${id}`, { method: 'DELETE' });
 }
