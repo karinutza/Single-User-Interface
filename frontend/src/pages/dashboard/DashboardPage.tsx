@@ -9,6 +9,7 @@ import { getMyFavorites } from "../../features/favorites/api";
 import type { FavoriteEntry } from "../../features/favorites/types";
 import { getAllEntries } from "../../features/entries/api";
 import type { Entry } from "../../features/entries/types";
+import { trackEntryOpen } from "../../features/entryUsageLogs/api";
 import { useAuth } from "../../features/auth/hooks";
 import { isAdmin } from "../../lib/utils";
 import "./DashboardPage.css";
@@ -87,7 +88,9 @@ export default function DashboardPage() {
 
     getMyFavorites()
       .then(setFavorites)
-      .catch(() => {});
+      .catch((err) => {
+        console.error("Failed to load favorites:", err);
+      });
   }, []);
 
   const rootDepartments = departments
@@ -137,6 +140,10 @@ export default function DashboardPage() {
         search: { category: categoryId } as any,
       }),
     );
+  };
+
+  const handleEntryOpen = (entryId: number) => {
+    void trackEntryOpen(entryId).catch(() => {});
   };
 
   return (
@@ -244,6 +251,7 @@ export default function DashboardPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="dashboard__search-item"
+                  onClick={() => handleEntryOpen(Number(entry.id))}
                 >
                   <div
                     className="dashboard__search-item-logo"
@@ -281,6 +289,7 @@ export default function DashboardPage() {
       {showFavorites && (
         <FavoritesModal
           favorites={favorites}
+          onEntryOpen={handleEntryOpen}
           onClose={() => setShowFavorites(false)}
         />
       )}
@@ -292,9 +301,11 @@ export default function DashboardPage() {
 
 function FavoritesModal({
   favorites,
+  onEntryOpen,
   onClose,
 }: {
   favorites: FavoriteEntry[];
+  onEntryOpen: (entryId: number) => void;
   onClose: () => void;
 }) {
   return (
@@ -339,6 +350,7 @@ function FavoritesModal({
                   rel="noopener noreferrer"
                   className="fav-modal__card"
                   title={fav.name}
+                  onClick={() => onEntryOpen(Number(fav.id))}
                 >
                   <div
                     className="fav-modal__logo"
@@ -369,4 +381,3 @@ function FavoritesModal({
     </div>
   );
 }
-

@@ -174,28 +174,6 @@
     color: #9ca3af;
 }
 
-.hap-details-column {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-    max-width: 280px;
-}
-
-.hap-description {
-    font-size: 13px;
-    color: #374151;
-}
-
-.hap-note {
-    font-size: 12px;
-    color: #6b7280;
-}
-
-.hap-note-label {
-    font-weight: 600;
-    color: #4b5563;
-}
-
 /* ── Loading ────────────────────────────────────────────────── */
 .hap-loading-container {
     display: flex;

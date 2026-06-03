@@ -7,8 +7,6 @@ export interface AuditLog {
     action: string;
     entityType: string;
     entityId: number | null;
-    details: string | null;
-    ipAddress: string | null;
     createdAt: string;
 }
 

@@ -176,7 +176,6 @@ export default function HistoryActivityPage() {
                                             <th className="hap-table-cell hap-table-header">Action</th>
                                             <th className="hap-table-cell hap-table-header">Entity</th>
                                             <th className="hap-table-cell hap-table-header">Timestamp</th>
-                                            <th className="hap-table-cell hap-table-header">Details</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -207,18 +206,6 @@ export default function HistoryActivityPage() {
                                                         <div className="hap-timestamp-column">
                                                             <div className="hap-time-relative">{formatDate(log.createdAt)}</div>
                                                             <div className="hap-time-absolute">{formatAbsoluteDate(log.createdAt)}</div>
-                                                        </div>
-                                                    </td>
-                                                    <td className="hap-table-cell">
-                                                        <div className="hap-details-column">
-                                                            {log.details && (
-                                                                <div className="hap-description">{log.details}</div>
-                                                            )}
-                                                            {log.ipAddress && (
-                                                                <div className="hap-note">
-                                                                    <span className="hap-note-label">IP:</span> {log.ipAddress}
-                                                                </div>
-                                                            )}
                                                         </div>
                                                     </td>
                                                 </tr>

@@ -30,10 +30,12 @@ import {
   updateEntry,
   deleteEntry,
 } from "../../features/entries/api";
+import { getMostUsedApps } from "../../features/entryUsageLogs/api";
+import type { MostUsedApp } from "../../features/entryUsageLogs/types";
 
-type Tab = "departments" | "users" | "categories" | "entries" | "auditLogs";
+type Tab = "departments" | "users" | "categories" | "entries" | "mostUsedApps" | "auditLogs";
 
-const TAB_ORDER: Tab[] = ["departments", "users", "categories", "entries", "auditLogs"];
+const TAB_ORDER: Tab[] = ["departments", "users", "categories", "entries", "mostUsedApps", "auditLogs"];
 
 interface DeptFormData {
   name: string;
@@ -105,7 +107,7 @@ export default function AdminPage() {
   const navigate = useNavigate();
   const search = useSearch({ from: "/_authenticated/admin" });
   const initialTab = (
-    ["departments", "users", "categories", "entries", "auditLogs"] as const
+    ["departments", "users", "categories", "entries", "mostUsedApps", "auditLogs"] as const
   ).includes(search.tab as Tab)
     ? (search.tab as Tab)
     : "departments";
@@ -165,6 +167,9 @@ export default function AdminPage() {
   const [entryError, setEntryError] = useState("");
   const [isSavingEntry, setIsSavingEntry] = useState(false);
   const [deleteEntryId, setDeleteEntryId] = useState<number | null>(null);
+  const [mostUsedApps, setMostUsedApps] = useState<MostUsedApp[]>([]);
+  const [isLoadingMostUsedApps, setIsLoadingMostUsedApps] = useState(false);
+  const [mostUsedAppsError, setMostUsedAppsError] = useState("");
 
   useEffect(() => {
     getDepartments()
@@ -187,6 +192,17 @@ export default function AdminPage() {
       .catch(() => setEntryError("Failed to load entries"))
       .finally(() => setIsLoadingEntries(false));
   }, []);
+
+  useEffect(() => {
+    if (activeTab !== "mostUsedApps") return;
+
+    setIsLoadingMostUsedApps(true);
+    setMostUsedAppsError("");
+    getMostUsedApps(50)
+      .then(setMostUsedApps)
+      .catch(() => setMostUsedAppsError("Failed to load most used apps"))
+      .finally(() => setIsLoadingMostUsedApps(false));
+  }, [activeTab]);
 
   // ── Department handlers ──────────────────────────────────────
   const handleAddClick = () => {
@@ -509,6 +525,7 @@ export default function AdminPage() {
   const activeUsers = users.filter((u) => u.isActive).length;
   const activeCategories = categories.filter((c) => c.isActive).length;
   const activeEntries = entries.filter((e) => e.isActive).length;
+  const mostUsedTotalOpens = mostUsedApps.reduce((acc, app) => acc + app.openCount, 0);
 
   return (
     <div className="adp-container">
@@ -551,6 +568,12 @@ export default function AdminPage() {
               onClick={() => switchTab("entries")}
             >
               Apps &amp; Links
+            </button>
+            <button
+              className={`adp-tab ${activeTab === "mostUsedApps" ? "adp-tab--active" : ""}`}
+              onClick={() => switchTab("mostUsedApps")}
+            >
+              Most Used Apps
             </button>
             <button
               className={`adp-tab ${activeTab === "auditLogs" ? "adp-tab--active" : ""}`}
@@ -1022,6 +1045,95 @@ export default function AdminPage() {
                     <h3 className="adp-empty-title">No entries yet</h3>
                     <p className="adp-empty-text">
                       Click "Add Entry" to create the first one.
+                    </p>
+                  </div>
+                )}
+              </>
+            )}
+
+          {/* ── Most Used Apps tab ──────────────────────────────── */}
+            {activeTab === "mostUsedApps" && (
+              <>
+                <div className="adp-header">
+                  <div className="adp-header-left">
+                    <h1 className="adp-title">Most Used Apps</h1>
+                    <p className="adp-subtitle">
+                      All-time ranking based on app open events
+                    </p>
+                  </div>
+                  <div className="adp-header-right">
+                    <div className="adp-header-stats">
+                      <div className="adp-stat-card">
+                        <div className="adp-stat-number">{mostUsedApps.length}</div>
+                        <div className="adp-stat-label">Ranked Apps</div>
+                      </div>
+                      <div className="adp-stat-card">
+                        <div className="adp-stat-number">{mostUsedTotalOpens}</div>
+                        <div className="adp-stat-label">Total Opens</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {!isLoadingMostUsedApps && mostUsedAppsError && (
+                  <div className="adp-error-message">
+                    <span className="adp-error-icon">&#9888;</span>
+                    <span>{mostUsedAppsError}</span>
+                  </div>
+                )}
+
+                {isLoadingMostUsedApps && (
+                  <div className="adp-loading-container">
+                    <div className="adp-spinner" />
+                    <p>Loading most used apps...</p>
+                  </div>
+                )}
+
+                {!isLoadingMostUsedApps && !mostUsedAppsError && mostUsedApps.length > 0 && (
+                  <div className="adp-table-container">
+                    <div className="adp-table-wrapper">
+                      <table className="adp-table">
+                        <thead>
+                          <tr className="adp-table-header-row">
+                            <th className="adp-table-cell adp-table-header">Rank</th>
+                            <th className="adp-table-cell adp-table-header">App</th>
+                            <th className="adp-table-cell adp-table-header">Department</th>
+                            <th className="adp-table-cell adp-table-header">Open Count</th>
+                            <th className="adp-table-cell adp-table-header">Last Opened</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {mostUsedApps.map((app, index) => (
+                            <tr key={app.entryId} className="adp-table-row">
+                              <td className="adp-table-cell">#{index + 1}</td>
+                              <td className="adp-table-cell">{app.entryName}</td>
+                              <td className="adp-table-cell">
+                                {app.departmentName ?? <span className="adp-empty-cell">—</span>}
+                              </td>
+                              <td className="adp-table-cell">{app.openCount}</td>
+                              <td className="adp-table-cell">
+                                {new Date(app.lastOpenedAt).toLocaleString("en-US", {
+                                  month: "short",
+                                  day: "numeric",
+                                  year: "numeric",
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                })}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+
+                {!isLoadingMostUsedApps && !mostUsedAppsError && mostUsedApps.length === 0 && (
+                  <div className="adp-empty-state">
+                    <div className="adp-empty-icon">&#128200;</div>
+                    <h3 className="adp-empty-title">No usage data yet</h3>
+                    <p className="adp-empty-text">
+                      App opens will appear here after users start launching entries.
                     </p>
                   </div>
                 )}

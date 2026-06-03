@@ -26,7 +26,7 @@ export const createUserHandler = asyncHandler(async (req: Request, res: Response
     departmentId?: number;
   };
   const user = await createUser({ email, password, firstName, lastName, role, jobTitle, phoneNumber, departmentId });
-  logEntry({ userId: req.user?.id ? parseInt(req.user.id, 10) : null, action: 'User Created', entityType: 'User', entityId: user.Id, details: JSON.stringify({ email }), ipAddress: req.ip });
+  logEntry({ userId: req.user?.id ? parseInt(req.user.id, 10) : null, action: 'User Created', entityType: 'User', entityId: user.Id });
   res.status(201).json(user);
 });
 
@@ -43,13 +43,13 @@ export const updateUserHandler = asyncHandler(async (req: Request, res: Response
     departmentId?: number;
   };
   const user = await updateUser(id, { email, firstName, lastName, role, isActive, jobTitle, phoneNumber, departmentId });
-  logEntry({ userId: req.user?.id ? parseInt(req.user.id, 10) : null, action: 'User Updated', entityType: 'User', entityId: id, ipAddress: req.ip });
+  logEntry({ userId: req.user?.id ? parseInt(req.user.id, 10) : null, action: 'User Updated', entityType: 'User', entityId: id });
   res.json(user);
 });
 
 export const deleteUser = asyncHandler(async (req: Request, res: Response) => {
   const id = parseInt(req.params.id as string, 10);
   await deactivateUser(id);
-  logEntry({ userId: req.user?.id ? parseInt(req.user.id, 10) : null, action: 'User Deactivated', entityType: 'User', entityId: id, ipAddress: req.ip });
+  logEntry({ userId: req.user?.id ? parseInt(req.user.id, 10) : null, action: 'User Deactivated', entityType: 'User', entityId: id });
   res.status(204).send();
 });

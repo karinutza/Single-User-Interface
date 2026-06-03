@@ -7,8 +7,6 @@ export interface AuditLogRow {
   Action: string;
   EntityType: string;
   EntityId: number | null;
-  Details: string | null;
-  IpAddress: string | null;
   CreatedAt: Date;
   FirstName: string | null;
   LastName: string | null;
@@ -20,8 +18,6 @@ export interface CreateAuditLogData {
   action: string;
   entityType: string;
   entityId?: number | null;
-  details?: string | null;
-  ipAddress?: string | null;
 }
 
 export interface AuditLogFilters {
@@ -40,11 +36,9 @@ export async function create(data: CreateAuditLogData): Promise<void> {
     .input('action', sql.NVarChar, data.action)
     .input('entityType', sql.NVarChar, data.entityType)
     .input('entityId', sql.Int, data.entityId ?? null)
-    .input('details', sql.NVarChar(sql.MAX), data.details ?? null)
-    .input('ipAddress', sql.NVarChar, data.ipAddress ?? null)
     .query(`
-      INSERT INTO AuditLogs (UserId, Action, EntityType, EntityId, Details, IpAddress)
-      VALUES (@userId, @action, @entityType, @entityId, @details, @ipAddress)
+      INSERT INTO AuditLogs (UserId, Action, EntityType, EntityId)
+      VALUES (@userId, @action, @entityType, @entityId)
     `);
 }
 
@@ -75,7 +69,7 @@ export async function findAll(filters: AuditLogFilters = {}): Promise<{ rows: Au
   const result = await req.query<AuditLogRow & { TotalCount: number }>(`
     SELECT
       al.Id, al.UserId, al.Action, al.EntityType, al.EntityId,
-      al.Details, al.IpAddress, al.CreatedAt,
+      al.CreatedAt,
       u.FirstName, u.LastName, u.Email,
       COUNT(*) OVER() AS TotalCount
     FROM AuditLogs al

@@ -6,7 +6,7 @@ import { logEntry } from '../auditLogs/auditLog.service';
 export const loginHandler = asyncHandler(async (req: Request, res: Response) => {
   const { email, password } = req.body as { email: string; password: string };
   const { userId, ...tokens } = await login(email, password);
-  logEntry({ userId, action: 'Login', entityType: 'Auth', ipAddress: req.ip });
+  logEntry({ userId, action: 'Login', entityType: 'Auth' });
   res.json(tokens);
 });
 

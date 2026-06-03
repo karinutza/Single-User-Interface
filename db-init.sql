@@ -10,6 +10,7 @@ GO
 -- Drop all tables in reverse FK dependency order
 IF OBJECT_ID('dbo.AuditLogs',            'U') IS NOT NULL DROP TABLE dbo.AuditLogs;
 IF OBJECT_ID('dbo.FavoriteEntries',       'U') IS NOT NULL DROP TABLE dbo.FavoriteEntries;
+IF OBJECT_ID('dbo.EntryUsageLogs',        'U') IS NOT NULL DROP TABLE dbo.EntryUsageLogs;
 IF OBJECT_ID('dbo.Entries',              'U') IS NOT NULL DROP TABLE dbo.Entries;
 IF OBJECT_ID('dbo.PasswordResetTokens',  'U') IS NOT NULL DROP TABLE dbo.PasswordResetTokens;
 IF OBJECT_ID('dbo.RefreshTokens',        'U') IS NOT NULL DROP TABLE dbo.RefreshTokens;
@@ -98,10 +99,6 @@ CREATE TABLE AuditLogs (
     EntityType NVARCHAR(100) NOT NULL,
     EntityId INT NULL,
 
-    Details NVARCHAR(MAX) NULL,
-
-    IpAddress NVARCHAR(100) NULL,
-
     CreatedAt DATETIME2 NOT NULL DEFAULT GETDATE(),
 
     CONSTRAINT FK_AuditLogs_User
@@ -159,6 +156,27 @@ CREATE TABLE FavoriteEntries (
     CONSTRAINT FK_FavoriteEntries_Entry
         FOREIGN KEY (EntryId) REFERENCES Entries(Id)
 );
+
+CREATE TABLE EntryUsageLogs (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+
+    EntryId INT NOT NULL,
+    UserId INT NULL,
+
+    OpenedAt DATETIME2 NOT NULL DEFAULT GETDATE(),
+
+    CONSTRAINT FK_EntryUsageLogs_Entry
+        FOREIGN KEY (EntryId) REFERENCES Entries(Id),
+
+    CONSTRAINT FK_EntryUsageLogs_User
+        FOREIGN KEY (UserId) REFERENCES AppUsers(Id)
+);
+
+CREATE INDEX IX_EntryUsageLogs_EntryId_OpenedAt
+    ON EntryUsageLogs (EntryId, OpenedAt DESC);
+
+CREATE INDEX IX_EntryUsageLogs_UserId_OpenedAt
+    ON EntryUsageLogs (UserId, OpenedAt DESC);
 
 -- Test users (2 admins, 2 basic users)
 -- admin1@example.com  / Admin@123!

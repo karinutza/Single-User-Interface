@@ -70,7 +70,12 @@ export const entriesRepository = {
     const pool = await getPool();
     await pool.request()
       .input('Id', sql.Int, parseInt(id))
-      .query('DELETE FROM Entries WHERE Id = @Id');
+      .query(`
+        UPDATE Entries
+        SET IsActive = 0,
+            UpdatedAt = GETDATE()
+        WHERE Id = @Id
+      `);
     return true;
   }
 };

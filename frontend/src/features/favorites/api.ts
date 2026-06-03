@@ -8,7 +8,6 @@ function mapFavoriteEntry(e: Record<string, unknown>): FavoriteEntry {
         description: e.Description as string | undefined,
         logoUrl: e.LogoUrl as string | undefined,
         targetUrl: e.TargetUrl as string,
-        entryType: (e.EntryType as string).toLowerCase() as FavoriteEntry['entryType'],
         departmentId: Number(e.DepartmentId),
         departmentName: e.DepartmentName as string,
         categoryId: e.CategoryId ? Number(e.CategoryId) : undefined,

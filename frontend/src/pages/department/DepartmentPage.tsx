@@ -14,6 +14,7 @@ import {
   addFavorite,
   removeFavorite,
 } from "../../features/favorites/api";
+import { trackEntryOpen } from "../../features/entryUsageLogs/api";
 import type { Department } from "../../features/departments/types";
 import type { Category } from "../../features/categories/types";
 import type { Entry } from "../../features/entries/types";
@@ -161,6 +162,10 @@ export default function DepartmentPage() {
     },
     [favoriteIds],
   );
+
+  const handleEntryOpen = useCallback((entryId: number) => {
+    void trackEntryOpen(entryId).catch(() => {});
+  }, []);
 
   // Sync activeCategoryId when URL param changes
   useEffect(() => {
@@ -316,6 +321,7 @@ export default function DepartmentPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="dept-page__entry-card"
+                  onClick={() => handleEntryOpen(Number(entry.id))}
                 >
                   <div className="dept-page__entry-logo">
                     <EntryLogo entry={entry} />

@@ -22,8 +22,6 @@ export const listAuditLogsHandler = asyncHandler(async (req: Request, res: Respo
     action: r.Action,
     entityType: r.EntityType,
     entityId: r.EntityId,
-    details: r.Details,
-    ipAddress: r.IpAddress,
     createdAt: r.CreatedAt,
   }));
 
