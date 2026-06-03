@@ -14,12 +14,10 @@ import {
 
 const router = Router();
 
-router.use(requireAuth);
-
 router.get('/',     getAllDepartmentsHandler);
 router.get('/:id',  validateParams(idParam), getDepartmentByIdHandler);
-router.post('/',    requireAdmin, validateBody(createDepartmentSchema), createDepartmentHandler);
-router.put('/:id',  requireAdmin, validateParams(idParam), validateBody(updateDepartmentSchema), updateDepartmentHandler);
-router.delete('/:id', requireAdmin, validateParams(idParam), deleteDepartmentHandler);
+router.post('/',    requireAuth, requireAdmin, validateBody(createDepartmentSchema), createDepartmentHandler);
+router.put('/:id',  requireAuth, requireAdmin, validateParams(idParam), validateBody(updateDepartmentSchema), updateDepartmentHandler);
+router.delete('/:id', requireAuth, requireAdmin, validateParams(idParam), deleteDepartmentHandler);
 
 export default router;

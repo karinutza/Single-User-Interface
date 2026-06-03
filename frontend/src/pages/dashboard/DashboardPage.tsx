@@ -51,7 +51,7 @@ function getGreeting(): string {
 
 export default function DashboardPage() {
   const navigate = useNavigate();
-  const { user, logout } = useAuth();
+  const { user, logout, isAuthenticated } = useAuth();
   const admin = isAdmin(user);
 
   const handleLogout = async () => {
@@ -86,11 +86,13 @@ export default function DashboardPage() {
       )
       .finally(() => setIsLoading(false));
 
-    getMyFavorites()
-      .then(setFavorites)
-      .catch((err) => {
-        console.error("Failed to load favorites:", err);
-      });
+    if (isAuthenticated) {
+      getMyFavorites()
+        .then(setFavorites)
+        .catch((err) => {
+          console.error("Failed to load favorites:", err);
+        });
+    }
   }, []);
 
   const rootDepartments = departments
@@ -190,30 +192,32 @@ export default function DashboardPage() {
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
-          <button
-            className={`dashboard__fav-btn${favorites.length > 0 ? " dashboard__fav-btn--has" : ""}`}
-            onClick={() => setShowFavorites(true)}
-            title="Favorites"
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 16 16"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
+          {isAuthenticated && (
+            <button
+              className={`dashboard__fav-btn${favorites.length > 0 ? " dashboard__fav-btn--has" : ""}`}
+              onClick={() => setShowFavorites(true)}
+              title="Favorites"
             >
-              <path
-                d="M8 2L9.8 6.2L14.5 6.6L11.1 9.6L12.1 14.2L8 11.7L3.9 14.2L4.9 9.6L1.5 6.6L6.2 6.2L8 2Z"
-                stroke="currentColor"
-                strokeWidth="1.4"
-                strokeLinejoin="round"
-                fill={favorites.length > 0 ? "currentColor" : "none"}
-              />
-            </svg>
-            {favorites.length > 0 && (
-              <span className="dashboard__fav-count">{favorites.length}</span>
-            )}
-          </button>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M8 2L9.8 6.2L14.5 6.6L11.1 9.6L12.1 14.2L8 11.7L3.9 14.2L4.9 9.6L1.5 6.6L6.2 6.2L8 2Z"
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                  strokeLinejoin="round"
+                  fill={favorites.length > 0 ? "currentColor" : "none"}
+                />
+              </svg>
+              {favorites.length > 0 && (
+                <span className="dashboard__fav-count">{favorites.length}</span>
+              )}
+            </button>
+          )}
           {admin && (
             <button
               className="dashboard__admin-btn"
@@ -222,9 +226,18 @@ export default function DashboardPage() {
               Admin Panel
             </button>
           )}
-          <button className="dashboard__logout-btn" onClick={handleLogout}>
-            Log out
-          </button>
+          {isAuthenticated ? (
+            <button className="dashboard__logout-btn" onClick={handleLogout}>
+              Log out
+            </button>
+          ) : (
+            <button
+              className="dashboard__logout-btn"
+              onClick={() => navigate({ to: "/login" })}
+            >
+              Log in
+            </button>
+          )}
         </div>
       </div>
 

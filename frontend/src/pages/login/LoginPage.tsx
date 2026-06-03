@@ -23,10 +23,8 @@ export default function LoginPage() {
 
     try {
       await login(email, password);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Login failed";
-      setError(message);
-      console.error("Login error:", err);
+    } catch {
+      setError("Invalid email or password.");
     } finally {
       setIsLoading(false);
     }
@@ -93,6 +91,14 @@ export default function LoginPage() {
               ) : (
                 "Sign in"
               )}
+            </button>
+
+            <button
+              type="button"
+              className="lp-guest-button"
+              onClick={() => navigate({ to: "/" })}
+            >
+              Continue without account
             </button>
           </form>
         </div>

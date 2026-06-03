@@ -15,6 +15,7 @@ import {
   removeFavorite,
 } from "../../features/favorites/api";
 import { trackEntryOpen } from "../../features/entryUsageLogs/api";
+import { useAuth } from "../../features/auth/hooks";
 import type { Department } from "../../features/departments/types";
 import type { Category } from "../../features/categories/types";
 import type { Entry } from "../../features/entries/types";
@@ -87,6 +88,7 @@ function EntryLogo({ entry }: { entry: Entry }) {
 }
 
 export default function DepartmentPage() {
+  const { isAuthenticated } = useAuth();
   const { id } = useParams({ from: "/_authenticated/department/$id" });
   const search = useSearch({ from: "/_authenticated/department/$id" });
   const selectedCategoryId = (search as { category?: number }).category;
@@ -132,9 +134,11 @@ export default function DepartmentPage() {
       )
       .finally(() => setIsLoading(false));
 
-    getMyFavorites()
-      .then((favs) => setFavoriteIds(new Set(favs.map((f) => Number(f.id)))))
-      .catch(() => {});
+    if (isAuthenticated) {
+      getMyFavorites()
+        .then((favs) => setFavoriteIds(new Set(favs.map((f) => Number(f.id)))))
+        .catch(() => {});
+    }
   }, [deptId]);
 
   const toggleFavorite = useCallback(
@@ -329,18 +333,20 @@ export default function DepartmentPage() {
                   <div className="dept-page__entry-content">
                     <div className="dept-page__entry-name-row">
                       <h3 className="dept-page__entry-name">{entry.name}</h3>
-                      <button
-                        className={`dept-page__entry-fav${favoriteIds.has(Number(entry.id)) ? " dept-page__entry-fav--active" : ""}`}
-                        onClick={(e) => toggleFavorite(Number(entry.id), e)}
-                        title={
-                          favoriteIds.has(Number(entry.id))
-                            ? "Remove from favorites"
-                            : "Add to favorites"
-                        }
-                        aria-pressed={favoriteIds.has(Number(entry.id))}
-                      >
-                        {favoriteIds.has(Number(entry.id)) ? "★" : "☆"}
-                      </button>
+                      {isAuthenticated && (
+                        <button
+                          className={`dept-page__entry-fav${favoriteIds.has(Number(entry.id)) ? " dept-page__entry-fav--active" : ""}`}
+                          onClick={(e) => toggleFavorite(Number(entry.id), e)}
+                          title={
+                            favoriteIds.has(Number(entry.id))
+                              ? "Remove from favorites"
+                              : "Add to favorites"
+                          }
+                          aria-pressed={favoriteIds.has(Number(entry.id))}
+                        >
+                          {favoriteIds.has(Number(entry.id)) ? "★" : "☆"}
+                        </button>
+                      )}
                     </div>
                     {entry.description && (
                       <p className="dept-page__entry-desc">

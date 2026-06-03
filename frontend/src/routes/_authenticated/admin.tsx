@@ -11,6 +11,9 @@ export const Route = createFileRoute("/_authenticated/admin")({
   }: {
     context: { auth: { isAuthenticated: boolean; user: User | null } };
   }) => {
+    if (!context.auth.isAuthenticated) {
+      throw redirect({ to: "/login" });
+    }
     if (context.auth.user?.role !== "admin") {
       throw redirect({ to: "/" });
     }

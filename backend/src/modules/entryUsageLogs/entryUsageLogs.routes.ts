@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { requireAuth } from '../../middlewares/requireAuth';
 import { requireAdmin } from '../../middlewares/requireAdmin';
+import { optionalAuth } from '../../middlewares/optionalAuth';
 import { validateBody, validateQuery } from '../../utils/validate';
 import { entryUsageLogsController } from './entryUsageLogs.controller';
 import {
@@ -19,6 +20,6 @@ router.get(
   entryUsageLogsController.getMostUsedEntryUsageLogs
 );
 router.get('/',  requireAuth, requireAdmin, validateQuery(entryUsageLogQuerySchema), entryUsageLogsController.getAllEntryUsageLogs);
-router.post('/', requireAuth, validateBody(createEntryUsageLogSchema), entryUsageLogsController.createEntryUsageLog);
+router.post('/', optionalAuth, validateBody(createEntryUsageLogSchema), entryUsageLogsController.createEntryUsageLog);
 
 export default router;

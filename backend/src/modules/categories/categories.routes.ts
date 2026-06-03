@@ -14,12 +14,10 @@ import {
 
 const router = Router();
 
-router.use(requireAuth);
-
 router.get('/',     getAllCategoriesHandler);
 router.get('/:id',  validateParams(idParam), getCategoryByIdHandler);
-router.post('/',    requireAdmin, validateBody(createCategorySchema), createCategoryHandler);
-router.put('/:id',  requireAdmin, validateParams(idParam), validateBody(updateCategorySchema), updateCategoryHandler);
-router.delete('/:id', requireAdmin, validateParams(idParam), deleteCategoryHandler);
+router.post('/',    requireAuth, requireAdmin, validateBody(createCategorySchema), createCategoryHandler);
+router.put('/:id',  requireAuth, requireAdmin, validateParams(idParam), validateBody(updateCategorySchema), updateCategoryHandler);
+router.delete('/:id', requireAuth, requireAdmin, validateParams(idParam), deleteCategoryHandler);
 
 export default router;
