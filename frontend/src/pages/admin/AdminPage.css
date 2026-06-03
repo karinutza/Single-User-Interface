@@ -1,7 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap");
 
 /* ── Design tokens ──────────────────────────────────────────────────────── */
-.adp-container {
+:root {
   --adp-primary: #2154e8;
   --adp-primary-hover: #1a46c9;
   --adp-primary-light: #eef1fd;
@@ -589,6 +589,7 @@
   width: 100%;
   max-height: 90vh;
   overflow: auto;
+  font-family: "Outfit", system-ui, sans-serif;
   animation: adp-modal-in 250ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
 }
 
