@@ -200,20 +200,24 @@ INSERT INTO Departments (Name, Description, ImageUrl, IsActive) VALUES
 ('Production',   'Manufacturing operations, client-specific lines and production reporting.',            'https://images.unsplash.com/photo-1565043589221-1a6fd9ae45c7?w=400&h=300&fit=crop&q=60', 1),  -- 7
 ('IT',           'Infrastructure, security, access control, helpdesk and IT asset management.',         'https://images.unsplash.com/photo-1518770660439-4636190af475?w=400&h=300&fit=crop&q=60', 1),  -- 8
 ('General',      'Cross-departmental tools, e-learning platforms and shared applications.',             'https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=400&h=300&fit=crop&q=60', 1),  -- 9
-('HSE',          'Health, safety and environmental compliance, risk management and reporting.',          'https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=400&h=300&fit=crop&q=60', 1);  -- 11
+('HSE',          'Health, safety and environmental compliance, risk management and reporting.',          'https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=400&h=300&fit=crop&q=60', 1);  -- 10
 
--- Production subdepartments (Ids 12–13, ParentDepartmentId = 7)
+-- Production subdepartments (Ids 11–12, ParentDepartmentId = 7)
 INSERT INTO Departments (Name, ParentDepartmentId, IsActive) VALUES
-('Production', 7, 1),  -- 12  (client list layer)
-('Reporting',  7, 1);  -- 13
+('Production', 7, 1),  -- 11  (client list layer)
+('Reporting',  7, 1);  -- 12
 
--- Production clients (Ids 14–18, ParentDepartmentId = 12)
+-- Production clients (Ids 13–21, ParentDepartmentId = 11)
 INSERT INTO Departments (Name, ParentDepartmentId, IsActive) VALUES
-('Client ABC', 12, 1),  -- 14
-('Client XYZ', 12, 1),  -- 15
-('Client DEF', 12, 1),  -- 16
-('Client GHI', 12, 1),  -- 17
-('Client JKL', 12, 1);  -- 18
+('GRUNDFOS', 11, 1),  -- 13
+('ISKRA', 11, 1),     -- 14
+('SAGINAW', 11, 1),   -- 15
+('TRW', 11, 1),       -- 16
+('NES', 11, 1),       -- 17
+('MITEK', 11, 1),     -- 18
+('TRANE', 11, 1),     -- 19
+('EBC', 11, 1),       -- 20
+('HMS', 11, 1);       -- 21
 
 
 -- Categories (Ids 1–3)
