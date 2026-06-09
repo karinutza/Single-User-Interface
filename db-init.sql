@@ -25,6 +25,8 @@ CREATE TABLE Departments (
     Name NVARCHAR(150) NOT NULL,
     Description NVARCHAR(500) NULL,
     ImageUrl NVARCHAR(1000) NULL,
+    ImageData VARBINARY(MAX) NULL,
+    ImageContentType NVARCHAR(100) NULL,
 
     ParentDepartmentId INT NULL,
 
@@ -124,6 +126,9 @@ CREATE TABLE Entries (
     Description NVARCHAR(1000) NULL,
 
     LogoUrl NVARCHAR(1000) NULL,
+
+    LogoData VARBINARY(MAX) NULL,
+    LogoContentType NVARCHAR(100) NULL,
 
     TargetUrl NVARCHAR(2000) NOT NULL,
 
