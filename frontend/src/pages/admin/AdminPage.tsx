@@ -10,6 +10,9 @@ import {
   createDepartment,
   updateDepartment,
   deleteDepartment,
+  uploadDepartmentLogo,
+  deleteDepartmentLogo,
+  departmentImageSrc,
 } from "../../features/departments/api";
 import type { User } from "../../features/users/types";
 import {
@@ -32,6 +35,9 @@ import {
   createEntry,
   updateEntry,
   deleteEntry,
+  uploadEntryLogo,
+  deleteEntryLogo,
+  entryLogoSrc,
 } from "../../features/entries/api";
 import { getMostUsedApps } from "../../features/entryUsageLogs/api";
 import type { MostUsedApp } from "../../features/entryUsageLogs/types";
@@ -105,6 +111,7 @@ interface DeptFormData {
   description: string;
   parentId: number | null;
   isActive: boolean;
+  imageUrl: string;
 }
 
 interface UserFormData {
@@ -139,6 +146,7 @@ const EMPTY_DEPT_FORM: DeptFormData = {
   description: "",
   parentId: null,
   isActive: true,
+  imageUrl: "",
 };
 const EMPTY_CATEGORY_FORM: CategoryFormData = {
   name: "",
@@ -197,6 +205,10 @@ export default function AdminPage() {
   const [error, setError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [deleteId, setDeleteId] = useState<number | null>(null);
+  // A newly chosen logo file (uploaded after the dept is saved), and a flag to
+  // remove the current uploaded logo on save.
+  const [deptLogoFile, setDeptLogoFile] = useState<File | null>(null);
+  const [removeDeptLogo, setRemoveDeptLogo] = useState(false);
 
   // ── Category state ───────────────────────────────────────────
   const [categories, setCategories] = useState<Category[]>([]);
@@ -229,6 +241,10 @@ export default function AdminPage() {
     useState<EntryFormData>(EMPTY_ENTRY_FORM);
   const [entryError, setEntryError] = useState("");
   const [isSavingEntry, setIsSavingEntry] = useState(false);
+  // A newly chosen logo file (uploaded after the entry is saved), and a flag to
+  // remove the current uploaded logo on save.
+  const [entryLogoFile, setEntryLogoFile] = useState<File | null>(null);
+  const [removeEntryLogo, setRemoveEntryLogo] = useState(false);
   const [deleteEntryId, setDeleteEntryId] = useState<number | null>(null);
   const [mostUsedApps, setMostUsedApps] = useState<MostUsedApp[]>([]);
   const [isLoadingMostUsedApps, setIsLoadingMostUsedApps] = useState(false);
@@ -294,6 +310,8 @@ export default function AdminPage() {
   const handleAddClick = () => {
     setEditingDept(null);
     setFormData(EMPTY_DEPT_FORM);
+    setDeptLogoFile(null);
+    setRemoveDeptLogo(false);
     setError("");
     setShowModal(true);
   };
@@ -305,7 +323,10 @@ export default function AdminPage() {
       description: dept.description ?? "",
       parentId: dept.parentId ?? null,
       isActive: dept.isActive,
+      imageUrl: dept.imageUrl ?? "",
     });
+    setDeptLogoFile(null);
+    setRemoveDeptLogo(false);
     setError("");
     setShowModal(true);
   };
@@ -322,18 +343,29 @@ export default function AdminPage() {
         description: formData.description.trim() || undefined,
         parentDepartmentId: formData.parentId,
         isActive: formData.isActive,
+        imageUrl: formData.imageUrl.trim() || undefined,
       };
+      let saved: Department;
       if (editingDept) {
-        const updated = await updateDepartment(editingDept.id, payload);
-        setDepartments((prev) =>
-          prev.map((d) => (d.id === updated.id ? updated : d)),
-        );
+        saved = await updateDepartment(editingDept.id, payload);
       } else {
-        const created = await createDepartment(payload);
-        setDepartments((prev) => [...prev, created]);
+        saved = await createDepartment(payload);
       }
+      // The logo upload/removal needs the dept id, so it runs after the save.
+      if (deptLogoFile) {
+        saved = await uploadDepartmentLogo(saved.id, deptLogoFile);
+      } else if (removeDeptLogo && saved.hasImage) {
+        saved = await deleteDepartmentLogo(saved.id);
+      }
+      setDepartments((prev) =>
+        editingDept
+          ? prev.map((d) => (d.id === saved.id ? saved : d))
+          : [...prev, saved],
+      );
       setShowModal(false);
       setEditingDept(null);
+      setDeptLogoFile(null);
+      setRemoveDeptLogo(false);
       setError("");
     } catch {
       setError("Failed to save changes");
@@ -345,6 +377,8 @@ export default function AdminPage() {
   const handleCloseModal = () => {
     setShowModal(false);
     setEditingDept(null);
+    setDeptLogoFile(null);
+    setRemoveDeptLogo(false);
     setError("");
   };
 
@@ -535,6 +569,8 @@ export default function AdminPage() {
   const handleAddEntryClick = () => {
     setEditingEntry(null);
     setEntryFormData(EMPTY_ENTRY_FORM);
+    setEntryLogoFile(null);
+    setRemoveEntryLogo(false);
     setEntryError("");
     setShowEntryModal(true);
   };
@@ -550,6 +586,8 @@ export default function AdminPage() {
       categoryId: entry.categoryId ? String(entry.categoryId) : "",
       isActive: entry.isActive,
     });
+    setEntryLogoFile(null);
+    setRemoveEntryLogo(false);
     setEntryError("");
     setShowEntryModal(true);
   };
@@ -580,17 +618,26 @@ export default function AdminPage() {
           : null,
         isActive: entryFormData.isActive,
       };
-      if (editingEntry) {
-        const updated = await updateEntry(editingEntry.id, payload);
-        setEntries((prev) =>
-          prev.map((e) => (e.id === updated.id ? updated : e)),
-        );
-      } else {
-        const created = await createEntry(payload);
-        setEntries((prev) => [...prev, created]);
+      // Save the entry first; logo upload/removal needs the entry id.
+      let saved = editingEntry
+        ? await updateEntry(editingEntry.id, payload)
+        : await createEntry(payload);
+
+      if (entryLogoFile) {
+        saved = await uploadEntryLogo(saved.id, entryLogoFile);
+      } else if (removeEntryLogo && saved.hasLogo) {
+        saved = await deleteEntryLogo(saved.id);
       }
+
+      setEntries((prev) =>
+        editingEntry
+          ? prev.map((e) => (e.id === saved.id ? saved : e))
+          : [...prev, saved],
+      );
       setShowEntryModal(false);
       setEditingEntry(null);
+      setEntryLogoFile(null);
+      setRemoveEntryLogo(false);
       setEntryError("");
     } catch {
       setEntryError("Failed to save entry");
@@ -1585,6 +1632,66 @@ export default function AdminPage() {
               </div>
 
               <div className="adp-field-group">
+                <label className="adp-label">Image URL</label>
+                <input
+                  type="url"
+                  value={formData.imageUrl}
+                  onChange={(e) =>
+                    setFormData({ ...formData, imageUrl: e.target.value })
+                  }
+                  className="adp-input"
+                  placeholder="https://... (optional)"
+                />
+              </div>
+
+              <div className="adp-field-group">
+                <label className="adp-label">Upload logo</label>
+                {editingDept?.hasImage && !removeDeptLogo && !deptLogoFile && (
+                  <div className="adp-logo-preview">
+                    <img
+                      src={departmentImageSrc(editingDept)}
+                      alt={editingDept.name}
+                    />
+                    <button
+                      type="button"
+                      className="adp-btn-link"
+                      onClick={() => setRemoveDeptLogo(true)}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                )}
+                {removeDeptLogo && !deptLogoFile && (
+                  <p className="adp-hint">
+                    Logo will be removed on save.{" "}
+                    <button
+                      type="button"
+                      className="adp-btn-link"
+                      onClick={() => setRemoveDeptLogo(false)}
+                    >
+                      Undo
+                    </button>
+                  </p>
+                )}
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
+                  onChange={(e) => {
+                    setDeptLogoFile(e.target.files?.[0] ?? null);
+                    setRemoveDeptLogo(false);
+                  }}
+                  className="adp-input"
+                />
+                {deptLogoFile && (
+                  <p className="adp-hint">Selected: {deptLogoFile.name}</p>
+                )}
+                <p className="adp-hint">
+                  PNG, JPEG, WebP, GIF or SVG, max 1&nbsp;MB. An uploaded logo
+                  overrides the Image URL.
+                </p>
+              </div>
+
+              <div className="adp-field-group">
                 <label className="adp-label">Status</label>
                 <div className="adp-checkbox-group">
                   <input
@@ -1941,6 +2048,53 @@ export default function AdminPage() {
                   className="adp-input"
                   placeholder="https://... (optional)"
                 />
+              </div>
+
+              <div className="adp-field-group">
+                <label className="adp-label">Upload logo</label>
+                {editingEntry?.hasLogo && !removeEntryLogo && !entryLogoFile && (
+                  <div className="adp-logo-preview">
+                    <img
+                      src={entryLogoSrc(editingEntry)}
+                      alt={editingEntry.name}
+                    />
+                    <button
+                      type="button"
+                      className="adp-btn-link"
+                      onClick={() => setRemoveEntryLogo(true)}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                )}
+                {removeEntryLogo && !entryLogoFile && (
+                  <p className="adp-hint">
+                    Logo will be removed on save.{" "}
+                    <button
+                      type="button"
+                      className="adp-btn-link"
+                      onClick={() => setRemoveEntryLogo(false)}
+                    >
+                      Undo
+                    </button>
+                  </p>
+                )}
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
+                  onChange={(e) => {
+                    setEntryLogoFile(e.target.files?.[0] ?? null);
+                    setRemoveEntryLogo(false);
+                  }}
+                  className="adp-input"
+                />
+                {entryLogoFile && (
+                  <p className="adp-hint">Selected: {entryLogoFile.name}</p>
+                )}
+                <p className="adp-hint">
+                  PNG, JPEG, WebP, GIF or SVG, max 1&nbsp;MB. An uploaded logo
+                  overrides the Logo URL.
+                </p>
               </div>
 
               <div className="adp-field-group">
