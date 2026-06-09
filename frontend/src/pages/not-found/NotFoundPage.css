@@ -1,0 +1,55 @@
+.not-found {
+  min-height: 100vh;
+  background: var(--color-bg-secondary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: "Outfit", system-ui, sans-serif;
+  text-align: center;
+  padding: 24px;
+}
+
+.not-found__code {
+  font-size: 72px;
+  font-weight: 700;
+  color: var(--color-border);
+  line-height: 1;
+  letter-spacing: -2px;
+  margin-bottom: 4px;
+}
+
+.not-found__title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  letter-spacing: -0.4px;
+  margin: 0;
+}
+
+.not-found__message {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.not-found__link {
+  margin-top: 16px;
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 22px;
+  background: var(--color-text-primary);
+  color: #ffffff;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: "Outfit", system-ui, sans-serif;
+  letter-spacing: 0.2px;
+  text-decoration: none;
+  transition: background var(--transition-standard);
+}
+
+.not-found__link:hover {
+  background: #2a2a2a;
+}

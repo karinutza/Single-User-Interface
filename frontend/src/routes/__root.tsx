@@ -1,5 +1,6 @@
 import { createRootRouteWithContext, Outlet } from "@tanstack/react-router";
 import type { User } from "../features/users/types";
+import NotFoundPage from "../pages/not-found/NotFoundPage";
 
 interface RouterContext {
   auth: {
@@ -10,4 +11,5 @@ interface RouterContext {
 
 export const Route = createRootRouteWithContext<RouterContext>()({
   component: () => <Outlet />,
+  notFoundComponent: NotFoundPage,
 });
