@@ -92,9 +92,9 @@ No state management library — auth state lives in `useAuth()`.
 | `AppUser`            | Id, Email, PasswordHash, FirstName, LastName, UserRole (`'admin' \| 'user'`), IsActive, EmailVerified, LastLoginAt      |
 | `RefreshToken`       | Id, UserId, TokenHash (SHA-256), ExpiresAt, RevokedAt                                                                   |
 | `PasswordResetToken` | Id, UserId, TokenHash (SHA-256), ExpiresAt, UsedAt                                                                      |
-| `Department`         | Id, Name, Description, ParentDepartmentId, IsActive, CreatedAt, UpdatedAt                                               |
+| `Department`         | Id, Name, Description, ParentDepartmentId, IsActive, CreatedAt, UpdatedAt; optional ImageUrl, ImageData (bytes) + ImageContentType for an uploaded logo |
 | `Category`           | Id, Name, Description, IsActive, CreatedAt                                                                              |
-| `Entry`              | Id, Name, TargetUrl, DepartmentId; optional Description, LogoUrl, CategoryId, IsActive, CreatedAt, UpdatedAt            |
+| `Entry`              | Id, Name, TargetUrl, DepartmentId; optional Description, LogoUrl, LogoData (bytes) + LogoContentType for an uploaded logo, CategoryId, IsActive, CreatedAt, UpdatedAt |
 | `FavoriteEntry`      | UserId, EntryId, CreatedAt (composite PK `(UserId, EntryId)`)                                                          |
 | `EntryUsageLog`      | Id, EntryId, UserId (nullable — anonymous opens allowed), OpenedAt                                                     |
 | `AuditLog`           | Id, UserId (nullable), Action, EntityType, EntityId (nullable), CreatedAt                                              |
@@ -133,6 +133,23 @@ DELETE is a soft-delete. Deactivated users cannot log in but their data is prese
 Admins reset passwords directly via `PUT /api/users/:id/password` (the admin types the new password; existing sessions are not revoked). This is the working reset path — the admin-gated `forgot-password`/`reset-password` email flow is incomplete.
 
 > `departments`, `categories`, and `entries` follow the same CRUD shape: `GET` list/by-id under `requireAuth`, and `POST`/`PUT`/`DELETE` under `requireAdmin`, all body-validated by their `*.schemas.ts`.
+
+### Logo uploads (entries and departments)
+
+`entries` and `departments` each support a logo uploaded from the user's computer, stored as bytes in MSSQL (`LogoData`/`LogoContentType` for entries, `ImageData`/`ImageContentType` for departments). The raw bytes are never returned in list/detail JSON — instead a computed `HasLogo`/`HasImage` bit tells the frontend whether to load the served image.
+
+| Endpoint                          | Auth         | Description                                              |
+| --------------------------------- | ------------ | ------------------------------------------------------- |
+| `GET /api/entries/:id/logo`       | Public       | Serve the uploaded entry logo bytes (404 if none)        |
+| `POST /api/entries/:id/logo`      | requireAdmin | `multipart/form-data` field `logo` (≤1 MB) → updated entry |
+| `DELETE /api/entries/:id/logo`    | requireAdmin | Clear the uploaded logo → updated entry                  |
+| `GET /api/departments/:id/logo`   | Public       | Serve the uploaded department logo bytes (404 if none)   |
+| `POST /api/departments/:id/logo`  | requireAdmin | `multipart/form-data` field `logo` (≤1 MB) → updated dept |
+| `DELETE /api/departments/:id/logo`| requireAdmin | Clear the uploaded logo → updated dept                   |
+
+- Uploads go through `multer` memory storage with a 1 MB cap; allowed types are PNG, JPEG, WebP, GIF, SVG.
+- `GET` is public (no Bearer token) so an `<img src>` can load it, and sets `Cross-Origin-Resource-Policy: cross-origin` to work across the dev origins.
+- On the frontend, `entryLogoSrc()` / `departmentImageSrc()` centralize the precedence rule: an uploaded logo wins over the external URL field.
 
 ## Favorites
 
