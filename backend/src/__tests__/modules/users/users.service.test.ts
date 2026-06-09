@@ -11,6 +11,7 @@ jest.mock('../../../modules/users/users.repository', () => ({
   findByEmail: jest.fn(),
   create: jest.fn(),
   update: jest.fn(),
+  updatePassword: jest.fn(),
   deactivate: jest.fn(),
 }));
 
@@ -137,6 +138,26 @@ describe('updateUser()', () => {
 
     expect(repo.update).toHaveBeenCalledWith(1, { firstName: 'Updated' });
     expect(result).toEqual(updated);
+  });
+});
+
+// ─── changeUserPassword ───────────────────────────────────────────────────────
+describe('changeUserPassword()', () => {
+  it('throws 404 when user is not found', async () => {
+    repo.findById.mockResolvedValue(null);
+    await expect(
+      usersService.changeUserPassword(99, 'newpassword')
+    ).rejects.toMatchObject({ statusCode: 404 });
+    expect(repo.updatePassword).not.toHaveBeenCalled();
+  });
+
+  it('hashes the new password and calls updatePassword() with the user id', async () => {
+    repo.findById.mockResolvedValue(mockUser);
+    repo.updatePassword.mockResolvedValue();
+
+    await usersService.changeUserPassword(1, 'newplaintext');
+
+    expect(repo.updatePassword).toHaveBeenCalledWith(1, 'hashed-password');
   });
 });
 

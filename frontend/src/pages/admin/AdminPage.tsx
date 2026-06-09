@@ -15,6 +15,7 @@ import {
   getUsers,
   createUser,
   updateUser,
+  changeUserPassword,
   deleteUser,
 } from "../../features/users/api";
 import type { Category } from "../../features/categories/types";
@@ -308,6 +309,14 @@ export default function AdminPage() {
       setUserError("Password is required for new users");
       return;
     }
+    if (
+      editingUser &&
+      userFormData.password.trim() &&
+      userFormData.password.length < 8
+    ) {
+      setUserError("Password must be at least 8 characters");
+      return;
+    }
     try {
       setIsSavingUser(true);
       if (editingUser) {
@@ -320,6 +329,9 @@ export default function AdminPage() {
           jobTitle: userFormData.jobTitle.trim() || undefined,
           isActive: userFormData.isActive,
         });
+        if (userFormData.password.trim()) {
+          await changeUserPassword(editingUser.id, userFormData.password);
+        }
         setUsers((prev) =>
           prev.map((u) => (u.id === updated.id ? updated : u)),
         );
@@ -1477,23 +1489,27 @@ export default function AdminPage() {
                 />
               </div>
 
-              {!editingUser && (
-                <div className="adp-field-group">
-                  <label className="adp-label">Password *</label>
-                  <input
-                    type="password"
-                    value={userFormData.password}
-                    onChange={(e) =>
-                      setUserFormData({
-                        ...userFormData,
-                        password: e.target.value,
-                      })
-                    }
-                    className="adp-input"
-                    placeholder="Set a password"
-                  />
-                </div>
-              )}
+              <div className="adp-field-group">
+                <label className="adp-label">
+                  {editingUser ? "New Password" : "Password *"}
+                </label>
+                <input
+                  type="password"
+                  value={userFormData.password}
+                  onChange={(e) =>
+                    setUserFormData({
+                      ...userFormData,
+                      password: e.target.value,
+                    })
+                  }
+                  className="adp-input"
+                  placeholder={
+                    editingUser
+                      ? "Leave blank to keep current password"
+                      : "Set a password"
+                  }
+                />
+              </div>
 
               <div className="adp-field-group">
                 <label className="adp-label">Role</label>

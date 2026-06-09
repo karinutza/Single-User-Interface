@@ -56,6 +56,13 @@ export async function updateUser(id: string, data: UserPayload): Promise<User> {
     return mapUser(raw);
 }
 
+export async function changeUserPassword(id: string, newPassword: string): Promise<void> {
+    await apiClient<void>(`/users/${id}/password`, {
+        method: 'PUT',
+        body: JSON.stringify({ newPassword }),
+    });
+}
+
 export async function deleteUser(id: string): Promise<void> {
     await apiClient<void>(`/users/${id}`, { method: 'DELETE' });
 }

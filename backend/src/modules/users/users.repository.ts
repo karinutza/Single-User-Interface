@@ -133,6 +133,15 @@ export async function update(id: number, data: UpdateUserData): Promise<void> {
   await req.query(`UPDATE AppUsers SET ${sets.join(', ')} WHERE Id = @id`);
 }
 
+export async function updatePassword(id: number, passwordHash: string): Promise<void> {
+  const pool = await getPool();
+  await pool
+    .request()
+    .input('id', sql.Int, id)
+    .input('passwordHash', sql.NVarChar, passwordHash)
+    .query('UPDATE AppUsers SET PasswordHash = @passwordHash, UpdatedAt = GETDATE() WHERE Id = @id');
+}
+
 export async function deactivate(id: number): Promise<void> {
   const pool = await getPool();
   await pool

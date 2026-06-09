@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import { ApiError } from '../../utils/ApiError';
-import { findAll, findById, findByEmail, create, update, deactivate } from './users.repository';
+import { findAll, findById, findByEmail, create, update, updatePassword, deactivate } from './users.repository';
 
 export async function getUsers() {
   return findAll();
@@ -55,6 +55,13 @@ export async function updateUser(
   if (!user) throw new ApiError(404, 'User not found');
   await update(id, fields);
   return findById(id);
+}
+
+export async function changeUserPassword(id: number, newPassword: string) {
+  const user = await findById(id);
+  if (!user) throw new ApiError(404, 'User not found');
+  const passwordHash = await bcrypt.hash(newPassword, 10);
+  await updatePassword(id, passwordHash);
 }
 
 export async function deactivateUser(id: number) {

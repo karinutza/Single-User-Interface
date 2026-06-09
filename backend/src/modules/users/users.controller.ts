@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { asyncHandler } from '../../utils/asyncHandler';
-import { getUsers, getUserById, createUser, updateUser, deactivateUser } from './users.service';
+import { getUsers, getUserById, createUser, updateUser, changeUserPassword, deactivateUser } from './users.service';
 import { logEntry } from '../auditLogs/auditLog.service';
 
 export const getUsersHandler = asyncHandler(async (_req: Request, res: Response) => {
@@ -45,6 +45,14 @@ export const updateUserHandler = asyncHandler(async (req: Request, res: Response
   const user = await updateUser(id, { email, firstName, lastName, role, isActive, jobTitle, phoneNumber, departmentId });
   logEntry({ userId: req.user?.id ? parseInt(req.user.id, 10) : null, action: 'User Updated', entityType: 'User', entityId: id });
   res.json(user);
+});
+
+export const changeUserPasswordHandler = asyncHandler(async (req: Request, res: Response) => {
+  const id = parseInt(req.params.id as string, 10);
+  const { newPassword } = req.body as { newPassword: string };
+  await changeUserPassword(id, newPassword);
+  logEntry({ userId: req.user?.id ? parseInt(req.user.id, 10) : null, action: 'Password Reset', entityType: 'User', entityId: id });
+  res.status(204).send();
 });
 
 export const deleteUser = asyncHandler(async (req: Request, res: Response) => {
