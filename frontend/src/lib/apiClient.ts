@@ -28,8 +28,10 @@ export async function apiClient<T>(
     options: RequestInit = {}
 ): Promise<T> {
     const token = getCookie('accessToken');
+    // For FormData (file uploads) let the browser set Content-Type with the multipart boundary.
+    const isFormData = options.body instanceof FormData;
     const headers: Record<string, string> = {
-        'Content-Type': 'application/json',
+        ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
         ...(options.headers as Record<string, string>),
     };
     if (token) {

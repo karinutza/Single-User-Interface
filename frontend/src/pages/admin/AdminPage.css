@@ -663,6 +663,39 @@
   letter-spacing: 0.4px;
 }
 
+.adp-logo-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.adp-logo-preview img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  border: 1px solid var(--adp-border);
+  border-radius: var(--adp-radius-sm);
+  background: var(--adp-bg);
+}
+
+.adp-hint {
+  margin: 0;
+  font-size: 12px;
+  font-family: "Outfit", system-ui, sans-serif;
+  color: var(--adp-text-3);
+}
+
+.adp-btn-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 12.5px;
+  font-family: "Outfit", system-ui, sans-serif;
+  color: var(--adp-primary);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
 .adp-input,
 .adp-select {
   padding: 9px 12px;
@@ -802,4 +835,81 @@
   .adp-modal-footer {
     padding: 16px;
   }
+}
+
+/* ── Audit Logs tab (hap- prefix) ───────────────────────────────────────── */
+.hap-controls-container {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.hap-filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.hap-filter-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: #6b7280;
+}
+
+.hap-select {
+    padding: 0.6rem 2rem 0.6rem 0.75rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 14px;
+    background-color: #ffffff;
+    color: #1f2937;
+    outline: none;
+    cursor: pointer;
+    appearance: auto;
+    transition: border-color 0.2s ease;
+}
+
+.hap-select:focus {
+    border-color: #4f7cfe;
+}
+
+.hap-username {
+    font-weight: 500;
+    color: #1f2937;
+}
+
+.hap-action-badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+    background-color: #f3f4f6;
+    color: #374151;
+}
+
+.hap-tool-badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.hap-timestamp-column {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.hap-time-relative {
+    font-size: 13px;
+    font-weight: 500;
+    color: #1f2937;
+}
+
+.hap-time-absolute {
+    font-size: 11px;
+    color: #9ca3af;
 }

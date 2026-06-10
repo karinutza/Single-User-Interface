@@ -7,6 +7,7 @@ function mapFavoriteEntry(e: Record<string, unknown>): FavoriteEntry {
         name: e.Name as string,
         description: e.Description as string | undefined,
         logoUrl: e.LogoUrl as string | undefined,
+        hasLogo: Boolean(e.HasLogo),
         targetUrl: e.TargetUrl as string,
         departmentId: Number(e.DepartmentId),
         departmentName: e.DepartmentName as string,

@@ -2,19 +2,24 @@ import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useSearch, useNavigate } from "@tanstack/react-router";
 import "./AdminPage.css";
-import HistoryActivityPage from "../history/HistoryActivityPage";
+import { getAuditLogs } from "../../features/auditLogs/api";
+import type { AuditLog } from "../../features/auditLogs/types";
 import type { Department } from "../../features/departments/types";
 import {
   getDepartments,
   createDepartment,
   updateDepartment,
   deleteDepartment,
+  uploadDepartmentLogo,
+  deleteDepartmentLogo,
+  departmentImageSrc,
 } from "../../features/departments/api";
 import type { User } from "../../features/users/types";
 import {
   getUsers,
   createUser,
   updateUser,
+  changeUserPassword,
   deleteUser,
 } from "../../features/users/api";
 import type { Category } from "../../features/categories/types";
@@ -30,6 +35,9 @@ import {
   createEntry,
   updateEntry,
   deleteEntry,
+  uploadEntryLogo,
+  deleteEntryLogo,
+  entryLogoSrc,
 } from "../../features/entries/api";
 import { getMostUsedApps } from "../../features/entryUsageLogs/api";
 import type { MostUsedApp } from "../../features/entryUsageLogs/types";
@@ -38,11 +46,72 @@ type Tab = "departments" | "users" | "categories" | "entries" | "mostUsedApps" |
 
 const TAB_ORDER: Tab[] = ["departments", "users", "categories", "entries", "mostUsedApps", "auditLogs"];
 
+type SortOption = 'recent' | 'oldest' | 'entityType';
+
+const ENTITY_TYPE_FILTERS = [
+  { id: 'all', label: 'All Types' },
+  { id: 'Auth', label: 'Auth' },
+  { id: 'User', label: 'Users' },
+  { id: 'Department', label: 'Departments' },
+  { id: 'Category', label: 'Categories' },
+  { id: 'Entry', label: 'Entries' },
+];
+
+const ENTITY_TYPE_COLORS: Record<string, { bg: string; text: string }> = {
+  Auth: { bg: '#dcfce7', text: '#14532d' },
+  User: { bg: '#fecaca', text: '#7f1d1d' },
+  Department: { bg: '#dbeafe', text: '#0c4a6e' },
+  Category: { bg: '#fef3c7', text: '#78350f' },
+  Entry: { bg: '#e0e7ff', text: '#312e81' },
+};
+
+function getEntityTypeColor(entityType: string) {
+  return ENTITY_TYPE_COLORS[entityType] ?? { bg: '#f3f4f6', text: '#374151' };
+}
+
+function formatDate(dateStr: string) {
+  const date = new Date(dateStr);
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffMins = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMs / 3600000);
+  const diffDays = Math.floor(diffMs / 86400000);
+  if (diffMins < 1) return 'Just now';
+  if (diffMins < 60) return `${diffMins}m ago`;
+  if (diffHours < 24) return `${diffHours}h ago`;
+  if (diffDays < 7) return `${diffDays}d ago`;
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: date.getFullYear() !== now.getFullYear() ? 'numeric' : undefined,
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+function formatAbsoluteDate(dateStr: string) {
+  return new Date(dateStr).toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+function getUserLabel(log: AuditLog): string {
+  if (log.userFirstName || log.userLastName) {
+    return [log.userFirstName, log.userLastName].filter(Boolean).join(' ');
+  }
+  return log.userEmail ?? 'System';
+}
+
 interface DeptFormData {
   name: string;
   description: string;
   parentId: number | null;
   isActive: boolean;
+  imageUrl: string;
 }
 
 interface UserFormData {
@@ -77,6 +146,7 @@ const EMPTY_DEPT_FORM: DeptFormData = {
   description: "",
   parentId: null,
   isActive: true,
+  imageUrl: "",
 };
 const EMPTY_CATEGORY_FORM: CategoryFormData = {
   name: "",
@@ -135,6 +205,10 @@ export default function AdminPage() {
   const [error, setError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [deleteId, setDeleteId] = useState<number | null>(null);
+  // A newly chosen logo file (uploaded after the dept is saved), and a flag to
+  // remove the current uploaded logo on save.
+  const [deptLogoFile, setDeptLogoFile] = useState<File | null>(null);
+  const [removeDeptLogo, setRemoveDeptLogo] = useState(false);
 
   // ── Category state ───────────────────────────────────────────
   const [categories, setCategories] = useState<Category[]>([]);
@@ -167,10 +241,21 @@ export default function AdminPage() {
     useState<EntryFormData>(EMPTY_ENTRY_FORM);
   const [entryError, setEntryError] = useState("");
   const [isSavingEntry, setIsSavingEntry] = useState(false);
+  // A newly chosen logo file (uploaded after the entry is saved), and a flag to
+  // remove the current uploaded logo on save.
+  const [entryLogoFile, setEntryLogoFile] = useState<File | null>(null);
+  const [removeEntryLogo, setRemoveEntryLogo] = useState(false);
   const [deleteEntryId, setDeleteEntryId] = useState<number | null>(null);
   const [mostUsedApps, setMostUsedApps] = useState<MostUsedApp[]>([]);
   const [isLoadingMostUsedApps, setIsLoadingMostUsedApps] = useState(false);
   const [mostUsedAppsError, setMostUsedAppsError] = useState("");
+
+  const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
+  const [auditLogsTotal, setAuditLogsTotal] = useState(0);
+  const [isLoadingAuditLogs, setIsLoadingAuditLogs] = useState(false);
+  const [auditLogsError, setAuditLogsError] = useState('');
+  const [auditLogsSortBy, setAuditLogsSortBy] = useState<SortOption>('recent');
+  const [auditLogsFilterEntityType, setAuditLogsFilterEntityType] = useState('all');
 
   useEffect(() => {
     getDepartments()
@@ -205,10 +290,28 @@ export default function AdminPage() {
       .finally(() => setIsLoadingMostUsedApps(false));
   }, [activeTab]);
 
+  useEffect(() => {
+    if (activeTab !== 'auditLogs') return;
+    setIsLoadingAuditLogs(true);
+    setAuditLogsError('');
+    getAuditLogs({
+      entityType: auditLogsFilterEntityType !== 'all' ? auditLogsFilterEntityType : undefined,
+      limit: 200,
+    })
+      .then(({ data, total: t }) => {
+        setAuditLogs(data);
+        setAuditLogsTotal(t);
+      })
+      .catch(() => setAuditLogsError('Failed to load audit logs'))
+      .finally(() => setIsLoadingAuditLogs(false));
+  }, [activeTab, auditLogsFilterEntityType]);
+
   // ── Department handlers ──────────────────────────────────────
   const handleAddClick = () => {
     setEditingDept(null);
     setFormData(EMPTY_DEPT_FORM);
+    setDeptLogoFile(null);
+    setRemoveDeptLogo(false);
     setError("");
     setShowModal(true);
   };
@@ -220,7 +323,10 @@ export default function AdminPage() {
       description: dept.description ?? "",
       parentId: dept.parentId ?? null,
       isActive: dept.isActive,
+      imageUrl: dept.imageUrl ?? "",
     });
+    setDeptLogoFile(null);
+    setRemoveDeptLogo(false);
     setError("");
     setShowModal(true);
   };
@@ -237,18 +343,29 @@ export default function AdminPage() {
         description: formData.description.trim() || undefined,
         parentDepartmentId: formData.parentId,
         isActive: formData.isActive,
+        imageUrl: formData.imageUrl.trim() || undefined,
       };
+      let saved: Department;
       if (editingDept) {
-        const updated = await updateDepartment(editingDept.id, payload);
-        setDepartments((prev) =>
-          prev.map((d) => (d.id === updated.id ? updated : d)),
-        );
+        saved = await updateDepartment(editingDept.id, payload);
       } else {
-        const created = await createDepartment(payload);
-        setDepartments((prev) => [...prev, created]);
+        saved = await createDepartment(payload);
       }
+      // The logo upload/removal needs the dept id, so it runs after the save.
+      if (deptLogoFile) {
+        saved = await uploadDepartmentLogo(saved.id, deptLogoFile);
+      } else if (removeDeptLogo && saved.hasImage) {
+        saved = await deleteDepartmentLogo(saved.id);
+      }
+      setDepartments((prev) =>
+        editingDept
+          ? prev.map((d) => (d.id === saved.id ? saved : d))
+          : [...prev, saved],
+      );
       setShowModal(false);
       setEditingDept(null);
+      setDeptLogoFile(null);
+      setRemoveDeptLogo(false);
       setError("");
     } catch {
       setError("Failed to save changes");
@@ -260,6 +377,8 @@ export default function AdminPage() {
   const handleCloseModal = () => {
     setShowModal(false);
     setEditingDept(null);
+    setDeptLogoFile(null);
+    setRemoveDeptLogo(false);
     setError("");
   };
 
@@ -308,6 +427,14 @@ export default function AdminPage() {
       setUserError("Password is required for new users");
       return;
     }
+    if (
+      editingUser &&
+      userFormData.password.trim() &&
+      userFormData.password.length < 8
+    ) {
+      setUserError("Password must be at least 8 characters");
+      return;
+    }
     try {
       setIsSavingUser(true);
       if (editingUser) {
@@ -320,6 +447,9 @@ export default function AdminPage() {
           jobTitle: userFormData.jobTitle.trim() || undefined,
           isActive: userFormData.isActive,
         });
+        if (userFormData.password.trim()) {
+          await changeUserPassword(editingUser.id, userFormData.password);
+        }
         setUsers((prev) =>
           prev.map((u) => (u.id === updated.id ? updated : u)),
         );
@@ -355,13 +485,9 @@ export default function AdminPage() {
     if (deleteUserId === null) return;
     try {
       await deleteUser(deleteUserId);
-      setUsers((prev) =>
-        prev.map((u) =>
-          u.id === deleteUserId ? { ...u, isActive: false } : u,
-        ),
-      );
+      setUsers((prev) => prev.filter((u) => u.id !== deleteUserId));
     } catch {
-      setUserError("Failed to deactivate user");
+      setUserError("Failed to delete user");
     } finally {
       setDeleteUserId(null);
     }
@@ -439,6 +565,8 @@ export default function AdminPage() {
   const handleAddEntryClick = () => {
     setEditingEntry(null);
     setEntryFormData(EMPTY_ENTRY_FORM);
+    setEntryLogoFile(null);
+    setRemoveEntryLogo(false);
     setEntryError("");
     setShowEntryModal(true);
   };
@@ -454,6 +582,8 @@ export default function AdminPage() {
       categoryId: entry.categoryId ? String(entry.categoryId) : "",
       isActive: entry.isActive,
     });
+    setEntryLogoFile(null);
+    setRemoveEntryLogo(false);
     setEntryError("");
     setShowEntryModal(true);
   };
@@ -484,17 +614,26 @@ export default function AdminPage() {
           : null,
         isActive: entryFormData.isActive,
       };
-      if (editingEntry) {
-        const updated = await updateEntry(editingEntry.id, payload);
-        setEntries((prev) =>
-          prev.map((e) => (e.id === updated.id ? updated : e)),
-        );
-      } else {
-        const created = await createEntry(payload);
-        setEntries((prev) => [...prev, created]);
+      // Save the entry first; logo upload/removal needs the entry id.
+      let saved = editingEntry
+        ? await updateEntry(editingEntry.id, payload)
+        : await createEntry(payload);
+
+      if (entryLogoFile) {
+        saved = await uploadEntryLogo(saved.id, entryLogoFile);
+      } else if (removeEntryLogo && saved.hasLogo) {
+        saved = await deleteEntryLogo(saved.id);
       }
+
+      setEntries((prev) =>
+        editingEntry
+          ? prev.map((e) => (e.id === saved.id ? saved : e))
+          : [...prev, saved],
+      );
       setShowEntryModal(false);
       setEditingEntry(null);
+      setEntryLogoFile(null);
+      setRemoveEntryLogo(false);
       setEntryError("");
     } catch {
       setEntryError("Failed to save entry");
@@ -527,6 +666,11 @@ export default function AdminPage() {
   const activeCategories = categories.filter((c) => c.isActive).length;
   const activeEntries = entries.filter((e) => e.isActive).length;
   const mostUsedTotalOpens = mostUsedApps.reduce((acc, app) => acc + app.openCount, 0);
+  const sortedAuditLogs = [...auditLogs].sort((a, b) => {
+    if (auditLogsSortBy === 'recent') return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    if (auditLogsSortBy === 'oldest') return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+    return a.entityType.localeCompare(b.entityType);
+  });
 
   return (
     <div className="adp-container">
@@ -1142,7 +1286,123 @@ export default function AdminPage() {
             )}
 
           {/* ── Audit Logs tab ──────────────────────────────────── */}
-          {activeTab === "auditLogs" && <HistoryActivityPage />}
+          {activeTab === 'auditLogs' && (
+            <>
+              <div className="adp-header">
+                <div className="adp-header-left">
+                  <h1 className="adp-title">Audit Logs</h1>
+                  <p className="adp-subtitle">View all actions and modifications made in the system</p>
+                </div>
+                <div className="adp-header-right">
+                  <div className="adp-header-stats">
+                    <div className="adp-stat-card">
+                      <div className="adp-stat-number">{auditLogsTotal}</div>
+                      <div className="adp-stat-label">Total Activities</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="hap-controls-container">
+                <div className="hap-filter-group">
+                  <label className="hap-filter-label">Sort by</label>
+                  <select
+                    value={auditLogsSortBy}
+                    onChange={(e) => setAuditLogsSortBy(e.target.value as SortOption)}
+                    className="hap-select"
+                  >
+                    <option value="recent">Most Recent</option>
+                    <option value="oldest">Oldest</option>
+                    <option value="entityType">Entity Type</option>
+                  </select>
+                </div>
+                <div className="hap-filter-group">
+                  <label className="hap-filter-label">Filter by Entity Type</label>
+                  <select
+                    value={auditLogsFilterEntityType}
+                    onChange={(e) => setAuditLogsFilterEntityType(e.target.value)}
+                    className="hap-select"
+                  >
+                    {ENTITY_TYPE_FILTERS.map((f) => (
+                      <option key={f.id} value={f.id}>{f.label}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {auditLogsError && (
+                <div className="adp-error-message">
+                  <span className="adp-error-icon">&#9888;</span>
+                  <span>{auditLogsError}</span>
+                </div>
+              )}
+
+              {isLoadingAuditLogs && (
+                <div className="adp-loading-container">
+                  <div className="adp-spinner" />
+                  <p>Loading audit logs...</p>
+                </div>
+              )}
+
+              {!isLoadingAuditLogs && !auditLogsError && sortedAuditLogs.length > 0 && (
+                <div className="adp-table-container">
+                  <div className="adp-table-wrapper">
+                    <table className="adp-table">
+                      <thead>
+                        <tr className="adp-table-header-row">
+                          <th className="adp-table-cell adp-table-header">User</th>
+                          <th className="adp-table-cell adp-table-header">Action</th>
+                          <th className="adp-table-cell adp-table-header">Entity</th>
+                          <th className="adp-table-cell adp-table-header">Timestamp</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {sortedAuditLogs.map((log) => {
+                          const entityColor = getEntityTypeColor(log.entityType);
+                          return (
+                            <tr key={log.id} className="adp-table-row">
+                              <td className="adp-table-cell">
+                                <span className="hap-username">{getUserLabel(log)}</span>
+                              </td>
+                              <td className="adp-table-cell">
+                                <span className="hap-action-badge">{log.action}</span>
+                              </td>
+                              <td className="adp-table-cell">
+                                <span
+                                  className="hap-tool-badge"
+                                  style={{ backgroundColor: entityColor.bg, color: entityColor.text }}
+                                >
+                                  {log.entityType}{log.entityId !== null ? ` #${log.entityId}` : ''}
+                                </span>
+                              </td>
+                              <td className="adp-table-cell">
+                                <div className="hap-timestamp-column">
+                                  <div className="hap-time-relative">{formatDate(log.createdAt)}</div>
+                                  <div className="hap-time-absolute">{formatAbsoluteDate(log.createdAt)}</div>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {!isLoadingAuditLogs && !auditLogsError && sortedAuditLogs.length === 0 && (
+                <div className="adp-empty-state">
+                  <div className="adp-empty-icon">&#128203;</div>
+                  <h3 className="adp-empty-title">No activities found</h3>
+                  <p className="adp-empty-text">
+                    {auditLogsFilterEntityType !== 'all'
+                      ? 'No activities found for the selected entity type.'
+                      : 'No activity history available yet.'}
+                  </p>
+                </div>
+              )}
+            </>
+          )}
 
             {/* ── Users tab ───────────────────────────────────────── */}
             {activeTab === "users" && (
@@ -1236,7 +1496,7 @@ export default function AdminPage() {
                                 {deleteUserId === user.id ? (
                                   <div className="adp-confirm-actions">
                                     <span className="adp-confirm-label">
-                                      Deactivate?
+                                      Delete?
                                     </span>
                                     <button
                                       className="adp-confirm-yes"
@@ -1262,14 +1522,8 @@ export default function AdminPage() {
                                     <button
                                       className="adp-delete-button"
                                       onClick={() => setDeleteUserId(user.id)}
-                                      disabled={!user.isActive}
-                                      title={
-                                        !user.isActive
-                                          ? "Already inactive"
-                                          : undefined
-                                      }
                                     >
-                                      Deactivate
+                                      Delete
                                     </button>
                                   </div>
                                 )}
@@ -1365,6 +1619,66 @@ export default function AdminPage() {
                     </option>
                   ))}
                 </select>
+              </div>
+
+              <div className="adp-field-group">
+                <label className="adp-label">Image URL</label>
+                <input
+                  type="url"
+                  value={formData.imageUrl}
+                  onChange={(e) =>
+                    setFormData({ ...formData, imageUrl: e.target.value })
+                  }
+                  className="adp-input"
+                  placeholder="https://... (optional)"
+                />
+              </div>
+
+              <div className="adp-field-group">
+                <label className="adp-label">Upload logo</label>
+                {editingDept?.hasImage && !removeDeptLogo && !deptLogoFile && (
+                  <div className="adp-logo-preview">
+                    <img
+                      src={departmentImageSrc(editingDept)}
+                      alt={editingDept.name}
+                    />
+                    <button
+                      type="button"
+                      className="adp-btn-link"
+                      onClick={() => setRemoveDeptLogo(true)}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                )}
+                {removeDeptLogo && !deptLogoFile && (
+                  <p className="adp-hint">
+                    Logo will be removed on save.{" "}
+                    <button
+                      type="button"
+                      className="adp-btn-link"
+                      onClick={() => setRemoveDeptLogo(false)}
+                    >
+                      Undo
+                    </button>
+                  </p>
+                )}
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
+                  onChange={(e) => {
+                    setDeptLogoFile(e.target.files?.[0] ?? null);
+                    setRemoveDeptLogo(false);
+                  }}
+                  className="adp-input"
+                />
+                {deptLogoFile && (
+                  <p className="adp-hint">Selected: {deptLogoFile.name}</p>
+                )}
+                <p className="adp-hint">
+                  PNG, JPEG, WebP, GIF or SVG, max 1&nbsp;MB. An uploaded logo
+                  overrides the Image URL.
+                </p>
               </div>
 
               <div className="adp-field-group">
@@ -1477,23 +1791,27 @@ export default function AdminPage() {
                 />
               </div>
 
-              {!editingUser && (
-                <div className="adp-field-group">
-                  <label className="adp-label">Password *</label>
-                  <input
-                    type="password"
-                    value={userFormData.password}
-                    onChange={(e) =>
-                      setUserFormData({
-                        ...userFormData,
-                        password: e.target.value,
-                      })
-                    }
-                    className="adp-input"
-                    placeholder="Set a password"
-                  />
-                </div>
-              )}
+              <div className="adp-field-group">
+                <label className="adp-label">
+                  {editingUser ? "New Password" : "Password *"}
+                </label>
+                <input
+                  type="password"
+                  value={userFormData.password}
+                  onChange={(e) =>
+                    setUserFormData({
+                      ...userFormData,
+                      password: e.target.value,
+                    })
+                  }
+                  className="adp-input"
+                  placeholder={
+                    editingUser
+                      ? "Leave blank to keep current password"
+                      : "Set a password"
+                  }
+                />
+              </div>
 
               <div className="adp-field-group">
                 <label className="adp-label">Role</label>
@@ -1720,6 +2038,53 @@ export default function AdminPage() {
                   className="adp-input"
                   placeholder="https://... (optional)"
                 />
+              </div>
+
+              <div className="adp-field-group">
+                <label className="adp-label">Upload logo</label>
+                {editingEntry?.hasLogo && !removeEntryLogo && !entryLogoFile && (
+                  <div className="adp-logo-preview">
+                    <img
+                      src={entryLogoSrc(editingEntry)}
+                      alt={editingEntry.name}
+                    />
+                    <button
+                      type="button"
+                      className="adp-btn-link"
+                      onClick={() => setRemoveEntryLogo(true)}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                )}
+                {removeEntryLogo && !entryLogoFile && (
+                  <p className="adp-hint">
+                    Logo will be removed on save.{" "}
+                    <button
+                      type="button"
+                      className="adp-btn-link"
+                      onClick={() => setRemoveEntryLogo(false)}
+                    >
+                      Undo
+                    </button>
+                  </p>
+                )}
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
+                  onChange={(e) => {
+                    setEntryLogoFile(e.target.files?.[0] ?? null);
+                    setRemoveEntryLogo(false);
+                  }}
+                  className="adp-input"
+                />
+                {entryLogoFile && (
+                  <p className="adp-hint">Selected: {entryLogoFile.name}</p>
+                )}
+                <p className="adp-hint">
+                  PNG, JPEG, WebP, GIF or SVG, max 1&nbsp;MB. An uploaded logo
+                  overrides the Logo URL.
+                </p>
               </div>
 
               <div className="adp-field-group">

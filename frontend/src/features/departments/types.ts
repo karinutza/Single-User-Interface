@@ -64,6 +64,7 @@ export interface Department {
     parentId?: number | null;
     isActive: boolean;
     imageUrl?: string | null;
+    hasImage?: boolean;
     createdAt: string;
     updatedAt: string;
     // Populated client-side by nestDepartments()

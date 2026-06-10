@@ -23,3 +23,7 @@ export const updateUserSchema = z.object({
   phoneNumber: z.string().max(20).nullable().optional(),
   departmentId: z.number().int().positive().nullable().optional(),
 });
+
+export const changePasswordSchema = z.object({
+  newPassword: z.string().min(8, 'Password must be at least 8 characters').max(128),
+});

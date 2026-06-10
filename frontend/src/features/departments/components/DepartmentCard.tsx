@@ -1,5 +1,6 @@
 import type { Department } from "../types";
 import type { Category } from "../../categories/types";
+import { departmentImageSrc } from "../api";
 import "./DepartmentCard.css";
 
 interface ExpansionRow {
@@ -81,8 +82,8 @@ export default function DepartmentCard({
       tabIndex={0}
       onKeyDown={(e) => e.key === "Enter" && onClick()}
     >
-      {department.imageUrl ? (
-        <img src={department.imageUrl} alt="" className="dept-card__image" />
+      {departmentImageSrc(department) ? (
+        <img src={departmentImageSrc(department)} alt="" className="dept-card__image" />
       ) : (
         <div className="dept-card__image-placeholder" />
       )}

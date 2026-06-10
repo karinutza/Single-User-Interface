@@ -133,10 +133,33 @@ export async function update(id: number, data: UpdateUserData): Promise<void> {
   await req.query(`UPDATE AppUsers SET ${sets.join(', ')} WHERE Id = @id`);
 }
 
-export async function deactivate(id: number): Promise<void> {
+export async function updatePassword(id: number, passwordHash: string): Promise<void> {
   const pool = await getPool();
   await pool
     .request()
     .input('id', sql.Int, id)
-    .query('UPDATE AppUsers SET IsActive = 0, UpdatedAt = GETDATE() WHERE Id = @id');
+    .input('passwordHash', sql.NVarChar, passwordHash)
+    .query('UPDATE AppUsers SET PasswordHash = @passwordHash, UpdatedAt = GETDATE() WHERE Id = @id');
+}
+
+// Hard delete: remove the rows that hold a NOT NULL FK to the user
+// (refresh/reset tokens, favorites) and anonymize the nullable ones
+// (usage logs, audit logs) so usage counts and the audit trail survive
+// unlinked, then delete the user. XACT_ABORT rolls the batch back on error.
+export async function remove(id: number): Promise<void> {
+  const pool = await getPool();
+  await pool
+    .request()
+    .input('id', sql.Int, id)
+    .query(`
+      SET XACT_ABORT ON;
+      BEGIN TRAN;
+        DELETE FROM RefreshTokens       WHERE UserId = @id;
+        DELETE FROM PasswordResetTokens WHERE UserId = @id;
+        DELETE FROM FavoriteEntries     WHERE UserId = @id;
+        UPDATE EntryUsageLogs SET UserId = NULL WHERE UserId = @id;
+        UPDATE AuditLogs      SET UserId = NULL WHERE UserId = @id;
+        DELETE FROM AppUsers WHERE Id = @id;
+      COMMIT;
+    `);
 }
