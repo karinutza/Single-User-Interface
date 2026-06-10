@@ -19,7 +19,12 @@ export default function DepartmentToolsCard({
 
     const handleToolClick = (tool: DepartmentEntry) => {
         if (!isEditMode) {
-            window.open(tool.targetUrl, '_blank');
+            const isWeb = tool.targetUrl.startsWith('http://') || tool.targetUrl.startsWith('https://');
+            if (isWeb) {
+                window.open(tool.targetUrl, '_blank');
+            } else {
+                window.location.href = tool.targetUrl;
+            }
         }
     };
 

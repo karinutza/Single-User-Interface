@@ -51,7 +51,12 @@ export default function DepartmentSectionCard({
         if (onEntryClick) {
             onEntryClick(entry.targetUrl);
         } else {
-            window.open(entry.targetUrl, '_blank');
+            const isWeb = entry.targetUrl.startsWith('http://') || entry.targetUrl.startsWith('https://');
+            if (isWeb) {
+                window.open(entry.targetUrl, '_blank');
+            } else {
+                window.location.href = entry.targetUrl;
+            }
         }
     };
 

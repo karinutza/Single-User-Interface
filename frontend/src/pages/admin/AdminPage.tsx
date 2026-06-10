@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { useSearch, useNavigate } from "@tanstack/react-router";
 import "./AdminPage.css";
 import HistoryActivityPage from "../history/HistoryActivityPage";
@@ -1297,7 +1298,7 @@ export default function AdminPage() {
       </div>
 
       {/* ── Department modal ───────────────────────────────────────── */}
-      {showModal && (
+      {showModal && createPortal(
         <div className="adp-modal-overlay" onClick={handleCloseModal}>
           <div className="adp-modal" onClick={(e) => e.stopPropagation()}>
             <div className="adp-modal-header">
@@ -1402,10 +1403,10 @@ export default function AdminPage() {
             </div>
           </div>
         </div>
-      )}
+      , document.body)}
 
       {/* ── User modal ─────────────────────────────────────────────── */}
-      {showUserModal && (
+      {showUserModal && createPortal(
         <div className="adp-modal-overlay" onClick={handleCloseUserModal}>
           <div className="adp-modal" onClick={(e) => e.stopPropagation()}>
             <div className="adp-modal-header">
@@ -1587,9 +1588,9 @@ export default function AdminPage() {
             </div>
           </div>
         </div>
-      )}
+      , document.body)}
       {/* ── Entry modal ────────────────────────────────────────────── */}
-      {showEntryModal && (
+      {showEntryModal && createPortal(
         <div className="adp-modal-overlay" onClick={handleCloseEntryModal}>
           <div className="adp-modal" onClick={(e) => e.stopPropagation()}>
             <div className="adp-modal-header">
@@ -1631,7 +1632,7 @@ export default function AdminPage() {
               <div className="adp-field-group">
                 <label className="adp-label">Target URL *</label>
                 <input
-                  type="url"
+                  type="text"
                   value={entryFormData.targetUrl}
                   onChange={(e) =>
                     setEntryFormData({
@@ -1640,7 +1641,7 @@ export default function AdminPage() {
                     })
                   }
                   className="adp-input"
-                  placeholder="https://..."
+                  placeholder="https://... or myapp:// for local apps"
                 />
               </div>
 
@@ -1763,10 +1764,10 @@ export default function AdminPage() {
             </div>
           </div>
         </div>
-      )}
+      , document.body)}
 
       {/* ── Category modal ─────────────────────────────────────────── */}
-      {showCategoryModal && (
+      {showCategoryModal && createPortal(
         <div className="adp-modal-overlay" onClick={handleCloseCategoryModal}>
           <div className="adp-modal" onClick={(e) => e.stopPropagation()}>
             <div className="adp-modal-header">
@@ -1865,7 +1866,7 @@ export default function AdminPage() {
             </div>
           </div>
         </div>
-      )}
+      , document.body)}
     </div>
   );
 }

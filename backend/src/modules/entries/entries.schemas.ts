@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 export const createEntrySchema = z.object({
   name: z.string().min(1).max(200),
-  targetUrl: z.string().url(),
+  targetUrl: z.string().min(1),
   departmentId: z.number().int().positive(),
   description: z.string().max(1000).optional(),
   logoUrl: z.string().url().optional(),
