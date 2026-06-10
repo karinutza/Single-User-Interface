@@ -8,20 +8,24 @@ A full-stack internal portal where admins manage a catalog of links/tools ("entr
 | -------- | ----------------------------------------------------------- |
 | Backend  | Node.js, Express 5, TypeScript, MSSQL (`mssql`), zod, JWT    |
 | Frontend | React 19, TanStack Router, Vite, TypeScript                 |
-| Database | Microsoft SQL Server 2022 (via Docker Compose for local dev) |
+| Database | Microsoft SQL Server 2022 (Docker Compose is one option for local dev, but any MSSQL instance works) |
 
 Monorepo layout — `backend/` and `frontend/` are independent npm projects with no shared packages.
 
 ## Prerequisites
 
 - **Node.js** 20+ and npm
-- **Docker** + Docker Compose (for the local MSSQL instance)
+- **A Microsoft SQL Server instance.** Docker + Docker Compose is the easiest way to get one locally (see below), but it is **not required** — any reachable MSSQL Server works (a locally installed SQL Server, SQL Server Express, an existing dev/prod server, or a managed instance). The connection is fully env-var driven, so you only need to point `backend/.env` at it.
 
 ## Quick Start
 
 From a fresh clone, you'll set up three things: the database, the backend, and the frontend.
 
-### 1. Database (MSSQL via Docker)
+### 1. Database (MSSQL)
+
+You need a running MSSQL Server. Use Docker (option A) or any existing/standalone MSSQL instance (option B) — the rest of the setup is identical either way.
+
+#### Option A — Docker Compose (easiest local setup)
 
 Create a root `.env` with the SA password:
 
@@ -36,6 +40,16 @@ Start the container:
 docker compose up -d   # MSSQL on localhost:1433, data persists in the mssql_data volume
 ```
 
+#### Option B — Use your own MSSQL server (no Docker)
+
+Skip the root `.env` and `docker compose` entirely. Make sure you have an MSSQL Server reachable from your machine — for example:
+
+- SQL Server / SQL Server Express installed locally (Windows or Linux)
+- An existing shared dev or production SQL Server
+- A managed instance (e.g. Azure SQL)
+
+You just need a host, port, and a login that can create a database. Set those in `backend/.env` in the next step (`DB_SERVER`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`). The schema is created by `npm run init:db` below — no manual SQL needed. Switching between Docker and a standalone server is purely a `backend/.env` change; no code changes are required.
+
 ### 2. Backend
 
 ```bash
@@ -49,8 +63,8 @@ Create `backend/.env` (the required vars are `DB_SERVER`, `DB_USER`, `DB_PASSWOR
 PORT=3000
 DB_SERVER=localhost
 DB_PORT=1433
-DB_USER=sa
-DB_PASSWORD=Your_Strong_Password123   # must match MSSQL_SA_PASSWORD above
+DB_USER=sa                            # any login that can create the database
+DB_PASSWORD=Your_Strong_Password123   # for Docker (option A) this must match MSSQL_SA_PASSWORD
 DB_NAME=single_user_interface_db
 JWT_SECRET=change-me-to-a-long-random-string
 JWT_EXPIRES_IN=8h
