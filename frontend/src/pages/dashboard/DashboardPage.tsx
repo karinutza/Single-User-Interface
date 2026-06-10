@@ -9,7 +9,7 @@ import { getMyFavorites } from "../../features/favorites/api";
 import type { FavoriteEntry } from "../../features/favorites/types";
 import { getAllEntries, entryLogoSrc } from "../../features/entries/api";
 import type { Entry } from "../../features/entries/types";
-import { trackEntryOpen } from "../../features/entryUsageLogs/api";
+import { openEntry } from "../../features/entries/openEntry";
 import { useAuth } from "../../features/auth/hooks";
 import { isAdmin } from "../../lib/utils";
 import "./DashboardPage.css";
@@ -144,10 +144,6 @@ export default function DashboardPage() {
     );
   };
 
-  const handleEntryOpen = (entryId: number) => {
-    void trackEntryOpen(entryId).catch(() => {});
-  };
-
   return (
     <main className={`dashboard${navigating ? " dashboard--navigating" : ""}`}>
       <div className="dashboard__header">
@@ -264,7 +260,7 @@ export default function DashboardPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="dashboard__search-item"
-                  onClick={() => handleEntryOpen(Number(entry.id))}
+                  onClick={(e) => openEntry(entry.targetUrl, Number(entry.id), e)}
                 >
                   <div
                     className="dashboard__search-item-logo"
@@ -302,7 +298,6 @@ export default function DashboardPage() {
       {showFavorites && (
         <FavoritesModal
           favorites={favorites}
-          onEntryOpen={handleEntryOpen}
           onClose={() => setShowFavorites(false)}
         />
       )}
@@ -314,11 +309,9 @@ export default function DashboardPage() {
 
 function FavoritesModal({
   favorites,
-  onEntryOpen,
   onClose,
 }: {
   favorites: FavoriteEntry[];
-  onEntryOpen: (entryId: number) => void;
   onClose: () => void;
 }) {
   return (
@@ -363,7 +356,7 @@ function FavoritesModal({
                   rel="noopener noreferrer"
                   className="fav-modal__card"
                   title={fav.name}
-                  onClick={() => onEntryOpen(Number(fav.id))}
+                  onClick={(e) => openEntry(fav.targetUrl, Number(fav.id), e)}
                 >
                   <div
                     className="fav-modal__logo"
