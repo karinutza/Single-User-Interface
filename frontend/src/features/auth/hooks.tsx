@@ -19,6 +19,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  useEffect(() => {
+    const handler = () => setUser(null);
+    window.addEventListener('auth:sessionExpired', handler);
+    return () => window.removeEventListener('auth:sessionExpired', handler);
+  }, []);
+
   // Restore user session from cookie on mount
   useEffect(() => {
     const token = getCookie("accessToken");
