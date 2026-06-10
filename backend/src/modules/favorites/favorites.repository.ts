@@ -7,7 +7,11 @@ export const favoritesRepository = {
     const result = await pool.request()
       .input('UserId', sql.Int, userId)
       .query(`
-        SELECT e.*, d.Name as DepartmentName, c.Name as CategoryName
+        SELECT
+          e.Id, e.Name, e.Description, e.LogoUrl, e.TargetUrl,
+          e.DepartmentId, e.CategoryId, e.IsActive, e.CreatedAt, e.UpdatedAt,
+          CAST(CASE WHEN e.LogoData IS NOT NULL THEN 1 ELSE 0 END AS BIT) AS HasLogo,
+          d.Name as DepartmentName, c.Name as CategoryName
         FROM FavoriteEntries fe
         INNER JOIN Entries e ON fe.EntryId = e.Id
         LEFT JOIN Departments d ON e.DepartmentId = d.Id

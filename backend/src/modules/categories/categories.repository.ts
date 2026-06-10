@@ -81,11 +81,20 @@ export const categoriesRepository = {
     return result.recordset[0];
   },
 
-  async deactivate(id: string): Promise<void> {
+  // Hard delete: entries keep existing but lose their category link
+  // (CategoryId is nullable), then the category row is removed. XACT_ABORT
+  // rolls the whole batch back on any error.
+  async delete(id: string): Promise<void> {
     const pool = await getPool();
     await pool
       .request()
       .input('Id', sql.Int, parseInt(id))
-      .query('UPDATE Categories SET IsActive = 0 WHERE Id = @Id');
+      .query(`
+        SET XACT_ABORT ON;
+        BEGIN TRAN;
+          UPDATE Entries SET CategoryId = NULL WHERE CategoryId = @Id;
+          DELETE FROM Categories WHERE Id = @Id;
+        COMMIT;
+      `);
   },
 };

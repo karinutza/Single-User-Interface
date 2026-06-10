@@ -121,12 +121,46 @@ export const departmentsRepository = {
     return result.recordset[0];
   },
 
-  async deactivate(id: string): Promise<void> {
+  // Hard delete with full cascade over the department subtree (the department
+  // plus all descendants via ParentDepartmentId). For every department in the
+  // subtree we delete its entries (and the favorites/usage logs that reference
+  // them), unassign any users (DepartmentId -> NULL, users are kept), then
+  // delete the departments themselves. The final set-based DELETE removes the
+  // whole self-referential subtree in one statement, so no FK is left dangling.
+  // XACT_ABORT rolls the entire batch back on any error.
+  async delete(id: string): Promise<void> {
     const pool = await getPool();
     await pool
       .request()
       .input('Id', sql.Int, parseInt(id))
-      .query('UPDATE Departments SET IsActive = 0, UpdatedAt = GETDATE() WHERE Id = @Id');
+      .query(`
+        SET XACT_ABORT ON;
+        BEGIN TRAN;
+          DECLARE @Subtree TABLE (Id INT PRIMARY KEY);
+          WITH Tree AS (
+            SELECT Id FROM Departments WHERE Id = @Id
+            UNION ALL
+            SELECT d.Id FROM Departments d
+              INNER JOIN Tree t ON d.ParentDepartmentId = t.Id
+          )
+          INSERT INTO @Subtree (Id) SELECT Id FROM Tree;
+
+          DELETE fe FROM FavoriteEntries fe
+            INNER JOIN Entries e ON fe.EntryId = e.Id
+            WHERE e.DepartmentId IN (SELECT Id FROM @Subtree);
+
+          DELETE eul FROM EntryUsageLogs eul
+            INNER JOIN Entries e ON eul.EntryId = e.Id
+            WHERE e.DepartmentId IN (SELECT Id FROM @Subtree);
+
+          DELETE FROM Entries WHERE DepartmentId IN (SELECT Id FROM @Subtree);
+
+          UPDATE AppUsers SET DepartmentId = NULL, UpdatedAt = GETDATE()
+            WHERE DepartmentId IN (SELECT Id FROM @Subtree);
+
+          DELETE FROM Departments WHERE Id IN (SELECT Id FROM @Subtree);
+        COMMIT;
+      `);
   },
 
   async setImage(id: string, buffer: Buffer, contentType: string) {

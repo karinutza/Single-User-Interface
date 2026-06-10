@@ -126,9 +126,14 @@ Login is email-based. Users are managed by admins only (no self-registration).
 | `POST /api/users`       | requireAdmin | Create user → 201                                           |
 | `PUT /api/users/:id`    | requireAdmin | Partial update (email, firstName, lastName, role, isActive) |
 | `PUT /api/users/:id/password` | requireAdmin | Set a new password for the user → 204                 |
-| `DELETE /api/users/:id` | requireAdmin | Deactivate user (sets `IsActive=0`) → 204                   |
+| `DELETE /api/users/:id` | requireAdmin | Hard-delete user (cannot delete your own account) → 204     |
 
-DELETE is a soft-delete. Deactivated users cannot log in but their data is preserved.
+**DELETE is a hard delete for `entries`, `departments`, `categories`, and `users`** — the row is physically removed in one `XACT_ABORT` transaction that first cleans up everything referencing it. (`categories` and `users` are still soft-deleted as a *column* — `IsActive` — only via `PUT`/update; `DELETE` removes the row.)
+- Deleting an entry also removes its `FavoriteEntries` and `EntryUsageLogs` rows (one transaction).
+- Deleting a department cascades over its whole subtree (the department + all descendants via `ParentDepartmentId`): every entry in that subtree is deleted (with its favorites/usage logs), assigned users are unassigned (`DepartmentId → NULL`, users kept), then the departments are removed. All in one transaction.
+- Deleting a category clears the link on its entries (`Entries.CategoryId → NULL`, entries kept) then removes the category.
+- Deleting a user removes the rows that hold a `NOT NULL` FK to it (`RefreshTokens`, `PasswordResetTokens`, `FavoriteEntries`) and anonymizes the nullable ones (`EntryUsageLogs.UserId → NULL`, `AuditLogs.UserId → NULL`) so per-entry open counts and the audit trail survive unlinked. An admin **cannot delete their own account** (400).
+- `AuditLogs.EntityId` is not a real FK, so audit history is left intact even after the referenced row is gone.
 
 Admins reset passwords directly via `PUT /api/users/:id/password` (the admin types the new password; existing sessions are not revoked). This is the working reset path — the admin-gated `forgot-password`/`reset-password` email flow is incomplete.
 
@@ -190,12 +195,14 @@ src/__tests__/
     requireAdmin.test.ts
   modules/
     auth/auth.service.test.ts
+    categories/categories.service.test.ts
+    departments/departments.service.test.ts
     users/users.service.test.ts
     entries/entries.service.test.ts
     entryUsageLogs/entryUsageLogs.service.test.ts
 ```
 
-Run with `npm test` from `backend/`. Currently 38 tests across 6 suites, all passing.
+Run with `npm test` from `backend/`. Currently 59 tests across 8 suites, all passing.
 
 ## Environment Variables
 

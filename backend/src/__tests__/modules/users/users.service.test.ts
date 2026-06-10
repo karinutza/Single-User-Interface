@@ -12,7 +12,7 @@ jest.mock('../../../modules/users/users.repository', () => ({
   create: jest.fn(),
   update: jest.fn(),
   updatePassword: jest.fn(),
-  deactivate: jest.fn(),
+  remove: jest.fn(),
 }));
 
 const repo = usersRepo as jest.Mocked<typeof usersRepo>;
@@ -161,20 +161,28 @@ describe('changeUserPassword()', () => {
   });
 });
 
-// ─── deactivateUser ───────────────────────────────────────────────────────────
-describe('deactivateUser()', () => {
+// ─── deleteUser ───────────────────────────────────────────────────────────────
+describe('deleteUser()', () => {
+  it('throws 400 and does not delete when acting on your own account', async () => {
+    await expect(usersService.deleteUser(1, 1)).rejects.toMatchObject({
+      statusCode: 400,
+    });
+    expect(repo.findById).not.toHaveBeenCalled();
+    expect(repo.remove).not.toHaveBeenCalled();
+  });
+
   it('throws 404 when user is not found', async () => {
     repo.findById.mockResolvedValue(null);
-    await expect(usersService.deactivateUser(99)).rejects.toMatchObject({
+    await expect(usersService.deleteUser(99, 2)).rejects.toMatchObject({
       statusCode: 404,
     });
   });
 
-  it('calls deactivate() with the correct id', async () => {
+  it('calls remove() with the correct id', async () => {
     repo.findById.mockResolvedValue(mockUser);
-    repo.deactivate.mockResolvedValue();
+    repo.remove.mockResolvedValue();
 
-    await usersService.deactivateUser(1);
-    expect(repo.deactivate).toHaveBeenCalledWith(1);
+    await usersService.deleteUser(1, 2);
+    expect(repo.remove).toHaveBeenCalledWith(1);
   });
 });

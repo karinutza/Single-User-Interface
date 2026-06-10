@@ -485,13 +485,9 @@ export default function AdminPage() {
     if (deleteUserId === null) return;
     try {
       await deleteUser(deleteUserId);
-      setUsers((prev) =>
-        prev.map((u) =>
-          u.id === deleteUserId ? { ...u, isActive: false } : u,
-        ),
-      );
+      setUsers((prev) => prev.filter((u) => u.id !== deleteUserId));
     } catch {
-      setUserError("Failed to deactivate user");
+      setUserError("Failed to delete user");
     } finally {
       setDeleteUserId(null);
     }
@@ -1500,7 +1496,7 @@ export default function AdminPage() {
                                 {deleteUserId === user.id ? (
                                   <div className="adp-confirm-actions">
                                     <span className="adp-confirm-label">
-                                      Deactivate?
+                                      Delete?
                                     </span>
                                     <button
                                       className="adp-confirm-yes"
@@ -1526,14 +1522,8 @@ export default function AdminPage() {
                                     <button
                                       className="adp-delete-button"
                                       onClick={() => setDeleteUserId(user.id)}
-                                      disabled={!user.isActive}
-                                      title={
-                                        !user.isActive
-                                          ? "Already inactive"
-                                          : undefined
-                                      }
                                     >
-                                      Deactivate
+                                      Delete
                                     </button>
                                   </div>
                                 )}

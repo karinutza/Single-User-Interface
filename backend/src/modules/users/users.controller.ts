@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { asyncHandler } from '../../utils/asyncHandler';
-import { getUsers, getUserById, createUser, updateUser, changeUserPassword, deactivateUser } from './users.service';
+import { getUsers, getUserById, createUser, updateUser, changeUserPassword, deleteUser } from './users.service';
 import { logEntry } from '../auditLogs/auditLog.service';
 
 export const getUsersHandler = asyncHandler(async (_req: Request, res: Response) => {
@@ -55,9 +55,10 @@ export const changeUserPasswordHandler = asyncHandler(async (req: Request, res: 
   res.status(204).send();
 });
 
-export const deleteUser = asyncHandler(async (req: Request, res: Response) => {
+export const deleteUserHandler = asyncHandler(async (req: Request, res: Response) => {
   const id = parseInt(req.params.id as string, 10);
-  await deactivateUser(id);
-  logEntry({ userId: req.user?.id ? parseInt(req.user.id, 10) : null, action: 'User Deactivated', entityType: 'User', entityId: id });
+  const actingUserId = req.user?.id ? parseInt(req.user.id, 10) : null;
+  await deleteUser(id, actingUserId);
+  logEntry({ userId: actingUserId, action: 'User Deleted', entityType: 'User', entityId: id });
   res.status(204).send();
 });

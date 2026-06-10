@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import { ApiError } from '../../utils/ApiError';
-import { findAll, findById, findByEmail, create, update, updatePassword, deactivate } from './users.repository';
+import { findAll, findById, findByEmail, create, update, updatePassword, remove } from './users.repository';
 
 export async function getUsers() {
   return findAll();
@@ -64,8 +64,11 @@ export async function changeUserPassword(id: number, newPassword: string) {
   await updatePassword(id, passwordHash);
 }
 
-export async function deactivateUser(id: number) {
+export async function deleteUser(id: number, actingUserId: number | null) {
+  if (actingUserId !== null && id === actingUserId) {
+    throw new ApiError(400, 'You cannot delete your own account.');
+  }
   const user = await findById(id);
   if (!user) throw new ApiError(404, 'User not found');
-  await deactivate(id);
+  await remove(id);
 }

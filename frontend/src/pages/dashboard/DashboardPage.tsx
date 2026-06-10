@@ -7,7 +7,7 @@ import { getCategories } from "../../features/categories/api";
 import type { Category } from "../../features/categories/types";
 import { getMyFavorites } from "../../features/favorites/api";
 import type { FavoriteEntry } from "../../features/favorites/types";
-import { getAllEntries } from "../../features/entries/api";
+import { getAllEntries, entryLogoSrc } from "../../features/entries/api";
 import type { Entry } from "../../features/entries/types";
 import { trackEntryOpen } from "../../features/entryUsageLogs/api";
 import { useAuth } from "../../features/auth/hooks";
@@ -77,7 +77,7 @@ export default function DashboardPage() {
   useEffect(() => {
     Promise.all([getDepartments(), getCategories(), getAllEntries()])
       .then(([depts, cats, ents]) => {
-        setDepartments(depts);
+        setDepartments(depts.filter((d) => d.isActive));
         setCategories(cats.filter((c) => c.isActive));
         setEntries(ents.filter((e) => e.isActive));
       })
@@ -268,10 +268,10 @@ export default function DashboardPage() {
                 >
                   <div
                     className="dashboard__search-item-logo"
-                    style={entry.logoUrl ? undefined : { backgroundColor: getLogoColor(entry.name) }}
+                    style={entryLogoSrc(entry) ? undefined : { backgroundColor: getLogoColor(entry.name) }}
                   >
-                    {entry.logoUrl
-                      ? <img src={entry.logoUrl} alt={entry.name} />
+                    {entryLogoSrc(entry)
+                      ? <img src={entryLogoSrc(entry)} alt={entry.name} />
                       : <span>{getInitials(entry.name)}</span>}
                   </div>
                   <div className="dashboard__search-item-info">
@@ -368,13 +368,13 @@ function FavoritesModal({
                   <div
                     className="fav-modal__logo"
                     style={
-                      fav.logoUrl
+                      entryLogoSrc(fav)
                         ? undefined
                         : { backgroundColor: getLogoColor(fav.name) }
                     }
                   >
-                    {fav.logoUrl ? (
-                      <img src={fav.logoUrl} alt={fav.name} />
+                    {entryLogoSrc(fav) ? (
+                      <img src={entryLogoSrc(fav)} alt={fav.name} />
                     ) : (
                       <span>{getInitials(fav.name)}</span>
                     )}

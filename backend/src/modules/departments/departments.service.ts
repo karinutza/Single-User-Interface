@@ -42,7 +42,7 @@ export const departmentsService = {
   async deleteDepartment(id: string) {
     const department = await departmentsRepository.findById(id);
     if (!department) throw new ApiError(404, 'Department not found.');
-    await departmentsRepository.deactivate(id);
+    await departmentsRepository.delete(id);
   },
 
   async uploadLogo(id: string, file?: Express.Multer.File) {

@@ -663,6 +663,39 @@
   letter-spacing: 0.4px;
 }
 
+.adp-logo-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.adp-logo-preview img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  border: 1px solid var(--adp-border);
+  border-radius: var(--adp-radius-sm);
+  background: var(--adp-bg);
+}
+
+.adp-hint {
+  margin: 0;
+  font-size: 12px;
+  font-family: "Outfit", system-ui, sans-serif;
+  color: var(--adp-text-3);
+}
+
+.adp-btn-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 12.5px;
+  font-family: "Outfit", system-ui, sans-serif;
+  color: var(--adp-primary);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
 .adp-input,
 .adp-select {
   padding: 9px 12px;

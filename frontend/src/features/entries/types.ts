@@ -3,6 +3,7 @@ export interface Entry {
     name: string;
     description?: string;
     logoUrl?: string;
+    hasLogo?: boolean;
     targetUrl: string;
     departmentId: string | number;
     categoryId?: string | number;

@@ -28,6 +28,6 @@ export const categoriesService = {
   async deleteCategory(id: string) {
     const category = await categoriesRepository.findById(id);
     if (!category) throw new ApiError(404, 'Category not found.');
-    await categoriesRepository.deactivate(id);
+    await categoriesRepository.delete(id);
   },
 };

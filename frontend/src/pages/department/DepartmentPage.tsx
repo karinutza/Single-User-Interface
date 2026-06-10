@@ -8,7 +8,7 @@ import {
 import { useParams, useNavigate, useSearch } from "@tanstack/react-router";
 import { getDepartments, getDepartment } from "../../features/departments/api";
 import { getCategories } from "../../features/categories/api";
-import { getEntriesByDepartment } from "../../features/entries/api";
+import { getEntriesByDepartment, entryLogoSrc } from "../../features/entries/api";
 import {
   getMyFavorites,
   addFavorite,
@@ -61,8 +61,9 @@ function getColorForEntry(name: string): string {
 }
 
 function EntryLogo({ entry }: { entry: Entry }) {
-  if (entry.logoUrl) {
-    return <img src={entry.logoUrl} alt={entry.name} />;
+  const logoSrc = entryLogoSrc(entry);
+  if (logoSrc) {
+    return <img src={logoSrc} alt={entry.name} />;
   }
 
   const initials = getInitials(entry.name);
@@ -127,7 +128,7 @@ export default function DepartmentPage() {
         setDept(d);
         setAllDepts(all);
         setCategories(cats.filter((c) => c.isActive));
-        setEntries(ents);
+        setEntries(ents.filter((e) => e.isActive));
       })
       .catch((err: unknown) =>
         setError(err instanceof Error ? err.message : "Failed to load"),
@@ -194,7 +195,7 @@ export default function DepartmentPage() {
     });
   }, [activeCategoryId, categories]);
 
-  const children = allDepts.filter((d) => d.parentId === deptId);
+  const children = allDepts.filter((d) => d.parentId === deptId && d.isActive);
 
   const handleCategorySelect = (categoryId: number | null) => {
     const prev = prevCategoryRef.current;
